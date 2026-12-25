@@ -15,16 +15,23 @@ object Casa {
 
     data class Hallada(val direccion: String, val nombre: String)
 
-    private fun pedir(url: String, cuerpo: String? = null, espera: Int = 1500): String? = try {
+    /** Lo que contesta [emparejar] cuando la casa pide usuario y contraseña. */
+    const val FALTA_CLAVE = "\u0000falta-clave"
+    const val COOKIE = "ialabhome_sesion"
+    @Volatile private var ultimoCodigo = 0
+
+    private fun pedir(url: String, cuerpo: String? = null, espera: Int = 1500, sesion: String = ""): String? = try {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = espera
         c.readTimeout = espera * 3
+        if (sesion.isNotEmpty()) c.setRequestProperty("Cookie", "$COOKIE=$sesion")
         if (cuerpo != null) {
             c.requestMethod = "POST"
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.outputStream.use { it.write(cuerpo.toByteArray()) }
         }
+        ultimoCodigo = c.responseCode
         val t = (if (c.responseCode in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }
         c.disconnect()
         t
@@ -80,10 +87,27 @@ object Casa {
         return null
     }
 
+    /** Entrar con el usuario y la contraseña de IALABHOME. Devuelve la sesión, o null si no vale. */
+    fun entrar(direccion: String, usuario: String, clave: String): String? = try {
+        val c = URL("$direccion/api/entrar").openConnection() as HttpURLConnection
+        c.connectTimeout = 4000
+        c.readTimeout = 12000
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/json")
+        c.outputStream.use { it.write(JSONObject().put("usuario", usuario).put("clave", clave).toString().toByteArray()) }
+        val galleta = if (c.responseCode == 200) c.headerFields["Set-Cookie"].orEmpty().joinToString(";") else ""
+        c.disconnect()
+        Regex("$COOKIE=([^;]+)").find(galleta)?.groupValues?.get(1)
+    } catch (_: Exception) {
+        null
+    }
+
     /** La tablet se presenta: la casa le da la página que tiene que enseñar y su MQTT. */
     fun emparejar(a: Ajustes, casa: Hallada, nombre: String): String? {
         val cuerpo = JSONObject().put("nombre", nombre).put("id", a.id).toString()
-        val t = pedir("${casa.direccion}/api/tablet/emparejar", cuerpo, 4000) ?: return Idioma.tr("La casa no contesta.")
+        val t = pedir("${casa.direccion}/api/tablet/emparejar", cuerpo, 4000, a.sesion) ?: return Idioma.tr("La casa no contesta.")
+        if (ultimoCodigo == 401) return FALTA_CLAVE
         return try {
             val j = JSONObject(t)
             if (!j.optBoolean("ok")) return j.optString("error", Idioma.tr("La casa no ha querido."))

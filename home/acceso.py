@@ -1,7 +1,8 @@
-"""Usuario y contraseña de IALABHOME (para entrar desde fuera de casa).
+"""Usuario y contraseña de IALABHOME.
 
-- Desde la red de casa (192.168.x, 127.0.0.1 sin proxy) se entra sin contraseña,
-  como hasta ahora (se puede quitar con el ajuste «casa_sin_clave»: false).
+- En cuanto la casa tiene contraseña, se pide SIEMPRE, también desde la red de casa. Solo sin
+  contraseña puesta (la primera vez, para poder instalar) se entra desde casa sin ella. Quien
+  quiera la casa abierta en su red lo pide con el ajuste «casa_sin_clave»: true.
 - Desde fuera (lo que llega por el túnel de Cloudflare trae Cf-Connecting-Ip o
   X-Forwarded-For) hace falta entrar con usuario y contraseña. Sin contraseña puesta,
   desde fuera no se entra.
@@ -114,7 +115,14 @@ def valida(testigo: str | None) -> bool:
     if not testigo:
         return False
     with _cerrojo:
-        return hashlib.sha256(testigo.encode()).hexdigest() in _sesiones()
+        ses = _sesiones()
+        h = hashlib.sha256(testigo.encode()).hexdigest()
+        if h not in ses:
+            return False
+        if ses[h] - time.time() < DURA / 2:          # la que se usa no caduca: tablet y móvil siguen dentro
+            ses[h] = time.time() + DURA
+            _guardar(ses)
+        return True
 
 
 def salir(testigo: str | None) -> None:
@@ -187,6 +195,6 @@ def valida_token(token: str | None) -> bool:
 
 
 def permitido(ip: str, cabeceras) -> bool:
-    if config.leer().get("casa_sin_clave", True) and de_casa(ip, cabeceras):
+    if de_casa(ip, cabeceras) and (not hay_clave() or config.leer().get("casa_sin_clave", False)):
         return True
     return valida(testigo_de(cabeceras.get("Cookie"))) or valida_token(bearer_de(cabeceras))

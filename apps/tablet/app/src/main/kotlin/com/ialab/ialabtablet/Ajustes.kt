@@ -23,6 +23,8 @@ class Ajustes(ctx: Context) {
     var casa: String get() = t("casa"); set(v) = pon("casa", v.trim().trimEnd('/'))
     var nombreCasa: String get() = t("nombre_casa"); set(v) = pon("nombre_casa", v)
     var url: String get() = t("url"); set(v) = pon("url", v.trim())
+    /** La sesión de IALABHOME (cuando la casa pide contraseña): se entra una vez y se queda. */
+    var sesion: String get() = t("sesion"); set(v) = pon("sesion", v.trim())
     var nombre: String get() = t("nombre"); set(v) = pon("nombre", v.trim())
     var id: String get() = t("id"); set(v) = pon("id", v)
 

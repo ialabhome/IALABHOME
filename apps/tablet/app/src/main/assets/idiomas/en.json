@@ -3284,5 +3284,7 @@
 "Normal": "Normal",
 "Grande (todo el ancho)": "Large (full width)",
 "⤢ Más grande": "⤢ Larger",
-"⤡ Más pequeña": "⤡ Smaller"
+"⤡ Más pequeña": "⤡ Smaller",
+"Con ella se entra a IALABHOME, también desde casa: sin contraseña, cualquiera que esté en tu wifi puede manejar la casa. El móvil y la tablet la piden una sola vez.": "You use it to get into IALABHOME, also from home: without a password, anyone on your wifi can control the house. The phone and the tablet ask for it only once.",
+"Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:": "This house asks for a password. Type the IALABHOME user and password:"
 }

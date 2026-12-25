@@ -184,14 +184,17 @@ class AjustesActivity : Activity() {
         Thread {
             val halladas = Casa.buscar()
             var dice = ""
+            var elegida: Casa.Hallada? = null
             if (halladas.isEmpty()) dice = Idioma.tr("No encuentro ninguna IALABHOME en esta red. Mira que la tablet esté en el wifi de casa, o escribe abajo la dirección.")
             else if (halladas.size > 1 && a.casa.isEmpty()) dice = Idioma.tr("Hay varias casas: ") + halladas.joinToString { "${it.nombre} (${it.direccion})" } + ". Escribe abajo la dirección de la tuya."
             else {
                 val h = halladas.firstOrNull { it.direccion == a.casa } ?: halladas[0]
+                elegida = h
                 dice = Casa.emparejar(a, h, nombre) ?: ""
             }
             mano.post {
                 buscando = false
+                if (dice == Casa.FALTA_CLAVE) { pedirClave(elegida!!, nombre); return@post }
                 if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }
                 pintarCasa(dice)
                 // La primera vez, con la casa encontrada no hay nada más que hacer aquí: a la pantalla.
@@ -207,8 +210,37 @@ class AjustesActivity : Activity() {
         Thread {
             val h = Casa.deTexto(texto)
             val dice = if (h == null) Idioma.tr("En esa dirección no contesta ninguna IALABHOME.") else Casa.emparejar(a, h, nombre) ?: ""
-            mano.post { if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }; pintarCasa(dice) }
+            mano.post {
+                if (dice == Casa.FALTA_CLAVE) { pedirClave(h!!, nombre); return@post }
+                if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }; pintarCasa(dice)
+            }
         }.start()
+    }
+
+    /** La casa pide contraseña: se pregunta una vez, se entra y se vuelve a presentar. */
+    private fun pedirClave(h: Casa.Hallada, nombre: String) {
+        val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 16, 48, 0) }
+        val usu = EditText(this).apply { hint = Idioma.tr("Usuario"); inputType = InputType.TYPE_CLASS_TEXT }
+        val cla = EditText(this).apply { hint = Idioma.tr("Contraseña"); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        caja.addView(usu); caja.addView(cla)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(h.nombre)
+            .setMessage(Idioma.tr("Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:"))
+            .setView(caja)
+            .setPositiveButton(Idioma.tr("Entrar")) { _, _ ->
+                val u = usu.text.toString(); val c = cla.text.toString()
+                pintarCasa(Idioma.tr("Llamando a esa dirección…"))
+                Thread {
+                    val s = Casa.entrar(h.direccion, u, c)
+                    val dice = if (s == null) Idioma.tr("Usuario o contraseña mal.") else { a.sesion = s; Casa.emparejar(a, h, nombre) ?: "" }
+                    mano.post {
+                        if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }
+                        pintarCasa(if (dice == Casa.FALTA_CLAVE) Idioma.tr("Usuario o contraseña mal.") else dice)
+                    }
+                }.start()
+            }
+            .setNegativeButton(Idioma.tr("Cancelar")) { _, _ -> pintarCasa("") }
+            .show()
     }
 
     private fun entero(c: EditText, defecto: Int) = c.text.toString().trim().toIntOrNull() ?: defecto

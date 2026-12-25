@@ -166,6 +166,11 @@ class PanelActivity : Activity() {
         ultimaRecarga = System.currentTimeMillis()
         val w = web ?: return
         w.setInitialScale(if (a.zoom > 0) a.zoom else if (a.zoomSoloDe.startsWith(url)) a.zoomSolo else 0)
+        if (a.sesion.isNotEmpty()) android.webkit.CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            for (d in listOf(a.casa, url).filter { it.isNotEmpty() }) setCookie(d, "${Casa.COOKIE}=${a.sesion}; path=/")
+            flush()
+        }
         w.loadUrl(url)
     }
 

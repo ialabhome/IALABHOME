@@ -20,7 +20,7 @@ POR_DEFECTO = {
     "moneda": "€",            # el símbolo con que se enseñan los precios y los ahorros
     "avanzado": {},           # esperas y puertos de búsqueda que la casa ha cambiado (ver AVANZADO)
     "configurada": False,     # False hasta acabar el asistente del primer arranque
-    "casa_sin_clave": True,   # desde la red de casa se entra sin contraseña
+    "casa_sin_clave": False,  # True: desde la red de casa se entra sin contraseña (no recomendado)
 }
 
 
