@@ -1,0 +1,5 @@
+# los guiones de Linux, con saltos de Linux (con los de Windows, sh falla al empezar)
+*.sh text eol=lf
+*.service text eol=lf
+# y el de Windows, con los de Windows
+*.bat text eol=crlf

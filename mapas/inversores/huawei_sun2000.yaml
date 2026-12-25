@@ -1,0 +1,84 @@
+#
+# Huawei | SUN2000 (con SDongle o el puerto Modbus TCP activado)
+#
+# Escrito por IALABHOME a partir del documento público de Huawei
+# «SUN2000 MODBUS Interface Definitions». Sin probar con un aparato real.
+# Huawei pone la palabra alta primero: aquí la lista va de la baja a la alta.
+#
+info:
+  manufacturer: Huawei
+  model: SUN2000
+
+ialabhome:
+  conexion: tcp
+  puerto: 502
+  unidad: 1
+  pausa: 1.5
+  probado: false
+  fuente: "IALABHOME, del documento público de Huawei"
+  identificar: {codigo: 3, registro: 30000, cantidad: 15, texto: "SUN2000"}
+
+default:
+  update_interval: 10
+
+parameters:
+  - group: Info
+    items:
+      - name: "Model"
+        rule: 5
+        registers: [30000, 30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014]
+  - group: PV
+    items:
+      - name: "PV Power"
+        class: "power"
+        uom: "W"
+        rule: 4
+        registers: [32065, 32064]
+      - name: "Output Power"
+        class: "power"
+        uom: "W"
+        rule: 4
+        registers: [32081, 32080]
+      - name: "Today Production"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [32115, 32114]
+      - name: "Total Production"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [32107, 32106]
+      - name: "Temperature"
+        class: "temperature"
+        uom: "°C"
+        scale: 0.1
+        rule: 2
+        registers: [32087]
+  - group: Grid
+    items:
+      # Huawei: positivo = se vende a la red. IALABHOME quiere positivo = se compra: se invierte.
+      - name: "Grid Power"
+        class: "power"
+        uom: "W"
+        rule: 4
+        inverted: true
+        registers: [37114, 37113]
+  - group: Battery
+    items:
+      - name: "Battery"
+        class: "battery"
+        uom: "%"
+        scale: 0.1
+        rule: 1
+        registers: [37760]
+        validation:
+          min: 0
+          max: 100
+      - name: "Battery Power"
+        class: "power"
+        uom: "W"
+        rule: 4
+        registers: [37766, 37765]

@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>IALABHOME · ajustes</title>
+<link rel="stylesheet" href="/estilo.css?v=20261219e">
+<script src="/tema.js?v=4"></script>
+<script src="/idioma.js?v=2"></script>
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 18px; }
+  body.energia main { max-width: none; padding: 0 4px; }
+  body.energia #integ > h2 { display: none; }
+  body.energia .cuerpo { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 22px; align-items: start; }
+  body.energia .cuerpo > .fila, body.energia .cuerpo > div:not(.fila), body.energia .cuerpo > p { grid-column: 1 / -1; }
+  small.quien { display: block; margin-top: 3px; color: var(--ok, #3c9); font-size: 12px; }
+  small.quien.mal { color: var(--mal, #e55); }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 26px 0 10px; color: var(--muted); font-weight: 600; }
+  .bloque { background: var(--surf); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .bloque h3 { margin: 0; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+  .bloque p.d { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .nube { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #3b2a10; color: var(--puente); }
+  .on { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #0f3326; color: var(--ok); }
+  label.c { display: block; margin: 12px 0 4px; font-size: 14px; }
+  label.c small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--borde);
+    background: var(--bg); color: inherit; font: inherit; }
+  textarea { min-height: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  button { padding: 10px 16px; border: 1px solid var(--borde); border-radius: 8px; background: var(--surf2);
+    color: inherit; font: inherit; cursor: pointer; }
+  button.primario { background: var(--acento); color: #0b1220; border-color: var(--acento); font-weight: 700; }
+  .abrir { cursor: pointer; }
+  .cuerpo[hidden] { display: none; }
+  .local { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #173c36; color: #a4f6df; }
+  .bloque h3 { flex-wrap: wrap; }
+  .msg { min-height: 1.3em; font-size: 14px; }
+  .msg.mal { color: var(--mal); } .msg.bien { color: var(--ok); }
+  .aviso-nube { border-left: 3px solid var(--puente); padding: 6px 10px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .pasos { display: flex; gap: 6px; margin: 10px 0 18px; }
+  .pasos span { flex: 1; height: 5px; border-radius: 5px; background: var(--borde); }
+  .pasos span.hecho { background: var(--acento); }
+  [hidden]{display:none!important}
+  #bienvenida > h1, #bienvenida > p{text-align:center}
+  .eleccion{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:22px;border-radius:14px;
+    border:1px solid var(--borde);background:var(--surf);color:var(--texto);cursor:pointer;font:inherit}
+  .eleccion b{font-size:1.25em}
+  .eleccion span{color:var(--muted)}
+  .eleccion:hover{border-color:var(--acento)}
+  #b-elegir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:960px;margin:22px auto 10px;grid-auto-rows:1fr}
+  @media (max-width:760px){ #b-elegir{grid-template-columns:1fr;max-width:420px} }
+  #b-elegir .eleccion{height:100%;justify-content:flex-start;gap:8px;padding:24px 18px}
+  .eleccion svg{width:64px;height:64px;color:var(--acento);filter:drop-shadow(0 0 4px rgba(56,189,248,.65));margin-bottom:4px}
+  .eleccion:hover svg{filter:drop-shadow(0 0 8px rgba(56,189,248,.9))}
+  #b-logo{display:block;width:88px;height:88px;margin:8px auto 4px;border-radius:20px;filter:drop-shadow(0 0 10px rgba(56,189,248,.45))}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><img src="/icono.png" alt="" class="marca-ico" width="28" height="28">IALAB<span>HOME</span></div>
+  <nav></nav>
+  <span id="idioma-sitio" style="margin-left:auto"></span>
+  <a href="/" id="volver" style="color:var(--acento)">← Volver a la casa</a>
+</header>
+<main>
+  <section id="bienvenida" hidden>
+    <img id="b-logo" src="/icono.png" alt="IALABHOME">
+    <h1>Bienvenido a IALABHOME</h1>
+    <p style="color:var(--muted)">Tu casa, tus reglas, tu control.</p>
+    <div id="b-elegir">
+      <button type="button" class="eleccion" id="b-crear"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 30 L32 12 L54 30"/><path d="M16 26 V52 H48 V26"/><path d="M24 52 V40 L32 34 L40 40 V52"/><path d="M24 40 L40 40 M32 34 V52" opacity=".55"/><g fill="currentColor" stroke="none"><circle cx="10" cy="30" r="2.6"/><circle cx="32" cy="12" r="2.6"/><circle cx="54" cy="30" r="2.6"/><circle cx="16" cy="52" r="2.6"/><circle cx="48" cy="52" r="2.6"/><circle cx="32" cy="34" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="40" cy="40" r="2.6"/></g></svg><b>Crear mi casa</b><span>Empezar una instalación nueva.</span></button>
+      <button type="button" class="eleccion" id="b-crear-solar"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 36 L24 24 L40 36"/><path d="M12 33 V52 H36 V33"/><path d="M20 52 V42 H28 V52"/><circle cx="47" cy="17" r="6"/><path d="M47 5 V8 M47 26 V29 M35 17 H38 M56 17 H59 M39 9 L41 11 M53 23 L55 25 M55 9 L53 11"/><path d="M40 36 L47 23 M24 24 L41 17" opacity=".55"/><g fill="currentColor" stroke="none"><circle cx="8" cy="36" r="2.6"/><circle cx="24" cy="24" r="2.6"/><circle cx="40" cy="36" r="2.6"/><circle cx="12" cy="52" r="2.6"/><circle cx="36" cy="52" r="2.6"/><circle cx="47" cy="17" r="2.6"/><circle cx="20" cy="42" r="2.6"/><circle cx="28" cy="42" r="2.6"/></g></svg><b>Crear mi casa con placas solares</b><span>Configura tu casa inteligente y gestiona tu instalación fotovoltaica.</span></button>
+      <button type="button" class="eleccion" id="b-importar"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="16" width="20" height="16" rx="3"/><rect x="38" y="32" width="20" height="16" rx="3"/><path d="M26 24 C36 24 32 40 38 40"/><path d="M33 36 L38 40 L33 44" /><path d="M12 22 H20 M12 27 H18 M44 38 H52 M44 43 H50" opacity=".55"/><g fill="currentColor" stroke="none"><circle cx="6" cy="16" r="2.6"/><circle cx="26" cy="16" r="2.6"/><circle cx="26" cy="32" r="2.6"/><circle cx="6" cy="32" r="2.6"/><circle cx="38" cy="32" r="2.6"/><circle cx="58" cy="32" r="2.6"/><circle cx="58" cy="48" r="2.6"/><circle cx="38" cy="48" r="2.6"/><circle cx="32" cy="31" r="2.6"/></g></svg><b>Migrar desde Home Assistant</b><span>Importa tu configuración y continúa con IALABHOME.</span></button>
+    </div>
+    <p id="b-lema" style="color:var(--muted);text-align:center">Tu casa inteligente, fácil.</p>
+    <p id="b-volver" hidden><a href="#" style="color:var(--acento)">← Volver a elegir</a></p>
+    <div class="pasos" id="b-pasos" hidden><span id="p1"></span><span id="p2"></span><span id="p3"></span></div>
+    <div id="b-hass-sitio"></div>
+    <div class="bloque" id="paso1" hidden>
+      <h3>1 · Tu casa</h3>
+      <label class="c">Nombre<input id="b-nombre" placeholder="Casa de la playa"></label>
+      <div class="fila"><button class="primario" id="b-sig1">Siguiente</button><span class="msg" id="m1"></span></div>
+    </div>
+    <div class="bloque" id="paso2" hidden>
+      <h3>2 · Contraseña</h3>
+      <p class="d">Desde la red de casa se entra sin contraseña. Para entrar desde fuera (móvil con datos, otra casa) hace falta una.</p>
+      <label class="c">Usuario<input id="b-usu" autocomplete="username"></label>
+      <label class="c">Contraseña (10 o más)<input id="b-cla" type="password" autocomplete="new-password"></label>
+      <div class="fila"><button class="primario" id="b-sig2">Siguiente</button><button id="b-salta2">Ahora no</button><span class="msg" id="m2"></span></div>
+    </div>
+    <div class="bloque" id="paso3" hidden>
+      <h3>3 · Integraciones</h3>
+      <p class="d">IALABHOME puede buscar sola lo que tienes, o lo activas tú abajo.</p>
+      <div class="fila"><button class="primario" id="b-fin">Terminar y abrir la casa</button><span class="msg" id="m3"></span></div>
+    </div>
+  </section>
+
+  <section id="ajustes">
+    <h1 id="titulo-aj">Ajustes</h1>
+    <h2>La casa</h2>
+    <div class="bloque">
+      <label class="c">Nombre<input id="a-nombre"></label>
+      <label class="c">Zona horaria <small>(la hora de la casa; vacío = la del PC)</small><input id="a-zona" list="a-zonas" autocomplete="off"><datalist id="a-zonas"></datalist></label>
+      <label class="c">Idioma <small>(el de la pantalla en este aparato y el de la casa)</small><span id="a-idioma"></span></label>
+      <label class="c">Moneda <small>(el símbolo con que se enseñan precios y ahorros)</small><input id="a-moneda" maxlength="6" style="max-width:8em"></label>
+      <div class="fila"><button class="primario" id="a-guardar">Guardar</button><span class="msg" id="ma"></span></div>
+    </div>
+    <h2>Avanzado</h2>
+    <div class="bloque" id="avanzado">
+      <p class="d">Esperas y puertos de búsqueda. Vienen bien como están; cámbialos solo si tu casa lo pide. Un campo vacío vuelve al valor de fábrica.</p>
+      <label class="c">Espera a que un aparato haga caso <small>(segundos)</small><input id="av-espera_respuesta" type="number" min="1" max="3600" step="1"></label>
+      <label class="c">Espera a una persiana <small>(segundos)</small><input id="av-espera_persiana" type="number" min="1" max="3600" step="1"></label>
+      <label class="c">Espera antes de repetir la orden a un Zigbee que no contesta <small>(segundos)</small><input id="av-espera_reintento" type="number" min="1" max="3600" step="1"></label>
+      <label class="c">Espera a cada aparato al buscar por la red <small>(segundos)</small><input id="av-busqueda_espera" type="number" min="0.1" max="30" step="0.1"></label>
+      <label class="c">Puertos donde buscar inversores <small>(separados por comas)</small><input id="av-puertos_inversor"></label>
+      <label class="c">Puertos donde buscar cámaras y grabadores <small>(separados por comas)</small><input id="av-puertos_camara"></label>
+      <label class="c">Puertos donde buscar coordinadores Zigbee de red <small>(separados por comas)</small><input id="av-puertos_zigbee"></label>
+      <div class="fila"><button class="primario" id="av-guardar">Guardar</button><button id="av-fabrica">Como de fábrica</button><span class="msg" id="mav"></span></div>
+    </div>
+    <h2>Aparato nuevo</h2>
+    <div class="bloque">
+      <p class="d">¿Has comprado algo? La casa lo busca sola por la red, las cámaras y el Zigbee; si no sale, lo pones por su marca.</p>
+      <a class="btn primario" href="/#anadir" style="display:inline-block;text-decoration:none">＋ Añadir aparato</a>
+    </div>
+    <h2>Dispositivos y entidades</h2>
+    <div class="bloque">
+      <p class="d" id="disp-cuenta">Todos los aparatos de la casa por integración, cada uno con sus entidades: controles, sensores, configuración y diagnóstico.</p>
+      <a class="btn primario" href="/#dispositivos" style="display:inline-block;text-decoration:none">Abrir dispositivos y entidades</a>
+    </div>
+    <h2 id="hass-traer-h">Traer mi casa de Home Assistant</h2>
+    <div class="bloque" id="hass-traer">
+      <h3 id="ht-titulo" hidden>He encontrado tu casa de Home Assistant</h3>
+      <p class="d">¿Vienes de Home Assistant? En Home Assistant haz una copia de seguridad (Ajustes → Sistema → Copias de seguridad), guárdala en un USB y enchúfalo aquí (o elige el fichero). IALABHOME se trae los aparatos con sus nombres, el panel, las autos, los scripts, los mandos, las cuentas y la red Zigbee. Antes de cambiar nada te enseña lo que ha encontrado.</p>
+      <label class="c">La copia (fichero .tar)<input type="file" id="ht-fichero" accept=".tar"></label>
+      <label class="c">Clave de la copia <small>(solo si va cifrada; la da Home Assistant al hacer la copia)</small><input id="ht-clave" type="password" autocomplete="off"></label>
+      <div id="ht-usb"></div>
+      <div class="fila"><button class="primario" id="ht-abrir">Abrir la copia</button><span class="msg" id="ht-m"></span></div>
+      <div id="ht-res"></div>
+    </div>
+    <script>
+      // Dentro de la app del móvil no se trae ninguna casa: eso se hace desde el PC.
+      if (new URLSearchParams(location.search).has("app")) { document.getElementById("hass-traer-h").hidden = true; document.getElementById("hass-traer").hidden = true; }
+    </script>
+    <h2>App del móvil</h2>
+    <div class="bloque" id="movil">
+      <p class="d" id="mv-apk"></p>
+      <p class="d">Al abrirla en casa, la app encuentra IALABHOME sola y queda emparejada. Los avisos de la casa le llegan al móvil (cada 15 minutos con la app cerrada; al momento con ella abierta).</p>
+      <div id="mv-lista"></div>
+    </div>
+    <h2>Tokens de acceso</h2>
+    <div class="bloque" id="tokens">
+      <p class="d">Para que un programa (un asistente, otro sistema…) entre en IALABHOME, también desde fuera, sin tu contraseña. Lo manda en la cabecera «Authorization: Bearer …». El token se enseña una sola vez: cópialo al crearlo.</p>
+      <div class="fila"><input id="tk-nombre" placeholder="Nombre (p. ej. Mi programa)" style="flex:1"><button class="primario" id="tk-crear">Crear</button><span class="msg" id="mtk"></span></div>
+      <div id="tk-nuevo"></div>
+      <div id="tk-lista"></div>
+    </div>
+    <h2>Tablet de pared</h2>
+    <div class="bloque" id="tablet">
+      <p class="d">Panel de pared listo: en la tablet abre <a id="tb-url" href="/tablet" target="_blank" style="color:var(--acento)">/tablet</a> (a pantalla completa). Se monta solo con los aparatos de la casa: el plano, luces y persianas, clima y tiempo. Lo que quites o muevas desde la tablet («Cambiar») vale para todas.</p>
+      <script>document.getElementById("tb-url").textContent = location.origin + "/tablet";</script>
+      <p class="d" id="tb-apk"></p>
+      <p class="d">Al abrirla en casa, la app encuentra IALABHOME sola: enseña la página de abajo a pantalla completa, enciende la pantalla cuando alguien se acerca y le cuenta a la casa el movimiento que ve. No hay que escribir nada en la tablet.</p>
+      <label class="c">Página que enseñan las tablets <small>(vacío = esta misma pantalla de IALABHOME)</small><input id="tb-panel" autocomplete="off"></label>
+      <div class="fila"><button class="primario" id="tb-guardar">Guardar</button><span class="msg" id="tb-m"></span></div>
+      <div id="tb-lista"></div>
+    </div>
+    <div id="integ"></div>
+    <h2>Almacén de integraciones</h2>
+    <div class="bloque" id="almacen">
+      <p class="d">Integraciones que se instalan aparte, como los programas de un móvil. Solo se instalan las que tienen licencia libre (también las librerías que usan). Una vez instalada sale arriba, con las demás, para ponerle sus datos.</p>
+      <div id="alm-lista"></div>
+    </div>
+    <div class="bloque">
+      <h3>Aplicar cambios</h3>
+      <p class="d">Las integraciones se ponen en marcha al reiniciar IALABHOME (tarda unos segundos; las autos esperan 90 s).</p>
+      <div class="fila"><button id="reiniciar">Reiniciar IALABHOME</button><span class="msg" id="mr"></span></div>
+    </div>
+    <div class="bloque">
+      <h3>Salud del programa</h3>
+      <p class="d">IALABHOME se revisa sola al arrancar y cada 6 horas: que su programa y sus páginas están enteros, que sus ficheros se leen y, después de una actualización, que no falta nada de lo que había.</p>
+      <div id="salud"></div>
+      <div class="fila"><button id="salud-ya">Revisar ahora</button><button id="salud-cerrar" hidden>Ver informe</button><span class="msg" id="msalud"></span></div>
+    </div>
+    <div class="bloque">
+      <h3>Apagar el PC</h3>
+      <p class="d">Apaga o reinicia el PC de la casa entero. Apagado, la casa deja de funcionar (autos, avisos, pantalla) hasta que lo enciendas con su botón.</p>
+      <div class="fila"><button id="pc-apagar">Apagar el PC</button><button id="pc-reiniciar">Reiniciar el PC</button><span class="msg" id="mp"></span></div>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const post = async (url, datos) => {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos || {}) });
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (!r.ok || j.ok === false) throw new Error(j.error || ("error " + r.status));
+  return j;
+};
+const msg = (id, txt, bien) => { const m = $(id); m.textContent = txt; m.className = "msg " + (bien ? "bien" : "mal"); };
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+function campo(c, valor) {
+  const lab = el("label", "c", c.nombre);
+  let inp;
+  if (c.tipo === "opcion") {
+    inp = el("select");
+    for (const o of c.opciones || []) { const op = el("option", null, o); op.value = o; inp.append(op); }
+    inp.value = valor || c.defecto || "";
+  } else if (c.tipo === "lista_json") {
+    inp = el("textarea"); inp.value = JSON.stringify(valor || [], null, 1);
+  } else if (c.tipo === "si_no") {
+    inp = el("input"); inp.type = "checkbox"; inp.checked = !!valor; inp.style.width = "auto";
+  } else {
+    inp = el("input");
+    if (c.tipo === "secreto") {
+      inp.type = "password"; inp.autocomplete = "new-password";
+      inp.placeholder = valor && valor.puesto ? "•••••• (puesta; escribe para cambiarla)" : "sin poner";
+    } else { inp.value = valor == null ? "" : valor; if (c.tipo === "numero") inp.inputMode = "decimal"; }
+  }
+  inp.dataset.clave = c.clave; inp.dataset.tipo = c.tipo;
+  if (c.ayuda) lab.append(el("small", null, c.ayuda));
+  lab.append(inp);
+  const vv = String(valor ?? "").trim();
+  if (inp.tagName === "INPUT" && inp.type === "text" && c.tipo !== "numero" && !/^-?[\d.,]+$/.test(vv) &&
+      (ES_SENSOR.test(vv) || (!vv && /sensor|produccion|consumo|^red$|bateria|radiacion|voltios/.test(c.clave)))) {
+    inp.setAttribute("list", "lista-sensores"); inp.placeholder = inp.placeholder || "escribe para buscar por nombre";
+    const quien = el("small", "quien");
+    const poner = () => {
+      const e = ESTADOS[inp.value.trim()];
+      quien.textContent = !inp.value.trim() ? "" : e ? `→ ${e.nombre || inp.value} · ahora: ${e.estado ?? "?"}${e.unidad ? " " + e.unidad : ""}` : "→ no existe en la casa";
+      quien.className = "quien" + (inp.value.trim() && !e ? " mal" : "");
+    };
+    inp.addEventListener("input", poner); poner();
+    lab.append(quien);
+  }
+  return lab;
+}
+const ES_SENSOR = /^(sensor|binary_sensor)\.[\w]+$/;
+let ESTADOS = {};
+async function cargarEstados() {
+  try {
+    const todo = await (await fetch("/api/estados")).json();
+    ESTADOS = {};
+    const dl = document.getElementById("lista-sensores") || document.body.appendChild(Object.assign(document.createElement("datalist"), {id: "lista-sensores"}));
+    dl.innerHTML = "";
+    for (const [id, v] of Object.entries(todo)) {
+      if (!/^(sensor|binary_sensor)\./.test(id)) continue;
+      const nombre = v.nombre || (v.attributes || {}).friendly_name || id;
+      ESTADOS[id] = {nombre, estado: v.estado ?? v.state, unidad: (v.attrs || v.attributes || {}).unit_of_measurement};
+      const op = document.createElement("option"); op.value = id; op.label = nombre; dl.append(op);
+    }
+  } catch (e) { /* sin estados: los campos quedan como antes */ }
+}
+
+const MODOS_INTEGRACION = {
+  zigbee: ["Local · GPL-3.0", "Zigbee2MQTT funciona con el coordinador y el servidor MQTT de la casa."],
+  mqtt: ["Local · MIT", "El servidor incluido es Aedes. También puedes indicar otro servidor MQTT."],
+  tuya: ["Local · TinyTuya MIT", "El control usa la red local con la clave de cada aparato. Con la cuenta Tuya puesta, lo que no contesta por la red va por la nube de Tuya."],
+  broadlink: ["Local · Biblioteca MIT", "El envío de órdenes al mando Broadlink se hace por la red de casa."],
+  midea: ["Local tras configurar", "El control es local. El token y la clave iniciales se obtienen del servicio de Midea."],
+  camaras: ["Red local"],
+  voz: ["Local · Vosk Apache-2.0 · Piper MIT", "Oye y habla en este equipo, sin internet. Solo la primera vez baja el modelo de español y la voz."],
+  red: ["Red local"],
+  inversores: ["Lectura local"],
+  iammeter: ["Lectura local"],
+  estacion: ["Lectura local", "El envío de mediciones a servicios meteorológicos es opcional."],
+  tiempo: ["Servicio externo", "La previsión consulta a MET Norway por Internet."],
+  telegram: ["Servicio externo"],
+  tunel: ["Servicio externo"],
+};
+const SERVICIOS_EXTERNOS = new Set(["tiempo", "telegram", "tunel"]);
+// lo que es de IALABHOME misma (no hace falta ningún aparato): sale siempre
+const DE_IALABHOME = new Set(["itv", "copias", "apagon", "costumbres", "aviso_momento"]);
+
+function bloqueInteg(x) {
+  const b = el("div", "bloque"); b.id = "integ-" + x.id;
+  const h = el("h3", "abrir");
+  h.append(el("span", null, x.nombre));
+  const [modo, detalle] = MODOS_INTEGRACION[x.id] || [];
+  if (x.nube) h.append(el("span", "nube", "Nube · vía no oficial"));
+  else if (modo) h.append(el("span", SERVICIOS_EXTERNOS.has(x.id) ? "nube" : "local", modo));
+  if (x.activa) h.append(el("span", "on", "activa"));
+  b.append(h, el("p", "d", x.descripcion));
+  const cu = (window.DISP_INT || {})[x.id];
+  if (cu) { const a = el("a", null, `${cu.aparatos} dispositivo${cu.aparatos === 1 ? "" : "s"} · ${cu.entidades} entidades →`);
+    a.href = "/#dispositivos?p=dispositivos&int=" + encodeURIComponent(x.id); a.style.cssText = "display:inline-block;margin:2px 0 6px"; b.append(a); }
+  const cuerpo = el("div", "cuerpo"); cuerpo.hidden = true;
+  h.onclick = () => { cuerpo.hidden = !cuerpo.hidden; };
+  if (x.id === "tuya" && x.activa) cuerpo.append(gestorTuya());
+  if (x.id === "motor") cuerpo.append(listaMotor());
+  if (x.nube) cuerpo.append(el("div", "aviso-nube", "Usa el servicio del fabricante por una vía no oficial: puede dejar de funcionar si lo cambian. Se activa bajo tu responsabilidad."));
+  if (x.pendiente) cuerpo.append(el("p", "d", "Pendiente: " + x.pendiente));
+  if (detalle) cuerpo.append(el("p", "d", detalle));
+  const act = el("label", "c"); const chk = el("input"); chk.type = "checkbox"; chk.checked = !!x.activa; chk.style.width = "auto";
+  if (x.siempre) { chk.checked = true; chk.disabled = true; }
+  act.append(chk, document.createTextNode(" Activa"));
+  cuerpo.append(act);
+  for (const c of x.campos || []) cuerpo.append(campo(c, x.valores[c.clave]));
+  const fila = el("div", "fila"); const bt = el("button", "primario", "Guardar"); const m = el("span", "msg");
+  bt.onclick = async () => {
+    const valores = {};
+    try {
+      for (const inp of cuerpo.querySelectorAll("[data-clave]")) {
+        const t = inp.dataset.tipo;
+        valores[inp.dataset.clave] = t === "si_no" ? inp.checked : t === "lista_json" ? JSON.parse(inp.value || "[]") : inp.value;
+      }
+      await post("/api/integraciones/guardar", { id: x.id, activa: chk.checked, valores });
+      m.textContent = "Guardado. Se aplica al reiniciar IALABHOME."; m.className = "msg bien";
+      for (const inp of cuerpo.querySelectorAll("[data-tipo=secreto]")) if (inp.value) { inp.value = ""; inp.placeholder = "•••••• (puesta; escribe para cambiarla)"; }
+    } catch (e) { m.textContent = e.message; m.className = "msg mal"; }
+  };
+  fila.append(bt, m); cuerpo.append(fila); b.append(cuerpo);
+  if (x.id === "broadlink" && x.activa) cuerpo.append(gestorBroadlink());
+  if (x.id === "camaras" && x.activa) cuerpo.append(gestorCamaras());
+  if (x.id === "copias") cuerpo.append(gestorCopias());
+  if (x.id === "apagon") cuerpo.append(gestorApagon(cuerpo));
+
+  if (x.id === "solar") cuerpo.append(ayudaSolarAssistant(cuerpo));
+  if (x.id === "inversores") cuerpo.append(gestorInversores(cuerpo));
+  if (x.id === "red") cuerpo.append(gestorRed(x.activa));
+  if (x.id === "estacion") cuerpo.append(estadoEstacion());
+  if (x.pantalla && location.hash === "#" + x.pantalla.split("#")[1]) { cuerpo.hidden = false; setTimeout(() => b.scrollIntoView(), 100); }
+  return b;
+}
+
+// ---------- Placas: rellenar con lo que IALABHOME ya lee (SolarAssistant o un inversor de Ajustes → Inversores)
+function ayudaSolarAssistant(cuerpo) {
+  const caja = el("div", "bloque"); caja.id = "solar-rellenar";
+  caja.append(el("h3", null, "Rellenar solo"));
+  const txt = el("p", "d", "Buscando…"); caja.append(txt);
+  const NOM = { produccion: "producción", consumo: "consumo", red: "red", bateria: "batería", bateria_potencia: "potencia de la batería" };
+  fetch("/api/solar/propuesta").then(r => r.json()).then(j => {
+    txt.textContent = j.fuentes.length ? "IALABHOME ya lee estos aparatos. Elige uno y revisa los sensores antes de Guardar " +
+      "(el signo de la red cambia según la marca: aquí positivo = compras)." :
+      "Aún no lee ningún inversor. Mira «Inversores y baterías» más abajo. Si tu inversor ya manda sus datos por MQTT, " +
+      "ponle como servidor la IP de este aparato, puerto 1883, con el usuario y la contraseña de Ajustes → MQTT.";
+    for (const f of j.fuentes) {
+      const p = f.propuesta || {};
+      const fila = el("div", "fila");
+      fila.append(el("span", null, f.nombre + ": " + Object.entries(p).map(([k, v]) => NOM[k] + " = " + v).join(" · ")));
+      const bt = el("button", null, "Rellenar con " + f.nombre);
+      bt.onclick = () => {
+        for (const k of ["produccion", "consumo", "red", "bateria", "bateria_potencia"]) {
+          const inp = cuerpo.querySelector('[data-clave="' + k + '"]');
+          if (inp && p[k]) inp.value = p[k];
+        }
+        bt.textContent = "Rellenado: revisa y pulsa Guardar";
+      };
+      fila.append(bt); caja.append(fila);
+    }
+  }).catch(() => { txt.textContent = "No he podido mirarlo."; });
+  return caja;
+}
+
+// ---------- Inversores: buscar en la red, ver qué parece cada uno y añadirlo
+function gestorInversores(cuerpo) {
+  const caja = el("div", "bloque"); caja.id = "inversores";
+  caja.append(el("h3", null, "Buscar inversores"));
+  caja.append(el("p", "d", "Busca los cables de inversor enchufados a este PC (Voltronic, Axpert y clones), palitos Solarman y " +
+    "aparatos con Modbus TCP en la red de casa, prueba los mapas que tiene IALABHOME y te enseña lo que lee con cada uno. " +
+    "Tarda de unos segundos a un par de minutos."));
+  const fila = el("div", "fila");
+  const bt = el("button", "primario", "Buscar (red y cables)");
+  const ip = el("input"); ip.placeholder = "o una IP (y :puerto)"; ip.style.maxWidth = "12em";
+  const serie = el("input"); serie.placeholder = "serie del palito (opcional)"; serie.style.maxWidth = "14em";
+  fila.append(bt, ip, serie); caja.append(fila);
+  const res = el("div"); caja.append(res);
+  const lista = () => cuerpo.querySelector('[data-clave="aparatos"]');
+  bt.onclick = async () => {
+    bt.disabled = true; res.innerHTML = ""; res.append(el("p", "d", "Buscando… no cierres la página."));
+    try {
+      const [dir, pto] = ip.value.trim().split(":");          // «192.168.1.50» o «192.168.1.50:8899»
+      const j = await post("/api/inversor/buscar", { ip: dir || "", puerto: pto || "", serie: serie.value.trim() });
+      res.innerHTML = "";
+      if (!j.encontrados.length) res.append(el("p", "d", "No he encontrado nada. Si el inversor va por cable, enchúfalo al PC de IALABHOME y busca otra vez."));
+      for (const e of j.encontrados) {
+        const b = el("div", "bloque");
+        b.append(el("h3", null, e.ip + ":" + e.puerto + (e.serie ? " · palito " + e.serie : "")));
+        if (e.nota) b.append(el("p", "d", e.nota));
+        e.propuestas.forEach((p, n) => {
+          const d = el("div", "fila");
+          d.append(el("span", null, (n === 0 ? "★ " : "") + p.mapa + " (" + p.puntos + " puntos, " + p.n + " datos): " + p.muestra.join(" · ")));
+          const add = el("button", null, "Añadir");
+          add.onclick = () => {
+            const inp = lista(); let v = [];
+            try { v = JSON.parse(inp.value || "[]"); } catch (_) { v = []; }
+            const cfg = p.cable && p.mapa === "voltronic" ? { nombre: "Inversor", mapa: p.mapa, cable: p.cable }
+                      : p.cable ? { nombre: p.mapa.replace(/_/g, " "), mapa: p.mapa, conexion: "rtu", cable: p.cable, baudios: p.baudios, unidad: 1 }
+                              : { nombre: p.mapa.replace(/_/g, " "), mapa: p.mapa, conexion: p.conexion, ip: p.ip, puerto: p.puerto, unidad: p.unidad };
+            if (p.serie) cfg.serie = p.serie;
+            v.push(cfg); inp.value = JSON.stringify(v, null, 1);
+            add.textContent = "Añadido: cámbiale el nombre si quieres y pulsa Guardar";
+          };
+          d.append(add); b.append(d);
+        });
+        res.append(b);
+      }
+    } catch (err) { res.innerHTML = ""; res.append(el("p", "msg mal", err.message)); }
+    bt.disabled = false;
+  };
+  const probar = el("button", null, "Probar los de la lista");
+  const salida = el("div");
+  probar.onclick = async () => {
+    salida.innerHTML = "";
+    let v = [];
+    try { v = JSON.parse(lista().value || "[]"); } catch (err) { salida.append(el("p", "msg mal", "La lista no es JSON válido.")); return; }
+    for (const cfg of v) {
+      const p = el("p", "d", (cfg.nombre || cfg.mapa) + ": probando…"); salida.append(p);
+      const j = await post("/api/inversor/probar", { cfg }).catch(e => ({ ok: false, error: e.message }));
+      p.textContent = (cfg.nombre || cfg.mapa) + ": " + (j.ok ? j.n + " datos · " + j.valores.slice(0, 8).join(" · ") : "no contesta (" + j.error + ")");
+    }
+  };
+  caja.append(probar, salida);
+  return caja;
+}
+
+// ---------- Estación meteorológica: lo que lee y cómo van los envíos
+function estadoEstacion() {
+  const caja = el("div", "bloque"); caja.id = "estacion";
+  caja.append(el("h3", null, "Cómo va"));
+  const datos = el("p", "d", "Cargando…"); const envios = el("div");
+  const fila = el("div", "fila"); const bt = el("button", null, "Mandar ahora a los servicios"); const m = el("span", "msg");
+  fila.append(bt, m); caja.append(datos, envios, fila);
+  async function cargar() {
+    const d = await (await fetch("/api/estacion")).json().catch(() => ({}));
+    if (!d.activa) { datos.textContent = "Marca «Activa», elige cómo se lee, guarda y reinicia IALABHOME."; bt.hidden = true; return; }
+    datos.textContent = (d.ok ? `Leyendo (${d.tipo}, hace ${d.hace} s): ` : `Sin datos de la estación (${d.tipo}). `) +
+      Object.entries(d.datos).map(([k, v]) => `${k} ${v}`).join(" · ");
+    envios.innerHTML = "";
+    if (!d.servicios.length) envios.append(el("p", "d", "No mandas a ningún servicio: rellena los que uses y guarda."));
+    for (const s of d.servicios)
+      envios.append(el("p", s.ok === false ? "msg mal" : "d", `${s.nombre}: ` + (s.hace == null ? "aún no se ha mandado" :
+        `${s.ok ? "bien" : "falla"} hace ${Math.round(s.hace / 60)} min — ${s.texto || ""}`)));
+  }
+  bt.onclick = async () => { bt.disabled = true; try { await post("/api/estacion/enviar", {}); m.textContent = "Mandado"; m.className = "msg bien"; } catch (e) { m.textContent = e.message; m.className = "msg mal"; } bt.disabled = false; cargar(); };
+  cargar();
+  return caja;
+}
+
+// ---------- Aparatos con página propia: Shelly, Tasmota, WLED… y «enséñale el botón»
+function gestorRed(activa) {
+  const caja = el("div", "bloque"); caja.id = "red";
+  caja.append(el("h3", null, "Buscar aparatos"));
+  if (!activa) caja.append(el("p", "d", "Para añadirlos: marca «Activa», pulsa Guardar y reinicia IALABHOME. Buscar sí funciona ya."));
+  const fila = el("div", "fila");
+  const bt = el("button", "primario", "Buscar en la red");
+  const ip = el("input"); ip.placeholder = "o una IP"; ip.style.maxWidth = "12em";
+  fila.append(bt, ip); caja.append(fila);
+  const res = el("div"); caja.append(res);
+  const mios = el("div"); caja.append(mios);
+  const ense = el("div"); caja.append(ense);
+
+  async function cargar() {
+    mios.innerHTML = "";
+    const d = await (await fetch("/api/red")).json().catch(() => ({}));
+    if (!d.activo) return;
+    if (d.aparatos.length || d.botones.length) mios.append(el("h3", null, "Añadidos"));
+    for (const a of d.aparatos) {
+      const f = el("div", "fila");
+      f.append(el("span", a.ok ? null : "msg mal", `${a.nombre} — ${a.modelo} (${a.ip})${a.ok ? "" : " · no contesta"}: ` +
+        a.entidades.map(e => `${e.nombre} = ${e.estado ?? "?"}`).join(" · ")));
+      const q = el("button", null, "Quitar");
+      q.onclick = async () => { if (!confirm(`¿Quitar «${a.nombre}»? Las autos que lo usen dejarán de encontrarlo.`)) return; await post("/api/red/quitar", { id: a.id }).catch(e => alert(e.message)); cargar(); };
+      f.append(q); mios.append(f);
+    }
+    for (const b of d.botones) {
+      const f = el("div", "fila");
+      f.append(el("span", null, `${b.nombre} — ${b.tipo === "boton" ? "botón" : "interruptor"} enseñado (${b.id})`));
+      const q = el("button", null, "Quitar");
+      q.onclick = async () => { if (!confirm(`¿Quitar «${b.nombre}»?`)) return; await post("/api/red/quitar", { id: b.id }).catch(e => alert(e.message)); cargar(); };
+      f.append(q); mios.append(f);
+    }
+  }
+
+  function fichaEncontrado(h) {
+    const b = el("div", "bloque");
+    b.append(el("h3", null, `${h.familia_nombre} · ${h.ip}${h.nombre ? " · «" + h.nombre + "»" : ""}`));
+    if (h.modelo) b.append(el("p", "d", h.modelo + (h.canales.length ? ": " + h.canales.map(c => c.nombre || c.dominio).join(", ") : "")));
+    if (h.nota) b.append(el("p", "d", h.nota));
+    const f = el("div", "fila");
+    if (h.camara) { f.append(el("span", "d", "Es una cámara: añádela en el menú Cámaras.")); b.append(f); return b; }
+    if (h.ya) { f.append(el("span", "on", "ya está en IALABHOME")); b.append(f); return b; }
+    if (h.sabe) {
+      const nom = el("input"); nom.value = h.nombre || ""; nom.placeholder = "Nombre (p. ej. Enchufe lavadora)"; nom.style.maxWidth = "16em";
+      const cl = el("input"); cl.type = "password"; cl.placeholder = "contraseña del aparato"; cl.style.maxWidth = "12em"; cl.hidden = !h.pide_clave;
+      const add = el("button", "primario", "Añadir"); const m = el("span", "msg");
+      add.onclick = async () => {
+        add.disabled = true;
+        try { const j = await post("/api/red/anadir", { ip: h.ip, nombre: nom.value, clave: cl.value }); m.textContent = "Añadido: " + j.entidades.join(", "); m.className = "msg bien"; cargar(); }
+        catch (e) { m.textContent = e.message; m.className = "msg mal"; add.disabled = false; if (/contraseña/.test(e.message)) cl.hidden = false; }
+      };
+      f.append(nom, cl, add, m);
+    }
+    if (!h.sabe || h.familia === "esphome") {
+      const en = el("button", h.sabe ? null : "primario", "Enséñale el dispositivo");
+      en.onclick = () => ensenar(h.ip);
+      f.append(en);
+    }
+    b.append(f);
+    return b;
+  }
+
+  bt.onclick = async () => {
+    bt.disabled = true; res.innerHTML = ""; res.append(el("p", "d", ip.value.trim() ? "Mirando…" : "Buscando por toda la red de casa… (unos 20 segundos)"));
+    try {
+      const j = await post("/api/red/buscar", { ip: ip.value.trim() });
+      res.innerHTML = "";
+      if (!j.encontrados.length) res.append(el("p", "d", j.nota || "No he encontrado aparatos nuevos con página web."));
+      for (const h of j.encontrados) res.append(fichaEncontrado(h));
+      if (j.ocultos) res.append(el("p", "d", `No salen ${j.ocultos} que ya están en IALABHOME o son cámaras (las cámaras, en el menú Cámaras).`));
+    } catch (e) { res.innerHTML = ""; res.append(el("p", "msg mal", e.message)); }
+    bt.disabled = false;
+  };
+
+  // «Enséñale el dispositivo»: IALABHOME hace de pasarela hacia la página del aparato, apunta lo que pide
+  // y lo que contesta, y de ahí saca órdenes (con o sin valor) y datos.
+  const SUGERIDAS = {
+    aire: [["interruptor", "Encender / apagar"], ["numero", "Temperatura", { min: 16, max: 30, unidad: "°C" }],
+           ["selector", "Modo", { opciones: "frío, calor, auto, seco, ventilador" }], ["selector", "Velocidad", { opciones: "baja, media, alta, auto" }],
+           ["dato", "Temperatura de la sala", { unidad: "°C" }]],
+    persiana: [["boton", "Subir"], ["boton", "Bajar"], ["boton", "Parar"], ["numero", "Posición", { min: 0, max: 100, unidad: "%" }],
+               ["dato", "Posición actual", { unidad: "%" }]],
+    luz: [["interruptor", "Encender / apagar"], ["numero", "Intensidad", { min: 0, max: 100, unidad: "%" }],
+          ["selector", "Color", { opciones: "blanco, cálido, rojo, verde, azul" }]],
+    medidor: [["dato", "Potencia", { unidad: "W" }], ["dato", "Tensión", { unidad: "V" }], ["dato", "Intensidad", { unidad: "A" }],
+              ["dato", "Energía", { unidad: "kWh" }]],
+    inversor: [["dato", "Producción", { unidad: "W" }], ["dato", "Batería", { unidad: "%" }], ["dato", "Consumo", { unidad: "W" }], ["dato", "Estado"]],
+    otro: [],
+  };
+  const TIPO_TXT = { interruptor: "Interruptor (encender / apagar)", boton: "Botón (una pulsación)", numero: "Valor numérico (temperatura, %, posición…)",
+                     selector: "Selector (varias opciones)", dato: "Dato que enseña la página (potencia, estado…)" };
+  function ensenar(ipAparato) {
+    ense.innerHTML = "";
+    const f = el("div", "bloque");
+    f.append(el("h3", null, "Enséñale el dispositivo"));
+    f.append(el("p", "d", "1) Pulsa Empezar: se abre la página del aparato a través de IALABHOME (solo desde casa). " +
+      "2) Añade las funciones que quieras (te propongo las típicas según lo que es) y enséñaselas en su página. " +
+      "3) Pruébalas y guarda: cada una sale como aparato para el panel, las autos, los scripts y la voz."));
+    const lab = (t, x) => { const l = el("label"); l.append(el("span", null, t), x); return l; };
+    const dir = el("input"); dir.value = ipAparato || ""; dir.placeholder = "IP del aparato";
+    const pto = el("input"); pto.value = "80"; pto.inputMode = "numeric"; pto.style.maxWidth = "6em";
+    if (/^[\d.]+:\d+$/.test(dir.value)) { [dir.value, pto.value] = dir.value.split(":"); }
+    const disp = el("input"); disp.placeholder = "Nombre del aparato (p. ej. Aire salón)";
+    const clase = el("select");
+    for (const [k, t] of [["aire", "Aire acondicionado"], ["persiana", "Persiana / toldo"], ["luz", "Luz"], ["medidor", "Medidor de luz"],
+                          ["inversor", "Inversor / batería"], ["otro", "Otra cosa"]]) { const o = el("option", null, t); o.value = k; clase.append(o); }
+    f.append(lab("IP del aparato", dir), lab("Puerto de su página", pto), lab("Nombre del aparato", disp), lab("¿Qué es?", clase));
+    const empezar = el("button", "primario", "Empezar"); const cancelar = el("button", null, "Terminar"); const m = el("span", "msg");
+    const fe = el("div", "fila"); fe.append(empezar, cancelar, m); f.append(fe);
+    const aviso = el("p", "msg mal"); aviso.hidden = true; f.append(aviso);
+    const sugeridas = el("div", "fila"); const funciones = el("div");
+    f.append(sugeridas, funciones);
+    ense.append(f); f.scrollIntoView();
+    let sesion = null, reloj = null, protegido = null, ultima = {};
+    const cajasPaso = {};          // paso -> función que pinta sus candidatas
+    const parar = async () => { if (reloj) clearInterval(reloj); reloj = null; if (sesion) await post("/api/red/aprender/parar", { id: sesion }).catch(() => {}); sesion = null; };
+    cancelar.onclick = async () => { await parar(); ense.innerHTML = ""; };
+    empezar.onclick = async () => {
+      try {
+        await parar();
+        const j = await post("/api/red/aprender/empezar", { ip: dir.value.trim(), puerto: pto.value.trim() || 80 });
+        sesion = j.id;
+        const url = `${location.protocol}//${location.hostname}:${j.puerto}/`;
+        m.innerHTML = ""; m.className = "msg"; const a = el("a", null, "Abrir la página del aparato ↗"); a.href = url; a.target = "_blank"; m.append(a);
+        window.open(url, "_blank");
+        reloj = setInterval(refrescar, 1500);
+        await refrescar();
+        pintarSugeridas();
+      } catch (e) { m.textContent = e.message; m.className = "msg mal"; }
+    };
+    clase.onchange = () => { if (sesion) pintarSugeridas(); };
+    function pintarSugeridas() {
+      sugeridas.innerHTML = "";
+      const lista = (SUGERIDAS[clase.value] || []).filter(([t]) => !protegido || t === "dato");
+      for (const [tipo, nombre, extra] of lista) {
+        const b = el("button", null, "＋ " + nombre); b.onclick = () => { funcion(tipo, nombre, extra || {}); b.disabled = true; };
+        sugeridas.append(b);
+      }
+      const otra = el("select"); otra.append(el("option", null, "＋ Otra función…"));
+      for (const [k, t] of Object.entries(TIPO_TXT)) { if (protegido && k !== "dato") continue; const o = el("option", null, t); o.value = k; otra.append(o); }
+      otra.onchange = () => { if (otra.value && TIPO_TXT[otra.value]) funcion(otra.value, "", {}); otra.selectedIndex = 0; };
+      sugeridas.append(otra);
+    }
+    async function refrescar() {
+      if (!sesion) return;
+      const r = await fetch(`/api/red/aprender?id=${sesion}`); const d = await r.json().catch(() => ({}));
+      if (!r.ok) { m.textContent = d.error || "la grabación ha terminado"; m.className = "msg mal"; clearInterval(reloj); reloj = null; sesion = null; return; }
+      if (d.protegido && !protegido) {
+        protegido = d.protegido;
+        aviso.textContent = `🔒 Equipo de red: ${d.protegido}. De él solo se aprenden datos; la página no deja cambiar nada mientras lo enseñas.`;
+        aviso.hidden = false; pintarSugeridas();
+      }
+      ultima = d.candidatas || {};
+      for (const [paso, pintar] of Object.entries(cajasPaso)) pintar(ultima[paso]);
+    }
+    const marcar = async (paso, boton, txt) => {
+      if (!sesion) { alert("Primero pulsa Empezar"); return; }
+      try { await post("/api/red/aprender/marcar", { id: sesion, paso }); boton.textContent = `Ahora ${txt} en la página del aparato…`; }
+      catch (e) { alert(e.message); }
+    };
+    // una caja que enseña lo que la página mandó tras marcar un paso, para elegir y probar
+    function cajaCandidatas(paso, elegidas) {
+      const c = el("div");
+      cajasPaso[paso] = (cand) => {
+        if (!cand) return;
+        const clave = JSON.stringify(cand); if (c.dataset.k === clave) return; c.dataset.k = clave; c.innerHTML = "";
+        if (!cand.length) { c.append(el("p", "d", "Aún no ha pasado nada nuevo: hazlo en la página del aparato.")); return; }
+        c.append(el("p", "d", "Lo que la página le mandó al aparato (elige el que lo hace y pruébalo):"));
+        if (!elegidas[paso] || !cand.some(p => JSON.stringify(p) === JSON.stringify(elegidas[paso]))) elegidas[paso] = cand[0];
+        cand.forEach(p => {
+          const fl = el("div", "fila");
+          const rb = el("input"); rb.type = "radio"; rb.style.width = "auto";
+          rb.checked = JSON.stringify(p) === JSON.stringify(elegidas[paso]); rb.onchange = () => { elegidas[paso] = p; };
+          rb.name = "cand-" + paso;
+          const pr = el("button", null, "Probar"); const pm = el("span", "msg");
+          pr.onclick = () => probar(p, null, pm);
+          fl.append(rb, el("code", null, `${p.metodo} ${p.ruta}${p.cuerpo ? "  " + p.cuerpo.slice(0, 80) : ""}`), pr, pm);
+          c.append(fl);
+        });
+      };
+      cajasPaso[paso](ultima[paso]);
+      return c;
+    }
+    async function probar(peticion, valor, pm) {
+      pm.textContent = "Mandando…"; pm.className = "msg";
+      try {
+        const j = await post("/api/red/aprender/probar", { peticion, valor });
+        if (j.cambios && j.cambios.length) { pm.textContent = "✔ Funciona: " + j.cambios.map(x => `${x.nombre} ${x.antes} → ${x.ahora}`).join(", "); pm.className = "msg bien"; }
+        else if (j.datos) { pm.textContent = `Mandado, pero sus datos no han cambiado: ¿ha respondido el aparato?`; pm.className = "msg mal"; }
+        else { pm.textContent = "Mandado. No tiene datos enseñados para comprobarlo: ¿ha respondido el aparato?"; pm.className = "msg bien"; }
+      } catch (e) { pm.textContent = e.message; pm.className = "msg mal"; }
+    }
+    async function guardar(datos, caja, ms) {
+      try {
+        const id = (await post("/api/red/aprender/guardar", { ...datos, dispositivo: disp.value.trim() })).id;
+        caja.innerHTML = ""; caja.append(el("p", "msg bien", `✔ Guardado como ${id}`)); cargar();
+      } catch (e) { ms.textContent = e.message; ms.className = "msg mal"; }
+    }
+    function funcion(tipo, nombre, extra) {
+      const caja = el("div", "bloque"); funciones.append(caja);
+      caja.append(el("h3", null, TIPO_TXT[tipo]));
+      const nom = el("input"); nom.value = nombre; nom.placeholder = "Nombre de la función";
+      caja.append(lab("Nombre", nom));
+      const quitar = el("button", null, "Quitar"); quitar.onclick = () => caja.remove();
+      const gu = el("button", "primario", "Guardar"); const ms = el("span", "msg");
+      const pie = el("div", "fila"); pie.append(gu, quitar, ms);
+      const elegidas = {};
+      const uid = Math.random().toString(36).slice(2, 7);
+      if (tipo === "interruptor" || tipo === "boton") {
+        const pasos = tipo === "interruptor" ? [["on", "pulsa ENCENDER"], ["off", "pulsa APAGAR (si es el mismo botón, no hace falta)"]] : [["press", "pulsa el botón"]];
+        for (const [paso, txt] of pasos) {
+          const pk = paso;           // on/off/press: una vez por aparato a la vez
+          const b = el("button", null, `Voy a: ${txt}`); b.onclick = () => marcar(pk, b, txt);
+          caja.append(b, cajaCandidatas(pk, elegidas));
+        }
+        gu.onclick = () => guardar({ tipo, nombre: nom.value, peticiones: elegidas }, caja, ms);
+      } else if (tipo === "numero") {
+        const un = el("input"); un.value = extra.unidad || ""; un.style.maxWidth = "6em";
+        const mn = el("input"); mn.value = extra.min ?? 0; mn.style.maxWidth = "6em"; const mx = el("input"); mx.value = extra.max ?? 100; mx.style.maxWidth = "6em";
+        const fl = el("div", "fila"); fl.append(lab("Mínimo", mn), lab("Máximo", mx), lab("Unidad", un)); caja.append(fl);
+        caja.append(el("p", "d", "Pon dos valores distintos en la página del aparato, avisando antes de cada uno. IALABHOME busca dónde va el número."));
+        const v1 = el("input"); v1.style.maxWidth = "6em"; const v2 = el("input"); v2.style.maxWidth = "6em";
+        const b1 = el("button", null, "Voy a poner este valor"); const b2 = el("button", null, "Voy a poner este valor");
+        b1.onclick = () => { if (!v1.value.trim()) return alert("Escribe el valor"); marcar("valor:" + v1.value.trim(), b1, `pon ${v1.value.trim()}`); };
+        b2.onclick = () => { if (!v2.value.trim()) return alert("Escribe el valor"); marcar("valor:" + v2.value.trim(), b2, `pon ${v2.value.trim()}`); };
+        const f1 = el("div", "fila"); f1.append(lab("Primer valor", v1), b1); const f2 = el("div", "fila"); f2.append(lab("Segundo valor", v2), b2);
+        const ded = el("button", null, "Deducir"); const dm = el("span", "msg"); const fd = el("div", "fila"); fd.append(ded, dm);
+        const vp = el("input"); vp.placeholder = "valor"; vp.style.maxWidth = "6em"; const pr = el("button", null, "Probar con este valor"); const pm = el("span", "msg");
+        const fp = el("div", "fila"); fp.append(vp, pr, pm); fp.hidden = true;
+        caja.append(f1, f2, fd, fp);
+        let plantilla = null;
+        ded.onclick = async () => {
+          try {
+            const j = await post("/api/red/aprender/plantilla", { id: sesion, pasos: ["valor:" + v1.value.trim(), "valor:" + v2.value.trim()] });
+            plantilla = j.plantilla; fp.hidden = false;
+            dm.textContent = `✔ Encontrado: ${plantilla.metodo} ${plantilla.ruta}${plantilla.cuerpo ? "  " + plantilla.cuerpo.slice(0, 80) : ""}`; dm.className = "msg bien";
+          } catch (e) { dm.textContent = e.message; dm.className = "msg mal"; }
+        };
+        pr.onclick = () => plantilla && probar(plantilla, vp.value.trim(), pm);
+        gu.onclick = () => guardar({ tipo, nombre: nom.value, plantilla, min: mn.value, max: mx.value, unidad: un.value }, caja, ms);
+      } else if (tipo === "selector") {
+        const ops = el("input"); ops.value = extra.opciones || ""; ops.placeholder = "opciones separadas por comas";
+        const lista = el("div");
+        caja.append(lab("Opciones", ops), lista);
+        const pintar = () => {
+          lista.innerHTML = "";
+          for (const o of ops.value.split(",").map(x => x.trim()).filter(Boolean)) {
+            const paso = "opcion:" + o;
+            const b = el("button", null, `Voy a elegir «${o}»`); b.onclick = () => marcar(paso, b, `elige «${o}»`);
+            lista.append(b, cajaCandidatas(paso, elegidas));
+          }
+        };
+        ops.onchange = pintar; pintar();
+        gu.onclick = () => {
+          const opciones = {};
+          for (const [k, v] of Object.entries(elegidas)) if (k.startsWith("opcion:")) opciones[k.slice(7)] = v;
+          guardar({ tipo, nombre: nom.value, opciones }, caja, ms);
+        };
+      } else {
+        const un = el("input"); un.value = extra.unidad || ""; un.style.maxWidth = "6em";
+        const visto = el("input"); visto.placeholder = "p. ej. 230,4 o Normal"; visto.style.maxWidth = "12em";
+        const bu = el("button", null, "Buscarlo"); const bm = el("span", "msg");
+        const fl = el("div", "fila"); fl.append(lab("¿Qué valor ves AHORA en su página?", visto), lab("Unidad", un), bu, bm);
+        const res = el("div"); caja.append(fl, res);
+        let fuente = null;
+        bu.onclick = async () => {
+          if (!sesion) return alert("Primero pulsa Empezar");
+          res.innerHTML = ""; bm.textContent = "Buscando en lo que ha contestado el aparato…"; bm.className = "msg";
+          try {
+            const j = await post("/api/red/aprender/dato", { id: sesion, visto: visto.value.trim() });
+            if (!j.fuentes.length) { bm.textContent = "No lo encuentro en sus respuestas. Recarga su página o espera a que cambie y vuelve a buscar."; bm.className = "msg mal"; return; }
+            bm.textContent = `Lo he encontrado en ${j.fuentes.length} sitio(s): elige y comprueba.`; bm.className = "msg bien";
+            fuente = j.fuentes[0];
+            j.fuentes.forEach((fu, n) => {
+              const f2 = el("div", "fila");
+              const rb = el("input"); rb.type = "radio"; rb.name = "dato-" + uid; rb.style.width = "auto"; rb.checked = n === 0; rb.onchange = () => { fuente = fu; };
+              const donde = Array.isArray(fu.camino) ? fu.camino.join(" › ") : fu.camino;
+              f2.append(rb, el("code", null, `${fu.ruta} → ${donde}${fu.escala !== 1 ? ` (×${fu.escala})` : ""}  ahora: ${fu.ahora}`));
+              res.append(f2);
+            });
+            const le = el("button", null, "Leerlo 3 veces"); const lm = el("span", "msg"); const f3 = el("div", "fila"); f3.append(le, lm); res.append(f3);
+            le.onclick = async () => {
+              lm.textContent = "Leyendo…"; lm.className = "msg";
+              try { const r = await post("/api/red/aprender/leer", { fuente }); lm.textContent = (r.ok ? "✔ " : "✖ ") + r.valores.map(v => v ?? "—").join(" · "); lm.className = r.ok ? "msg bien" : "msg mal"; }
+              catch (e) { lm.textContent = e.message; lm.className = "msg mal"; }
+            };
+          } catch (e) { bm.textContent = e.message; bm.className = "msg mal"; }
+        };
+        gu.onclick = () => guardar({ tipo, nombre: nom.value, fuente, unidad: un.value }, caja, ms);
+      }
+      caja.append(pie);
+      caja.scrollIntoView();
+    }
+  }
+  cargar();
+  return caja;
+}
+
+// ---------- Broadlink: aprender los botones del mando de verdad y hacer aparatos con ellos
+const BL_CODIGOS = { interruptor: [["on", "Encender"], ["off", "Apagar (si es el mismo botón, déjalo vacío)"]],
+                     boton: [["press", "Pulsar"]], cortina: [["open", "Subir"], ["close", "Bajar"], ["stop", "Parar (opcional)"]] };
+const BL_FASE = { preparando: "Preparando el Broadlink…", pulsa: "Apunta el mando al Broadlink y pulsa el botón UNA vez.",
+                  manten: "Radio: MANTÉN pulsado el botón del mando, cerca del Broadlink, hasta que te diga…",
+                  suelta: "¡Frecuencia encontrada! Ahora SUELTA y pulsa el botón UNA vez.", hecho: "Aprendido ✔" };
+
+function gestorApagon(cuerpo) {
+  // Qué apaga «todos los aires y luces»: marcado = se apaga. Lo desmarcado va al campo «no_apagar».
+  const caja = el("div", "broadlink");
+  caja.append(el("h3", null, "Qué se apaga en un apagón"));
+  caja.append(el("p", "d", "Con «todos los aires y luces». Marcado = se apaga. Los enchufes no se apagan nunca. Después, «Guardar»."));
+  const lista = el("div"); caja.append(lista);
+  setTimeout(async () => {
+    const inp = cuerpo.querySelector("[data-clave=no_apagar]");
+    if (!inp) return;
+    const lab = inp.closest("label"); if (lab) lab.hidden = true; else inp.hidden = true;
+    const fuera = new Set(inp.value.split(",").map(s => s.trim()).filter(Boolean));
+    const d = await (await fetch("/api/apagon/lista")).json();
+    for (const [tipo, titulo] of [["aire", "Aires"], ["luz", "Luces"]]) {
+      const de = d.lista.filter(c => c.tipo === tipo);
+      if (!de.length) continue;
+      lista.append(el("h4", null, titulo));
+      for (const c of de) {
+        const l = el("label", "c"); const k = el("input"); k.type = "checkbox"; k.style.width = "auto"; k.checked = !fuera.has(c.id);
+        k.onchange = () => { k.checked ? fuera.delete(c.id) : fuera.add(c.id); inp.value = [...fuera].join(", "); };
+        l.append(k, document.createTextNode(" " + c.nombre)); lista.append(l);
+      }
+    }
+  }, 0);
+  return caja;
+}
+
+async function mandarTuya(id, accion, valor) {
+  try {
+    const r = await (await fetch("/api/accion", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id, accion, valor})})).json();
+    if (!r.ok) alert(r.error || "No se pudo");
+  } catch { alert("Sin conexión con IALABHOME"); }
+}
+
+function gestorTuya() {
+  const caja = el("div", "broadlink");
+  caja.append(el("h3", null, "Tus aparatos Tuya"));
+  const estado = el("p", "d", "Cargando…"); const lista = el("div"); caja.append(estado, lista);
+  async function cargar() {
+    if (!caja.isConnected && lista.childElementCount) return;
+    let d; try { d = await (await fetch("/api/tuya/aparatos")).json(); } catch { return; }
+    if (!d.activo) { estado.textContent = "Pon el correo y la contraseña de tu app Tuya / Smart Life, marca «Activa», guarda y reinicia IALABHOME."; return; }
+    const n = d.aparatos.length, on = d.aparatos.filter(a => a.conectado || a.gateway).length;
+    estado.textContent = d.leyendo ? "Leyendo tu cuenta Tuya…" :
+      (d.error ? "La cuenta no contesta: " + d.error + ". " : "") + (n ? n + " aparatos." : "Ningún aparato todavía.");
+    if (lista.querySelector("select:focus, input:focus")) return;
+    const abiertos = new Set([...lista.querySelectorAll("details[open]")].map(x => x.dataset.k));
+    lista.textContent = "";
+    const TXT = {on: "Encendido", off: "Apagado", unavailable: "No disponible", unknown: "Desconocido"};
+    for (const a of d.aparatos) {
+      const vivo = a.conectado || a.nube || (a.gateway && d.aparatos.some(g => g.nombre === a.gateway && g.conectado));
+      const t = el("details", "tarjeta"); t.dataset.k = a.id; if (abiertos.has(a.id)) t.open = true;
+      t.style.cssText = "margin:6px 0;padding:10px 14px" + (a.gateway ? ";margin-left:28px" : "");
+      const cab = el("summary"); cab.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:baseline;cursor:pointer;list-style:none";
+      const sit = a.nube ? "por la nube Tuya" : a.gateway ? "vía " + a.gateway : vivo ? (a.ip || "conectado") : a.ip ? "no contesta (" + a.ip + ")" : "no está en la red";
+      const punto = el("span", null, "● " + sit); punto.style.color = vivo ? "#4caf50" : "#e57373"; punto.style.fontSize = ".85em";
+      const tit = el("div"); tit.append(el("b", null, "▸ " + a.nombre)); tit.append(el("div", "d", [a.tipo, "ID " + a.id, a.entidades.length + " entidades"].filter(Boolean).join(" · ")));
+      cab.append(tit, punto); t.append(cab);
+      for (const [g, titulo] of [["control", "Controles"], ["sensor", "Sensores"], ["config", "Configuración"]]) {
+        const es = a.entidades.filter(e => e.grupo === g);
+        if (!es.length) continue;
+        const caja2 = el("div"); caja2.append(el("h4", "d", titulo));
+        for (const e of es) {
+          const f = el("div"); f.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px solid rgba(127,127,127,.15)";
+          f.title = e.id; { const n = el("span", null, e.nombre), i = el("small", null, e.id); i.style.cssText = "display:block;opacity:.6"; n.append(i); f.append(n); }
+          const raw = e.estado; const nulo = raw === null || raw === undefined || raw === "unavailable" || raw === "unknown";
+          let v;
+          if (e.plataforma === "switch" && !nulo && vivo) {
+            v = el("input"); v.type = "checkbox"; v.style.width = "auto"; v.checked = raw === "on";
+            v.onchange = () => mandarTuya(e.id, v.checked ? "turn_on" : "turn_off");
+          } else if (e.plataforma === "select" && e.opciones.length && !nulo && vivo) {
+            v = el("select"); v.style.width = "auto";
+            for (const o of e.opciones) { const op = el("option", null, o); op.value = o; if (o === raw) op.selected = true; v.append(op); }
+            v.onchange = () => mandarTuya(e.id, "select_option", v.value);
+          } else {
+            v = el("span", "d", nulo ? (vivo ? "Desconocido" : "No disponible") : (TXT[raw] || raw) + (e.unidad ? " " + e.unidad : ""));
+          }
+          f.append(v); caja2.append(f);
+        }
+        t.append(caja2);
+      }
+      lista.append(t);
+    }
+  }
+  cargar(); const reloj = setInterval(() => { if (!document.body.contains(caja)) clearInterval(reloj); else cargar(); }, 5000);
+  return caja;
+}
+
+function gestorCopias() {
+  const caja = el("div", "broadlink");
+  caja.append(el("h3", null, "Copias guardadas"));
+  const estado = el("p", "d", "Cargando…"); const lista = el("div");
+  const hacer = el("button", null, "Hacer una copia ahora"); const msg = el("span", "msg");
+  const fila = el("div", "fila"); fila.append(hacer, msg);
+  caja.append(estado, lista, fila);
+  async function cargar() {
+    let d; try { d = await (await fetch("/api/copias")).json(); } catch { estado.textContent = "No pude leer las copias."; return; }
+    estado.textContent = d.copias.length ? "Para volver a un día, pulsa «Volver a esta». Antes de cambiar nada se guarda cómo está ahora, por si quieres deshacerlo."
+                                         : "Todavía no hay ninguna copia.";
+    lista.textContent = "";
+    for (const c of d.copias) {
+      const f = el("div", "fila");
+      { const t = el("span"); t.append(el("b", null, c.fecha), " ", el("small", "d", `${c.motivo} · ${c.mb} MB`)); f.append(t); }
+      const bajar = el("a", null, "Descargar"); bajar.href = "/api/copias/bajar?nombre=" + encodeURIComponent(c.nombre);
+      bajar.style.cssText = "margin:0 8px";
+      const volver = el("button", null, "Volver a esta");
+      volver.onclick = async () => {
+        if (!confirm(`¿Volver la casa a como estaba el ${c.fecha}?\n\nSe guarda antes cómo está ahora y IALABHOME se reinicia (tarda un minuto).`)) return;
+        volver.disabled = true; msg.textContent = "Preparando…"; msg.className = "msg";
+        const j = await post("/api/copias/restaurar", { nombre: c.nombre }).catch(e => ({ ok: false, error: e.message }));
+        if (!j.ok) { volver.disabled = false; msg.textContent = j.error || "No pude"; msg.className = "msg mal"; return; }
+        await post("/api/reiniciar", {}).catch(() => {});
+        msg.textContent = "Reiniciando con la copia del " + c.fecha + "… La página vuelve sola."; msg.className = "msg bien";
+        setTimeout(function espera() { fetch("/api/copias").then(r => r.ok ? location.reload() : setTimeout(espera, 5000)).catch(() => setTimeout(espera, 5000)); }, 20000);
+      };
+      f.append(bajar, volver); lista.append(f);
+    }
+  }
+  hacer.onclick = async () => {
+    hacer.disabled = true; msg.textContent = "Haciendo la copia…"; msg.className = "msg";
+    const j = await post("/api/copias/hacer", {}).catch(e => ({ ok: false, error: e.message }));
+    hacer.disabled = false;
+    msg.textContent = j.ok ? `Hecha (${j.copia.mb} MB)` : (j.error || "No pude"); msg.className = "msg " + (j.ok ? "bien" : "mal");
+    cargar();
+  };
+  cargar();
+  return caja;
+}
+
+function gestorCamaras() {
+  const caja = el("div", "broadlink"); caja.id = "camaras";
+  caja.append(el("h3", null, "Tus cámaras"));
+  const estado = el("p", "d", "Cargando…"); const lista = el("div"); const form = el("div");
+  const nueva = el("button", "primario", "＋ Añadir cámara");
+  caja.append(estado, lista, nueva, form);
+  const ayuda = "Dirección de vídeo RTSP (rtsp://IP:554/…) o de foto/vídeo por HTTP (http://IP/snapshot.jpg, …/mjpeg). " +
+    "La sacas del manual de la cámara o de su app («RTSP», «ONVIF», «snapshot»). Las cámaras que solo van con la app del fabricante (Tuya, Ezviz sin RTSP…) no valen.";
+  async function cargar() {
+    const d = await (await fetch("/api/camaras")).json();
+    if (!d.activo) { estado.textContent = "Guarda con «Activa» marcado y reinicia IALABHOME para empezar."; nueva.hidden = true; return; }
+    nueva.hidden = false;
+    estado.textContent = d.camaras.length ? "" : "Todavía no hay ninguna.";
+    lista.innerHTML = "";
+    for (const c of d.camaras) {
+      const f = el("div", "fila");
+      const ok = c.estado === "idle";
+      f.append(el("span", null, `<b>${esc(c.nombre)}</b> <small class="d">${esc(c.url)} · ${ok ? "✅ contesta" : c.estado === "unavailable" ? "❌ no contesta" : "sin probar"}</small>`));
+      const ed = el("button", null, "Cambiar"); ed.onclick = () => formulario(c);
+      const bo = el("button", null, "Borrar");
+      bo.onclick = async () => { if (!confirm(`¿Borrar la cámara «${c.nombre}»?`)) return; await post("/api/camaras/borrar", { id: c.id }); cargar(); };
+      f.append(ed, bo); lista.append(f);
+    }
+  }
+  function formulario(c) {
+    form.innerHTML = "";
+    const caj = el("div", "bloque");
+    caj.append(el("h3", null, c ? "Cambiar cámara" : "Nueva cámara"));
+    const campoT = (etq, valor, tipo, ayudaTxt) => {
+      const l = el("label", null, etq); const i = el("input"); i.type = tipo || "text"; i.value = valor || "";
+      l.append(i); caj.append(l); if (ayudaTxt) caj.append(el("p", "d", ayudaTxt)); return i;
+    };
+    const nom = campoT("Nombre", c?.nombre, "text");
+    const url = campoT("Dirección", c && !/\*\*\*/.test(c.url) ? c.url : "", "text", ayuda);
+    if (c && /\*\*\*/.test(c.url)) url.placeholder = c.url + " (la clave no se enseña: vuelve a escribir la dirección para cambiarla)";
+    const usu = campoT("Usuario (si la pide)", c?.usuario, "text");
+    const cla = campoT("Clave (si la pide)", "", "password"); if (c?.tiene_clave) cla.placeholder = "•••••• (puesta; escribe para cambiarla)";
+    const foto = el("img"); foto.style.cssText = "max-width:100%;max-height:260px;display:none;border-radius:8px;margin-top:8px";
+    const msg = el("span", "msg");
+    const prob = el("button", null, "Probar"); const gua = el("button", "primario", "Guardar"); const can = el("button", null, "Cancelar");
+    const datosForm = () => ({ id: c?.id, nombre: nom.value.trim(), url: url.value.trim() || (c?.url && !/\*\*\*/.test(c.url) ? c.url : ""), usuario: usu.value.trim(), clave: cla.value });
+    prob.onclick = async () => {
+      const d = datosForm(); if (!d.url && c) { msg.textContent = "Escribe la dirección para probarla"; msg.className = "msg mal"; return; }
+      prob.disabled = true; msg.textContent = "Pidiendo una foto…"; msg.className = "msg"; foto.style.display = "none";
+      const j = await post("/api/camaras/probar", d).catch(e => ({ ok: false, error: e.message }));
+      prob.disabled = false;
+      if (j.ok) { foto.src = j.foto; foto.style.display = "block"; msg.textContent = "¡Contesta!"; msg.className = "msg bien"; }
+      else { msg.textContent = j.error || "No contesta"; msg.className = "msg mal"; }
+    };
+    gua.onclick = async () => {
+      const d = datosForm();
+      if (!d.nombre || (!d.url && !c)) { msg.textContent = "Pon el nombre y la dirección"; msg.className = "msg mal"; return; }
+      if (c && !url.value.trim()) d.url = "__igual__";
+      const j = await post("/api/camaras/guardar", d).catch(e => ({ ok: false, error: e.message }));
+      if (j.ok) { form.innerHTML = ""; cargar(); } else { msg.textContent = j.error; msg.className = "msg mal"; }
+    };
+    can.onclick = () => { form.innerHTML = ""; };
+    const fila = el("div", "fila"); fila.append(prob, gua, can, msg);
+    caj.append(fila, foto); form.append(caj);
+    nom.focus();
+  }
+  nueva.onclick = () => formulario(null);
+  cargar();
+  return caja;
+}
+
+function gestorBroadlink() {
+  const caja = el("div", "broadlink"); caja.id = "broadlink";
+  caja.append(el("h3", null, "Mandos y aparatos"));
+  const estado = el("p", "d", "Cargando…"); caja.append(estado);
+  const lista = el("div"); caja.append(lista);
+  const nuevo = el("button", null, "＋ Nuevo aparato"); const buscar = el("button", null, "Buscar mandos otra vez");
+  const fila = el("div", "fila"); fila.append(nuevo, buscar); caja.append(fila);
+  const form = el("div"); caja.append(form);
+  let datos = { mandos: [], aparatos: [] };
+
+  async function cargar() {
+    datos = await (await fetch("/api/broadlink")).json();
+    if (!datos.activo) { estado.textContent = "Reinicia IALABHOME para que empiece a buscar los mandos."; return; }
+    estado.textContent = datos.mandos.length ? `Mandos en la red: ${datos.mandos.map(m => `${m.modelo || "Broadlink"} (${m.ip}${m.rf ? ", con radio" : ""})`).join(", ")}`
+      : "No encuentro ningún Broadlink en la red. Mira que esté enchufado y en la misma wifi, y que en su app no esté «bloqueado».";
+    lista.innerHTML = "";
+    for (const a of datos.aparatos) {
+      const f = el("div", "fila");
+      f.append(el("span", null, `${a.nombre} — ${a.tipo === "boton" ? "botón" : a.tipo} (${a.id})`));
+      const ed = el("button", null, "Editar"); ed.onclick = () => formulario(a); f.append(ed);
+      lista.append(f);
+    }
+  }
+  buscar.onclick = async () => { buscar.disabled = true; estado.textContent = "Buscando…"; try { await post("/api/broadlink/buscar", {}); } catch (e) { estado.textContent = e.message; } buscar.disabled = false; cargar(); };
+  nuevo.onclick = () => formulario(null);
+
+  function formulario(a) {
+    form.innerHTML = "";
+    const f = el("div", "bloque");
+    f.append(el("h3", null, a ? `Editar «${a.nombre}»` : "Nuevo aparato"));
+    const nom = el("input"); nom.value = a?.nombre || ""; nom.placeholder = "Nombre (p. ej. Tele salón, Persiana estudio)";
+    const tipo = el("select"); for (const [k, t] of [["interruptor", "Interruptor (encender / apagar)"], ["boton", "Botón (una pulsación)"], ["cortina", "Cortina o persiana (subir / bajar / parar)"]]) { const o = el("option", null, t); o.value = k; tipo.append(o); }
+    tipo.value = a?.tipo || "interruptor"; if (a) tipo.disabled = true;
+    const mando = el("select"); for (const m of datos.mandos) { const o = el("option", null, `${m.modelo || "Broadlink"} ${m.ip}`); o.value = m.mac; mando.append(o); }
+    if (a) { if (![...mando.options].some(o => o.value === a.mac)) { const o = el("option", null, a.mac + " (no está en la red)"); o.value = a.mac; mando.append(o); } mando.value = a.mac; }
+    const rf = el("label", "c"); const chk = el("input"); chk.type = "checkbox"; chk.style.width = "auto"; rf.append(chk, document.createTextNode(" Es un mando de radio (RF: persianas, ventiladores de techo…), no de infrarrojos"));
+    const lab = (t, x) => { const l = el("label"); l.append(el("span", null, t), x); return l; };
+    f.append(lab("Nombre", nom), lab("Tipo", tipo), lab("Qué Broadlink lo manda", mando), rf);
+    const cods = el("div"); f.append(cods);
+    const codigos = { ...(a?.codigos || {}) };
+    function pintarCodigos() {
+      cods.innerHTML = "";
+      for (const [k, t] of BL_CODIGOS[tipo.value]) {
+        const r = el("div", "fila");
+        const marca = el("span", codigos[k] ? "on" : "d", codigos[k] ? "✔ aprendido" : "sin aprender");
+        const ap = el("button", null, "Aprender"); const pr = el("button", null, "Probar"); pr.disabled = !codigos[k];
+        const m = el("span", "msg");
+        ap.onclick = async () => {
+          if (!mando.value) { m.textContent = "No hay ningún Broadlink en la red"; m.className = "msg mal"; return; }
+          ap.disabled = true;
+          try {
+            const { id } = await post("/api/broadlink/aprender", { mac: mando.value, rf: chk.checked });
+            for (let i = 0; i < 120; i++) {
+              await new Promise(r => setTimeout(r, 500));
+              const s = await (await fetch(`/api/broadlink/aprender?id=${id}`)).json();
+              if (s.fase === "fallo") throw new Error(s.error);
+              m.textContent = BL_FASE[s.fase] || s.fase; m.className = "msg";
+              if (s.fase === "hecho") { codigos[k] = s.codigo; break; }
+            }
+            if (!codigos[k]) throw new Error("se ha acabado el tiempo");
+            pintarCodigos();
+          } catch (e) { m.textContent = e.message; m.className = "msg mal"; ap.disabled = false; }
+        };
+        pr.onclick = async () => { try { await post("/api/broadlink/probar", { mac: mando.value, codigo: codigos[k] }); m.textContent = "Mandado: ¿ha respondido el aparato?"; m.className = "msg bien"; } catch (e) { m.textContent = e.message; m.className = "msg mal"; } };
+        r.append(el("span", null, t), marca, ap, pr, m);
+        cods.append(r);
+      }
+    }
+    tipo.onchange = pintarCodigos; pintarCodigos();
+    const g = el("div", "fila"); const gu = el("button", "primario", "Guardar"); const ms = el("span", "msg");
+    gu.onclick = async () => {
+      try {
+        await post("/api/broadlink/guardar", { id: a?.id, tipo: tipo.value, nombre: nom.value, mac: mando.value, codigos });
+        form.innerHTML = ""; cargar();
+      } catch (e) { ms.textContent = e.message; ms.className = "msg mal"; }
+    };
+    g.append(gu);
+    if (a) { const bo = el("button", null, "Borrar"); bo.onclick = async () => { if (!confirm(`¿Borrar «${a.nombre}»?`)) return; try { await post("/api/broadlink/borrar", { id: a.id }); form.innerHTML = ""; cargar(); } catch (e) { ms.textContent = e.message; ms.className = "msg mal"; } }; g.append(bo); }
+    const ca = el("button", null, "Cancelar"); ca.onclick = () => { form.innerHTML = ""; }; g.append(ca, ms);
+    f.append(g); form.append(f);
+    nom.focus();
+  }
+  cargar();
+  return caja;
+}
+
+// Lo de la energía vive en el menú Solar → Ajustar (esta misma página con ?solo=energia, dentro de la pestaña)
+const ENERGIA = new Set(["solar", "inversores", "consumo", "iammeter", "wattseek"]);
+const SOLO = new URLSearchParams(location.search).get("solo");
+
+// un formulario del motor (volver a entrar, añadir una integración…), paso a paso, con su QR si lo lleva
+function formularioMotor(destino, pedir) {
+  const pintar = (p) => {
+    destino.innerHTML = "";
+    if (p.titulo) destino.append(el("h3", null, p.titulo));
+    if (p.texto) destino.append(el("p", "d", p.texto));
+    for (const e of p.errores || []) destino.append(el("p", "msg mal", e));
+    if (p.tipo !== "formulario") {
+      if (p.tipo === "esperando") setTimeout(() => ir({ flujo: p.flujo }), 3000);
+      if (p.tipo === "hecho") setTimeout(() => location.reload(), 2500);
+      return;
+    }
+    const valores = {};
+    for (const c of p.campos) {
+      if (c.tipo === "qr") {
+        const caja = el("div"); caja.style.cssText = "text-align:center;margin:10px 0";
+        if (c.qr) { const im = document.createElement("img"); im.src = c.qr; im.style.cssText = "width:240px;background:#fff;padding:8px;border-radius:8px"; caja.append(im); }
+        caja.append(el("p", "d", "Escanéalo con la app del móvil y luego pulsa «Seguir»."));
+        destino.append(caja); continue;
+      }
+      let inp;
+      if (c.tipo === "si_no") { inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = !!c.defecto; }
+      else if (c.tipo === "opciones") { inp = document.createElement("select"); for (const [v, t] of c.opciones) { const o = document.createElement("option"); o.value = v; o.textContent = t; inp.append(o); } if (c.defecto != null) inp.value = c.defecto; }
+      else { inp = document.createElement("input"); inp.type = c.tipo === "secreto" ? "password" : "text"; if (c.defecto != null) inp.value = c.defecto; }
+      valores[c.nombre] = () => c.tipo === "si_no" ? inp.checked : inp.value;
+      const l = el("label", null, c.etiqueta + (c.obligatorio ? "" : " (opcional)")); l.append(inp); destino.append(l);
+    }
+    const b = el("button", null, "Seguir"), m = el("p", "msg");
+    b.onclick = () => { const d = {}; for (const [k, f] of Object.entries(valores)) { const v = f(); if (v !== "") d[k] = v; } ir({ flujo: p.flujo, datos: d }, m); };
+    destino.append(b, m);
+  };
+  const ir = async (q, m) => {
+    try { pintar(await post("/api/motor/formulario", q)); }
+    catch (e) { if (m) { m.textContent = e.message; m.className = "msg mal"; } else destino.append(el("p", "msg mal", e.message)); }
+  };
+  ir(pedir);
+}
+
+function listaMotor() {                         // cada integración traída, con su estado y sus autores
+  const caja = el("div");
+  (async () => {
+    let r = {};
+    try { r = await (await fetch("/api/motor")).json(); } catch (_) { return; }
+    if (!r.activo) { caja.append(el("p", "d", "Apagado.")); return; }
+    if (!r.conectado) caja.append(el("p", "d", "Arrancando…"));
+    { const f = el("div", "bloque"), b = el("button", null, "Buscar versión nueva"), m = el("p", "msg");
+      f.append(el("p", "d", `Versión del motor: ${r.version || "?"}. Si sale una nueva, se prueba; si no arranca, vuelve sola a esta.`), b, m);
+      b.onclick = async () => { b.disabled = true; m.textContent = "Mirando e instalando (puede tardar unos minutos)…"; m.className = "msg";
+        try { const x = await post("/api/motor/actualizar", {}); m.textContent = x.texto; m.className = "msg " + (x.ok ? "bien" : "mal"); }
+        catch (e) { m.textContent = e.message; m.className = "msg mal"; } b.disabled = false; };
+      caja.append(f); }
+    try {                                         // lo que el motor espera de ti (una cuenta caducada…)
+      const pe = (await (await fetch("/api/motor/pendientes")).json()).pendientes || [];
+      for (const x of pe) {
+        const f = el("div", "bloque"), zona = el("div");
+        f.style.borderColor = "#f0b429";
+        f.append(el("b", null, x.motivo === "volver a entrar" ? `⚠ ${x.nombre}: hay que volver a entrar en la cuenta`
+          : x.motivo === "encontrado" ? `＋ ${x.nombre}: encontrado en tu red` : `… ${x.nombre}: falta acabar de ponerla`));
+        const b = el("button", null, x.motivo === "volver a entrar" ? "Volver a entrar" : x.motivo === "encontrado" ? "Ponerlo" : "Acabar");
+        b.onclick = () => { b.hidden = true; formularioMotor(zona, { flujo: x.id }); };
+        f.append(b, zona); caja.append(f);
+      }
+    } catch (_) {}
+    const nueva = el("div", "bloque"), busca = document.createElement("input"), lista = el("div"), zonaN = el("div");
+    busca.placeholder = "Añadir una integración: escribe la marca o el aparato (Tesla, Shelly, Hue…)";
+    nueva.append(busca, lista, zonaN);
+    let cat = null;
+    busca.oninput = async () => {
+      if (!cat) { try { cat = (await (await fetch("/api/motor/catalogo")).json()).integraciones || []; } catch (_) { cat = []; } }
+      const q = busca.value.trim().toLowerCase(); lista.innerHTML = "";
+      if (q.length < 2) return;
+      for (const i of cat.filter(i => (i.nombre + " " + i.dominio).toLowerCase().includes(q)).slice(0, 12)) {
+        const b = el("button", null, i.nombre); b.style.margin = "3px";
+        b.onclick = () => { lista.innerHTML = ""; formularioMotor(zonaN, { dominio: i.dominio }); };
+        lista.append(b);
+      }
+    };
+    caja.append(nueva);
+    for (const i of r.integraciones || []) {
+      const f = el("div", "bloque");
+      const ok = i.estado === "loaded", va = ["setup_in_progress", "not_loaded"].includes(i.estado);
+      f.append(el("b", null, `${ok ? "✓" : va ? "…" : "⚠"} ${i.nombre}${i.titulo && i.titulo !== i.nombre ? " · " + i.titulo : ""}`));
+      if (va) f.append(el("p", "d", "Arrancando…"));
+      else if (!ok) f.append(el("p", "d", (/auth/i.test(i.motivo || "") ? "Hay que volver a entrar en la cuenta" :
+        "No arranca") + (i.motivo ? ": " + i.motivo : "") + "."));
+      f.append(el("p", "d", `Autores: ${(i.autores || []).join(", ") || "sin nombre apuntado"} · ${i.origen} · licencia ${i.licencia}`));
+      caja.append(f);
+    }
+  })();
+  return caja;
+}
+
+async function pintarIntegraciones(destino) {
+  try {
+    const D = await (await fetch("/api/dispositivos")).json();
+    window.DISP_INT = Object.fromEntries(D.integraciones.map(i => [i.id, i]));
+    const n = D.aparatos.length, m = D.integraciones.reduce((s, i) => s + i.entidades, 0);
+    $("disp-cuenta").textContent = `${n} dispositivos y ${m} entidades en ${D.integraciones.length} integraciones. Pulsa uno y ves todo lo suyo.`;
+  } catch {}
+  let lista = await (await fetch("/api/integraciones")).json();
+  // no todas las casas tienen placas: lo de energía que la casa ya tiene vive en Solar → Ajustar;
+  // lo que no tiene se busca como cualquier otra integración
+  const tieneE = x => x.activa || x.puesta || ((window.DISP_INT || {})[x.id] || {}).aparatos;
+  const hayEnergia = lista.some(x => ENERGIA.has(x.id) && tieneE(x));
+  lista = lista.filter(x => SOLO === "energia" ? ENERGIA.has(x.id) : !(ENERGIA.has(x.id) && tieneE(x)));
+  // solo lo que esta casa tiene (o lo de IALABHOME misma); lo demás, plegado en «Añadir una integración»
+  const tiene = x => x.activa || x.puesta || DE_IALABHOME.has(x.id) || ((window.DISP_INT || {})[x.id] || {}).aparatos;
+  const sobran = lista.filter(x => !tiene(x));
+  lista = lista.filter(tiene);
+  const grupos = new Map(), externos = [];
+  for (const x of lista) {
+    if (x.nube || SERVICIOS_EXTERNOS.has(x.id)) {
+      externos.push(x);
+    } else {
+      if (!grupos.has(x.grupo)) grupos.set(x.grupo, []);
+      grupos.get(x.grupo).push(x);
+    }
+  }
+  if (externos.length) grupos.set("Servicios externos", externos);
+  destino.innerHTML = "";
+  if (SOLO !== "energia") {            // el grupo Energía va primero; el aviso de las placas, solo si la casa las tiene
+    const en = grupos.get("Energía") || [];
+    grupos.delete("Energía");
+    if (hayEnergia || en.length) destino.append(el("h2", null, "Energía"));
+    if (hayEnergia) {
+      const n = el("div", "bloque");
+      n.innerHTML = `<h3>Placas, inversores y consumo</h3><p class="d">Están en el menú <a href="/#solar-ialabhome">Solar</a> → Ajustar, junto a sus datos.</p>`;
+      destino.append(n);
+    }
+    for (const x of en) destino.append(bloqueInteg(x));
+  }
+  for (const [g, xs] of grupos) {
+    destino.append(el("h2", null, g));
+    for (const x of xs) {
+      const b = bloqueInteg(x);
+      if (SOLO === "energia" && x.id === "solar") b.querySelector(".cuerpo").hidden = false;
+      destino.append(b);
+    }
+  }
+  if (sobran.length) {                 // no se enseña ninguna lista; se busca por la marca o lo que es
+    const caja = el("div", "bloque"), dentro = el("div");
+    const buscar = el("input"); buscar.placeholder = "Escribe la marca o lo que es (tuya, zigbee, cámara, telegram…)";
+    buscar.style.width = "100%";
+    const nada = el("p", "d", "No hay ninguna integración con ese nombre. Mira también el Almacén de integraciones.");
+    const delMotor = el("div"), zonaMotor = el("div");
+    caja.append(el("h3", null, "＋ Añadir una integración"), buscar, dentro, delMotor, zonaMotor, nada);
+    let catMotor = null;
+    const plano = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const bloques = sobran.sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map((x) => {
+      const b = bloqueInteg(x); b.hidden = true; b.dataset.busca = plano([x.id, x.nombre, x.descripcion, x.grupo].join(" ")); dentro.append(b); return b;
+    });
+    const filtrar = async () => {
+      const q = plano(buscar.value).trim().split(/\s+/).filter(Boolean);
+      let vistos = 0;
+      for (const b of bloques) { b.hidden = !q.length || !q.every((w) => b.dataset.busca.includes(w)); if (!b.hidden) vistos++; }
+      delMotor.innerHTML = "";
+      if (q.join("").length >= 2) {        // y todas las que trae el motor (Tesla, Shelly, Hue…), aunque la casa sea nueva
+        if (!catMotor) { try { catMotor = (await (await fetch("/api/motor/catalogo")).json()).integraciones || []; } catch (_) { catMotor = []; } }
+        const propias = new Set(sobran.map((x) => plano(x.nombre).replace(/\W+/g, "")).concat(sobran.map((x) => x.id)));
+        for (const i of catMotor.filter((i) => q.every((w) => plano(i.nombre + " " + i.dominio).includes(w))
+                                              && !propias.has(i.dominio) && !propias.has(plano(i.nombre).replace(/\W+/g, ""))).slice(0, 14)) {
+          const b = el("button", null, i.nombre); b.style.margin = "3px";
+          b.onclick = () => { delMotor.innerHTML = ""; zonaMotor.innerHTML = "";
+            zonaMotor.append(el("p", "d", "Preparando " + i.nombre + "… (la primera vez tarda un poco)"));
+            formularioMotor(zonaMotor, { dominio: i.dominio }); };
+          delMotor.append(b); vistos++;
+        }
+      }
+      nada.hidden = !q.length || vistos > 0;
+    };
+    buscar.oninput = filtrar; filtrar();
+    destino.append(caja);
+  }
+  if (location.hash.startsWith("#integ-")) {           // viene de «＋ Añadir aparato»: abrir esa integración y llevarle a ella
+    const b = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (b) {
+      b.hidden = false;
+      for (let p = b.parentElement; p && p !== destino; p = p.parentElement) p.hidden = false;
+      const c = b.querySelector(".cuerpo"); if (c) c.hidden = false;
+      b.style.outline = "2px solid var(--acento)"; b.scrollIntoView({ block: "start" });
+    }
+  }
+}
+
+async function arrancar() {
+  const aj = await (await fetch("/api/ajustes")).json();
+  const ub = aj.ubicacion || {};
+  $("a-nombre").value = aj.nombre_casa || "";
+  $("a-guardar").onclick = async () => {
+    try {
+      const d = { nombre_casa: $("a-nombre").value, zona: $("a-zona").value.trim(), moneda: $("a-moneda").value.trim() };
+      await post("/api/ajustes/guardar", d); msg("ma", "Guardado.", true);
+    } catch (e) { msg("ma", e.message); }
+  };
+  $("a-zona").value = ub.zona || ""; $("a-zona").placeholder = aj.zona || "";
+  $("a-moneda").value = aj.moneda || "€";
+  try { for (const z of Intl.supportedValuesOf("timeZone")) { const o = document.createElement("option"); o.value = z; $("a-zonas").append(o); } } catch (_) {}
+  // Avanzado: esperas y puertos. Vacío = de fábrica.
+  const CLAVES_AV = Object.keys(aj.avanzado_fabrica || {});
+  const pintarAv = (puesto) => { for (const k of CLAVES_AV) { const i = $("av-" + k); if (!i) continue;
+    const fab = aj.avanzado_fabrica[k], v = puesto[k];
+    i.placeholder = Array.isArray(fab) ? fab.join(", ") : fab;
+    i.value = v == null || JSON.stringify(v) === JSON.stringify(fab) ? "" : (Array.isArray(v) ? v.join(", ") : v); } };
+  pintarAv(aj.avanzado || {});
+  $("av-guardar").onclick = async () => {
+    try {
+      const av = {}; for (const k of CLAVES_AV) { const v = $("av-" + k)?.value.trim(); if (v) av[k] = Array.isArray(aj.avanzado_fabrica[k]) ? v.split(/[\s,;]+/).filter(Boolean).map(Number) : Number(v); }
+      await post("/api/ajustes/guardar", { avanzado: av }); msg("mav", "Guardado.", true);
+    } catch (e) { msg("mav", e.message); }
+  };
+  $("av-fabrica").onclick = async () => {
+    try { await post("/api/ajustes/guardar", { avanzado: {} }); pintarAv({}); msg("mav", "Como de fábrica.", true); } catch (e) { msg("mav", e.message); }
+  };
+  const alPc = (que, pregunta, dicho) => async () => {
+    if (!confirm(pregunta)) return;
+    try { await post("/api/apagar", { que }); msg("mp", dicho, true); }
+    catch (e) { msg("mp", e.message); }
+  };
+  $("pc-apagar").onclick = alPc("apagar", "¿Apagar el PC de la casa?\n\nLa casa deja de funcionar hasta que lo enciendas con su botón.", "Apagando el PC…");
+  const salud = async (entero) => {
+    msg("msalud", "Revisando…", true);
+    try {
+      const r = await (await fetch("/api/autochequeo")).json(), c = $("salud");
+      c.innerHTML = "";
+      const linea = document.createElement("p"); linea.className = "d";
+      linea.textContent = `Versión instalada: ${r.huella}` + (r.actualizada ? ` · actualizada el ${new Date(r.actualizada.cuando * 1000).toLocaleDateString()} (antes ${r.actualizada.de}): comparo con lo que había` : "");
+      c.append(linea);
+      for (const p of r.puntos) {
+        const d = document.createElement("div"); d.className = "salud-punto";
+        const b = document.createElement("b"); b.className = p.nivel; b.textContent = p.nivel === "grave" ? "✖" : "⚠";
+        const t = document.createElement("div"); t.textContent = p.titulo;
+        for (const x of [p.detalle, p.arreglo]) if (x) { const s = document.createElement("small"); s.textContent = x; t.append(s); }
+        d.append(b, t); c.append(d);
+      }
+      const caja = document.createElement("div"); caja.hidden = !entero; c.append(caja);
+      const cerrar = $("salud-cerrar"); cerrar.hidden = false;
+      const pon = (abierto) => { caja.hidden = !abierto; cerrar.textContent = abierto ? "Cerrar informe" : "Ver informe"; };
+      cerrar.onclick = () => pon(caja.hidden); pon(!!entero);
+      const cuando = document.createElement("p"); cuando.className = "d";
+      cuando.textContent = "Lo que he mirado (" + new Date(r.revisado * 1000).toLocaleTimeString() + "):";
+      caja.append(cuando);
+      for (const f of r.informe || []) {
+        const d = document.createElement("div"); d.className = "salud-punto";
+        const b = document.createElement("b"); b.className = f.bien ? "bien" : "grave"; b.textContent = f.bien ? "✔" : "✖";
+        const t = document.createElement("div"); t.textContent = f.que;
+        const s = document.createElement("small"); s.textContent = f.dato; t.append(s);
+        d.append(b, t); caja.append(d);
+      }
+      msg("msalud", r.puntos.length ? `${r.puntos.length} cosas que mirar` : "Todo en su sitio.", !r.puntos.length);
+    } catch (e) { msg("msalud", e.message); }
+  };
+  $("salud-ya").onclick = () => salud(true); salud(false);
+  $("pc-reiniciar").onclick = alPc("reiniciar", "¿Reiniciar el PC de la casa?\n\nTarda uno o dos minutos en volver.", "Reiniciando el PC… la página vuelve sola en un par de minutos.");
+  $("reiniciar").onclick = async () => {
+    try { await post("/api/reiniciar"); msg("mr", "Reiniciando… la página vuelve sola.", true); setTimeout(() => location.reload(), 9000); }
+    catch (e) { msg("mr", e.message); }
+  };
+  if (!aj.configurada || location.pathname === "/bienvenida") return bienvenida(aj);
+  await cargarEstados();
+  if (SOLO === "energia") {           // dentro de Solar → Ajustar: solo lo de la energía
+    document.body.classList.add("energia");
+    document.querySelector("header").style.display = "none";
+    const sec = $("ajustes");
+    for (const hijo of [...sec.children]) if (hijo.id !== "integ" && !hijo.contains($("reiniciar"))) hijo.hidden = true;
+    pintarIntegraciones($("integ"));
+    return;
+  }
+  pintarIntegraciones($("integ"));
+  pintarMovil();
+  pintarTokens();
+  pintarTablet();
+  pintarAlmacen();
+}
+
+async function pintarAlmacen() {
+  const caja = $("alm-lista");
+  let d;
+  try { d = await (await fetch("/api/almacen")).json(); } catch { caja.textContent = "No puedo leer el almacén."; return; }
+  caja.innerHTML = "";
+  if (!d.paquetes.length) { caja.append(el("p", "d", "El almacén está vacío.")); return; }
+  for (const p of d.paquetes) {
+    const f = el("div", "fila");
+    f.style.cssText = "justify-content:space-between;align-items:flex-start;border-top:1px solid #8884;padding:10px 0";
+    const t = el("div");
+    t.append(el("b", null, p.nombre + " "), el("span", "d", "v" + p.version + " · licencia " + (p.licencia === "IALABHOME" ? "de IALABHOME" : p.licencia)));
+    t.append(el("div", "d", p.descripcion));
+    if (p.hass.length) t.append(el("div", "d", "Sustituye a «" + p.hass.join("», «") + "» de tu casa anterior."));
+    const der = el("div", "fila"), m = el("span", "msg");
+    let b;
+    if (!p.libre) {
+      b = el("button", null, "No es libre"); b.disabled = true;
+    } else if (!p.instalado) {
+      b = el("button", "primario", "Instalar");
+    } else if (p.nueva) {
+      b = el("button", "primario", "Actualizar");
+    } else {
+      b = el("button", null, "Quitar"); b.dataset.accion = "quitar";
+      m.textContent = "✓ Instalada"; m.className = "msg bien";
+    }
+    b.onclick = async () => {
+      const quitar = b.dataset.accion === "quitar";
+      if (quitar && !confirm("¿Quitar «" + p.nombre + "»? Sus datos en Ajustes se guardan por si la vuelves a poner.")) return;
+      b.disabled = true; msg2(m, quitar ? "Quitando…" : "Instalando… (mirando licencias)", true);
+      try {
+        await post(quitar ? "/api/almacen/quitar" : "/api/almacen/instalar", { id: p.id });
+        await pintarAlmacen();
+        pintarIntegraciones($("integ"));
+        msg("mr", (quitar ? "Quitada «" : "Instalada «") + p.nombre + "». Reinicia IALABHOME para que se aplique.", true);
+      } catch (e) { msg2(m, e.message); b.disabled = false; }
+    };
+    der.append(m, b);
+    f.append(t, der);
+    caja.append(f);
+  }
+}
+function msg2(m, txt, bien) { m.textContent = txt; m.className = "msg " + (bien ? "bien" : "mal"); }
+
+async function pintarTablet() {
+  { const u = $("tb-url"); if (u) u.textContent = location.origin + "/tablet"; }
+  const m = await (await fetch("/api/tablet")).json();
+  // sin app de tablet ni tablets emparejadas, el apartado no se enseña
+  const ver = !!(m.hay_apk || (m.tablets || []).length);
+  $("tablet").hidden = !ver; $("tablet").previousElementSibling.hidden = !ver;
+  if (!ver) return;
+  const apk = $("tb-apk"); apk.innerHTML = "";
+  if (m.hay_apk) {
+    apk.append("Para instalarla, abre esta página en la tablet y pulsa ");
+    const a = el("a", null, "⬇ Descargar la app de la tablet"); a.href = "/app/IALABTABLET.apk"; a.style.color = "var(--acento)"; apk.append(a);
+  } else apk.textContent = "Todavía no hay APK de la tablet en esta IALABHOME (va en la carpeta movil/IALABTABLET.apk).";
+  $("tb-panel").value = m.panel || "";
+  $("tb-guardar").onclick = async () => {
+    const r = await post("/api/tablet/panel", { url: $("tb-panel").value });
+    msg2($("tb-m"), r.ok ? "Guardado. Las tablets la cogen al volver a buscar la casa." : (r.error || "No se ha guardado"), r.ok);
+  };
+  const lista = $("tb-lista"); lista.innerHTML = "";
+  if (!m.tablets.length) { lista.append(el("p", "d", "Ninguna tablet emparejada todavía.")); return; }
+  for (const x of m.tablets) {
+    const f = el("div", "fila");
+    f.append(el("span", null, "▣ " + x.nombre + " · desde " + new Date(x.alta * 1000).toLocaleDateString()));
+    for (const [txt, orden] of [["Encender pantalla", "despertar"], ["Recargar página", "recargar"]]) {
+      const b = el("button", null, txt); f.append(b);
+      b.onclick = async () => { const r = await post("/api/tablet/orden", { id: x.id, orden }); if (!r.ok) alert(r.error || "No se ha podido"); };
+    }
+    const q = el("button", null, "Quitar"); f.append(q);
+    q.onclick = async () => { if (!confirm("¿Quitar " + x.nombre + "? Sus aparatos dejan de actualizarse.")) return; await post("/api/tablet/quitar", { id: x.id }); pintarTablet(); };
+    lista.append(f);
+  }
+}
+
+async function pintarMovil() {
+  const m = await (await fetch("/api/movil")).json();
+  const apk = $("mv-apk"); apk.innerHTML = "";
+  if (m.hay_apk) {
+    apk.append("Para instalarla, abre esta página en el móvil y pulsa ");
+    const a = el("a", null, "⬇ Descargar la app"); a.href = "/app/IALABHOME.apk"; a.style.color = "var(--acento)"; apk.append(a);
+  } else apk.textContent = "Todavía no hay APK en esta IALABHOME (va en la carpeta movil/IALABHOME.apk).";
+  if (!m.fuera) apk.append(el("div", "d", "Para que la app entre también desde fuera de casa, pon la dirección de fuera en «Entrar desde fuera»."));
+  const lista = $("mv-lista"); lista.innerHTML = "";
+  if (!m.moviles.length) { lista.append(el("p", "d", "Ningún móvil emparejado todavía.")); return; }
+  for (const x of m.moviles) {
+    const f = el("div", "fila");
+    f.append(el("span", null, "📱 " + x.nombre + " · desde " + new Date(x.alta * 1000).toLocaleDateString()));
+    const b = el("button", null, "Quitar"); f.append(b);
+    b.onclick = async () => { if (!confirm("¿Quitar " + x.nombre + "? Tendrá que emparejarse otra vez en casa.")) return; await post("/api/movil/quitar", { id: x.id }); pintarMovil(); };
+    lista.append(f);
+  }
+}
+
+async function pintarTokens() {
+  const r = await (await fetch("/api/tokens")).json();
+  const lista = $("tk-lista"); lista.innerHTML = "";
+  const fecha = (s) => s ? new Date(s * 1000).toLocaleString(IDIOMA_LOCALE, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "nunca";
+  if (!(r.tokens || []).length) lista.append(el("p", "d", "Ningún token creado."));
+  for (const x of r.tokens || []) {
+    const f = el("div", "fila");
+    f.append(el("span", null, `🔑 ${x.nombre} · creado ${fecha(x.creado)} · usado ${fecha(x.usado)}`));
+    const b = el("button", null, "Borrar"); f.append(b);
+    b.onclick = async () => { if (!confirm("¿Borrar el token «" + x.nombre + "»? El programa que lo usa deja de entrar.")) return;
+      await post("/api/tokens/borrar", { id: x.id }); $("tk-nuevo").innerHTML = ""; pintarTokens(); };
+    lista.append(f);
+  }
+  $("tk-crear").onclick = async () => {
+    try {
+      const n = await post("/api/tokens/crear", { nombre: $("tk-nombre").value });
+      $("tk-nombre").value = "";
+      const caja = $("tk-nuevo"); caja.innerHTML = "";
+      caja.append(el("p", null, `Token «${n.nombre}». Cópialo ahora: no se vuelve a enseñar.`));
+      const f = el("div", "fila"), i = el("input"); i.value = n.token; i.readOnly = true; i.style.flex = "1"; i.onclick = () => i.select();
+      const c = el("button", null, "Copiar");
+      c.onclick = async () => { i.select(); try { await navigator.clipboard.writeText(n.token); } catch (_) { document.execCommand("copy"); } c.textContent = "Copiado ✔"; };
+      f.append(i, c); caja.append(f);
+      pintarTokens();
+    } catch (e) { msg("mtk", e.message); }
+  };
+}
+
+function bienvenida(aj) {
+  $("bienvenida").hidden = false; $("ajustes").hidden = true; $("volver").hidden = true;
+  const paso = (n) => { for (const i of [1, 2, 3]) { $("paso" + i).hidden = i !== n; $("p" + i).className = i <= n ? "hecho" : ""; } };
+  const elegir = (que) => {                      // dos caminos: crear desde cero o importar de Home Assistant
+    const nada = !que;
+    $("b-elegir").hidden = $("b-lema").hidden = !nada;
+    $("b-volver").hidden = nada;
+    $("b-pasos").hidden = que !== "crear";
+    if (que === "crear") paso(1); else for (const i of [1, 2, 3]) $("paso" + i).hidden = true;
+    $("hass-traer").hidden = que !== "importar";
+    if (que === "importar") { $("b-hass-sitio").append($("hass-traer")); $("ht-titulo").hidden = !window.hassVista; }
+  };
+  window.elegirBienvenida = elegir;
+  let conSolar = false;
+  $("b-crear").onclick = () => { conSolar = false; elegir("crear"); };
+  $("b-crear-solar").onclick = () => { conSolar = true; elegir("crear"); };
+  $("b-importar").onclick = () => elegir("importar");
+  $("b-volver").querySelector("a").onclick = (e) => { e.preventDefault(); elegir(null); };
+  elegir(null);
+  traerHass();                                   // ¿hay una copia de Home Assistant en un USB o del instalador?
+  $("b-nombre").value = aj.nombre_casa && aj.nombre_casa !== "Mi casa" ? aj.nombre_casa : "";
+  $("b-sig1").onclick = async () => {
+    if (!$("b-nombre").value.trim()) return msg("m1", "Ponle un nombre a la casa.");
+    try {
+      await post("/api/ajustes/guardar", { nombre_casa: $("b-nombre").value, zona: Intl.DateTimeFormat().resolvedOptions().timeZone, con_solar: conSolar });
+      paso(aj.hay_clave ? 3 : 2); if (aj.hay_clave) pintarPaso3();
+    } catch (e) { msg("m1", e.message); }
+  };
+  $("b-sig2").onclick = async () => {
+    try { await post("/api/clave", { usuario: $("b-usu").value, clave: $("b-cla").value }); paso(3); pintarPaso3(); }
+    catch (e) { msg("m2", e.message); }
+  };
+  $("b-salta2").onclick = () => { paso(3); pintarPaso3(); };
+  $("b-fin").onclick = async () => {
+    try { await post("/api/ajustes/guardar", { configurada: true }); await post("/api/reiniciar"); msg("m3", "Arrancando la casa…", true);
+          setTimeout(() => { location.href = "/"; }, 9000); }
+    catch (e) { msg("m3", e.message); }
+  };
+}
+
+function pintarPaso3() {
+  const z = el("div", "bloque"); $("paso3").insertBefore(z, $("paso3").querySelector(".fila"));
+  const caja = el("div"); $("paso3").insertBefore(caja, $("paso3").querySelector(".fila"));
+  const repintar = () => { caja.innerHTML = ""; pintarIntegraciones(caja); };
+  preguntarBuscar(z, repintar);
+  pintarIntegraciones(caja);
+}
+
+// casa nueva: IALABHOME pregunta si busca lo que hay en casa; lo que puede dejar puesto solo, lo deja activado
+function preguntarBuscar(z, repintar) {
+  z.innerHTML = "";
+  z.append(el("p", null, "¿Busco lo que tienes en casa?"));
+  z.append(el("p", "d", "Coordinador Zigbee (USB o de red), aparatos WiFi, cámaras, aires, Tuya, inversores… Tarda un minuto."));
+  const f = el("div", "fila"), si = el("button", "primario", "Sí, busca"), no = el("button", null, "Ahora no");
+  si.onclick = () => buscarTodo(z, repintar);
+  no.onclick = () => { z.innerHTML = ""; z.append(el("p", "d", "Vale. Lo puedes activar abajo, o buscar luego en «Añadir».")); };
+  f.append(si, no); z.append(f);
+}
+
+async function buscarTodo(z, repintar) {
+  z.innerHTML = "";
+  z.append(el("p", "d", "🔎 Buscando en tu casa…"));
+  let r;
+  try { r = await post("/api/bienvenida/buscar", {}); } catch (e) { r = { grupos: [], error: e.message }; }
+  z.innerHTML = "";
+  const hay = (r.grupos || []).filter((g) => g.cuantos);
+  if (!hay.length) z.append(el("p", "d", r.error ? "No se ha podido buscar: " + r.error : "No he encontrado nada todavía. Enchufa lo que tengas y busca otra vez."));
+  for (const g of hay) {
+    const b = el("div", "bloque");
+    b.append(el("p", null, `${g.activada ? "✓" : "•"} ${g.nombre}: ${g.cuantos}${g.activada ? " · activado" : ""}`));
+    for (const d of (g.detalle || []).slice(0, 8)) b.append(el("p", "d", d));
+    if (g.falta) b.append(el("p", "d", "Falta: " + g.falta));
+    if (g.id === "zigbee" && !g.activada && (g.opciones || []).length > 1) {
+      b.append(el("p", "d", "Hay varios coordinadores: elige el tuyo."));
+      for (const c of g.opciones) {
+        const k = el("button", null, `${c.nombre} · ${c.tipo === "red" ? "por red" : "USB"}`);
+        k.onclick = async () => {
+          try { await post("/api/integraciones/guardar", { id: "zigbee", activa: true, valores: { coordinador: c.coordinador, adaptador: c.adaptador } });
+                b.innerHTML = ""; b.append(el("p", null, "✓ Zigbee: " + c.nombre + " · activado")); repintar(); }
+          catch (e) { b.append(el("p", "d", e.message)); }
+        };
+        b.append(k);
+      }
+    }
+    z.append(b);
+  }
+  if ((r.fallos || []).length) z.append(el("p", "d", "No contestaron: " + r.fallos.join(", ")));
+  const otra = el("button", null, "Buscar otra vez"); otra.onclick = () => buscarTodo(z, repintar); z.append(otra);
+  repintar();
+}
+
+
+// cada contraseña lleva su ojo para verla mientras se escribe (también las que se pintan luego: integraciones, Tuya…)
+(() => {
+  const css = el("style");
+  css.textContent = `.ojo-caja{position:relative}
+    .ojo-caja > input{padding-right:2.6em!important;width:100%;box-sizing:border-box}
+    .ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;padding:4px;border:0;background:transparent;color:inherit;cursor:pointer;opacity:.75}
+    .ojo:hover{opacity:1}
+    input[hidden] + .ojo{display:none}`;
+  document.head.append(css);
+  const ponerOjo = (inp) => {
+    if (inp.dataset.ojo) return;
+    inp.dataset.ojo = "1";
+    const b = el("button", "ojo", "👁"); b.type = "button"; b.title = "Ver la contraseña";
+    b.onclick = (e) => {
+      e.preventDefault();
+      const ver = inp.type === "password";
+      inp.type = ver ? "text" : "password";
+      b.textContent = ver ? "🙈" : "👁"; b.title = ver ? "Ocultar la contraseña" : "Ver la contraseña";
+      inp.focus();
+    };
+    const caja = el("span", "ojo-caja");
+    const cs = getComputedStyle(inp), ancha = cs.display === "block" || /100%/.test(inp.style.width) ||
+      (inp.parentElement && inp.offsetWidth >= inp.parentElement.clientWidth * 0.9);
+    caja.style.display = ancha ? "block" : "inline-block";
+    if (ancha) caja.style.marginTop = cs.marginTop;
+    if (inp.style.maxWidth) { caja.style.maxWidth = inp.style.maxWidth; inp.style.maxWidth = ""; }
+    if (inp.style.flex) { caja.style.flex = inp.style.flex; }
+    inp.replaceWith(caja);
+    caja.append(inp, b);
+  };
+  const repasar = () => document.querySelectorAll('input[type="password"]').forEach(ponerOjo);
+  repasar();
+  new MutationObserver(repasar).observe(document.body, { childList: true, subtree: true });
+})();
+
+arrancar();
+
+// ---------- traer la casa de Home Assistant (su copia de seguridad .tar: subida, de un USB o del instalador)
+let hassLista = null;          // copia ya en IALABHOME, lista para abrir
+
+function fechaHass(f) {
+  return f ? new Date(f).toLocaleString(IDIOMA_LOCALE, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+}
+
+async function traerHass() {
+  const usb = $("ht-usb");
+  $("ht-abrir").onclick = () => abrirHass();
+  let r = {};
+  try { r = await (await fetch("/api/hass/estado")).json(); } catch (_) { return; }
+  hassLista = r.preparada || null;
+  usb.innerHTML = "";
+  if (hassLista) {
+    usb.append(el("p", "d", `✓ Copia lista para abrir: ${hassLista.nombre}${hassLista.fecha ? " · " + fechaHass(hassLista.fecha) : ""} · ${hassLista.mb} MB${hassLista.cifrada ? " · cifrada: escribe su clave" : ""}`));
+  }
+  for (const c of r.usb || []) {
+    const f = el("div", "fila");
+    f.append(el("span", null, `💾 En el USB: ${c.nombre}${c.fecha ? " · " + fechaHass(c.fecha) : ""} · ${c.mb} MB${c.cifrada ? " · cifrada" : ""}`));
+    const b = el("button", null, "Usar esta");
+    b.onclick = async () => {
+      b.disabled = true;
+      msg("ht-m", "Copiando la copia del USB…", true);
+      try {
+        await post("/api/hass/usb", { ruta: c.ruta });
+        hassLista = c;
+        if (c.cifrada && !$("ht-clave").value) { msg("ht-m", "Va cifrada: escribe su clave y pulsa «Abrir la copia»."); $("ht-clave").focus(); return; }
+        abrirHass();
+      } catch (e) { msg("ht-m", e.message); } finally { b.disabled = false; }
+    };
+    f.append(b);
+    usb.append(f);
+  }
+  // en la bienvenida de un aparato nuevo: si ya hay una copia (USB o instalador), se enseña sin buscarla
+  if ((hassLista || (r.usb || []).length) && !$("bienvenida").hidden && window.elegirBienvenida && $("paso1").hidden && $("paso2").hidden && $("paso3").hidden) {
+    window.hassVista = true;
+    window.elegirBienvenida("importar");           // ya hay una copia: directo a importarla
+  }
+  if (!hassLista && !(r.usb || []).length) {           // sin copia aún: se mira cada 3 s si enchufan el pincho
+    usb.append(el("p", "d", "Enchufa el USB con la copia de Home Assistant: la encuentro sola."));
+    clearTimeout(window.hassEspera);
+    window.hassEspera = setTimeout(traerHass, 3000);
+  } else if (!hassLista && r.usb.length === 1 && !window.hassSola) {   // una sola copia en el USB: se abre sola
+    window.hassSola = true;
+    usb.querySelector("button").click();
+  } else if (hassLista && !hassLista.cifrada && !window.hassSola && !$("ht-res").children.length) {
+    window.hassSola = true;                             // ya estaba preparada (la trajo el instalador): se abre sola
+    abrirHass();
+  }
+}
+
+async function abrirHass() {
+  const f = $("ht-fichero").files[0];
+  $("ht-res").innerHTML = "";
+  if (!f && !hassLista) return msg("ht-m", "Elige el fichero .tar de la copia (o enchufa el USB y recarga la página).");
+  if (f && !/\.tar$/i.test(f.name)) return msg("ht-m", "Tiene que ser el fichero .tar que guarda Home Assistant.");
+  $("ht-abrir").disabled = true;
+  try {
+    if (f) {
+      await new Promise((ok, mal) => {
+        const x = new XMLHttpRequest();
+        x.open("POST", "/api/hass/subir");
+        x.setRequestHeader("Content-Type", "application/x-tar");
+        x.upload.onprogress = (e) => { if (e.lengthComputable) msg("ht-m", `Subiendo la copia… ${Math.round(e.loaded * 100 / e.total)} %`, true); };
+        x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (_) {} x.status === 200 && j.ok ? ok() : mal(new Error(j.error || "no se ha podido subir")); };
+        x.onerror = () => mal(new Error("se ha cortado la subida"));
+        x.send(f);
+      });
+    }
+    msg("ht-m", "Abriendo la copia…", true);
+    const r = await post("/api/hass/abrir", { clave: $("ht-clave").value });
+    msg("ht-m", "", true);
+    pintarResumenHass(r);
+  } catch (e) { msg("ht-m", e.message); }
+  finally { $("ht-abrir").disabled = false; }
+}
+
+function pintarResumenHass(r) {
+  const res = $("ht-res");
+  res.innerHTML = "";
+  const c = r.copia || {};
+  res.append(el("h3", null, "Lo que hay en la copia"));
+  res.append(el("p", "d", `${c.nombre || "Copia"}${c.fecha ? " · " + fechaHass(c.fecha) : ""}${c.version ? " · Home Assistant " + c.version : ""}`));
+  const ul = el("ul");
+  for (const t of [`${r.aparatos} aparatos (${r.entidades} entidades) con sus nombres`, `${r.autos} autos y ${r.scripts} scripts`,
+                   r.pestanas ? `Panel con ${r.pestanas} pestañas` : "Sin panel guardado (IALABHOME hará uno)",
+                   r.zigbee_red ? `Red Zigbee con ${r.zigbee} aparatos emparejados (no hay que volver a emparejarlos)` : "Sin Zigbee2MQTT"])
+    ul.append(el("li", null, t));
+  res.append(ul);
+  if (r.trae?.length) res.append(el("p", "d", "Se trae: " + r.trae.join(", ") + ". Cada una se prueba en la red antes de activarla."));
+  const tuya = { correo: null };
+  if (r.tuya_nube) {
+    const t = r.tuya_nube;
+    const caja = el("div", "bloque");
+    caja.append(el("b", null, `Tuya: ${t.aparatos} aparato${t.aparatos === 1 ? "" : "s"} por la nube`));
+    caja.append(el("p", "d", "Home Assistant no guarda la contraseña de esa cuenta. Pon el correo y la contraseña de la app Smart Life (o Tuya Smart) y vienen todos, con sus mismos nombres. Si lo dejas vacío, entran sin integración" + (t.autos.length ? ` y ${t.autos.length === 1 ? "la auto que los usa entra apagada" : t.autos.length + " autos que los usan entran apagadas"}` : "") + "; puedes ponerla luego en Ajustes → Tuya."));
+    const fc = el("div", "fila");
+    tuya.correo = el("input"); tuya.correo.placeholder = "correo"; tuya.correo.autocomplete = "off";
+    tuya.clave = el("input"); tuya.clave.type = "password"; tuya.clave.placeholder = "contraseña"; tuya.clave.autocomplete = "new-password";
+    tuya.pais = el("input"); tuya.pais.value = "34"; tuya.pais.style.width = "4em"; tuya.pais.title = "prefijo del país";
+    fc.append(tuya.correo, tuya.clave, tuya.pais);
+    caja.append(fc);
+    res.append(caja);
+  }
+  if (r.sobran?.length) res.append(el("p", "d", "No hace falta traer: " + r.sobran.map(x => `${x.nombre} (${x.motivo})`).join("; ") + "."));
+  if (r.vacias?.length) res.append(el("p", "d", "Venían vacías (sin aparatos): " + r.vacias.join(", ") + "."));
+  if (r.no_trae?.length) {
+    res.append(el("p", "d", "No se puede traer (IALABHOME no lo tiene). Sus aparatos entran como «sin integración» y las autos que los usan entran apagadas:"));
+    const ul2 = el("ul");
+    for (const x of r.no_trae) {
+      const partes = [];
+      if (x.aparatos) partes.push(`${x.aparatos} aparato${x.aparatos === 1 ? "" : "s"}`);
+      if (x.autos.length) partes.push(`deja sin funcionar ${x.autos.length} auto${x.autos.length === 1 ? "" : "s"} (${x.autos.slice(0, 4).join(", ")}${x.autos.length > 4 ? "…" : ""})`);
+      if (x.tarjetas) partes.push(`${x.tarjetas} tarjeta${x.tarjetas === 1 ? "" : "s"} del panel`);
+      const zha = x.dominio === "zha" ? " — Zigbee de Home Assistant: esos aparatos hay que emparejarlos otra vez en IALABHOME" : "";
+      ul2.append(el("li", null, `${x.nombre} (${x.dominio})${partes.length ? ": " + partes.join(" · ") : ""}${zha}`));
+    }
+    res.append(ul2);
+  }
+  const lab = el("label", "c");
+  const chk = el("input");
+  chk.type = "checkbox";
+  chk.checked = true;
+  chk.style.width = "auto";
+  lab.append(chk, document.createTextNode(` Encender las ${r.autos_encendidas || 0} autos que estaban encendidas en Home Assistant (si Home Assistant sigue en marcha, déjalo sin marcar: harían lo mismo dos veces)`));
+  res.append(lab);
+  const labP = el("label", "c");
+  const chkP = el("input");
+  chkP.type = "checkbox";
+  chkP.style.width = "auto";
+  labP.append(chkP, document.createTextNode(" Solo de prueba: otra casa (Home Assistant u otra IALABHOME) sigue en marcha en esta red. No conectar al Zigbee, a Tuya ni a las cuentas (Telegram, Alexa…) y dejar las autos apagadas; se activan luego en Ajustes."));
+  chkP.onchange = () => { if (chkP.checked) chk.checked = false; chk.disabled = chkP.checked; };
+  res.append(labP);
+  res.append(el("p", "d", "Antes de cambiar nada se hace una copia de seguridad de IALABHOME. Si ya tenías una casa montada aquí, se cambia por la de la copia."));
+  const fila = el("div", "fila");
+  const b = el("button", "primario", "Importar");
+  const m = el("span", "msg");
+  m.id = "ht-m2";
+  fila.append(b, m);
+  res.append(fila);
+  b.onclick = async () => {
+    if (!confirm("¿Traer la casa de esta copia de Home Assistant a IALABHOME?")) return;
+    b.disabled = true;
+    msg("ht-m2", "Importando y probando cada integración en la red…", true);
+    try {
+      const h = await post("/api/hass/importar", { encender_autos: chk.checked, prueba: chkP.checked,
+        tuya: tuya.correo && tuya.correo.value.trim() ? { correo: tuya.correo.value.trim(), contrasena: tuya.clave.value, pais: tuya.pais.value } : null });
+      res.innerHTML = "";
+      res.append(el("h3", null, "Hecho"));
+      const ul3 = el("ul");
+      for (const t of h.hecho || []) ul3.append(el("li", null, t));
+      res.append(ul3);
+      const f2 = el("div", "fila");
+      const rb = el("button", "primario", "Reiniciar ahora");
+      const m2 = el("span", "msg");
+      m2.id = "ht-m3";
+      f2.append(rb, m2);
+      res.append(f2);
+      rb.onclick = async () => {
+        rb.disabled = true;
+        try { await post("/api/reiniciar"); } catch (_) {}
+        msg("ht-m3", "Reiniciando… la casa vuelve sola en unos segundos.", true);
+        setTimeout(() => { location.href = "/"; }, 15000);
+      };
+    } catch (e) { msg("ht-m2", e.message); b.disabled = false; }
+  };
+}
+traerHass();
+</script>
+<script>document.getElementById("idioma-sitio").append(idiomaSelector()); document.getElementById("a-idioma").append(idiomaSelector());</script>
+<script src="/todo_pagina.js?v=20261224a"></script>
+</body>
+</html>

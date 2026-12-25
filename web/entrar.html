@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>IALABHOME · entrar</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/tema.js?v=4"></script>
+<script src="/idioma.js?v=2"></script>
+<style>
+  .caja { max-width: 340px; margin: 12vh auto; background: #15213a; border-radius: 14px; padding: 28px; }
+  .caja h1 { margin: 0 0 18px; font-size: 22px; }
+  .caja label { display: block; margin: 12px 0 4px; font-size: 14px; opacity: .8; }
+  .caja input { width: 100%; box-sizing: border-box; padding: 11px; border-radius: 8px; border: 1px solid #2a3b5f;
+                background: #0b1220; color: inherit; font-size: 16px; }
+  .caja button { margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #38bdf8;
+                 color: #0b1220; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .caja .error { color: #f87171; min-height: 1.3em; margin-top: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<form class="caja" id="f">
+  <h1 id="titulo">IALABHOME</h1>
+  <label for="u">Usuario</label>
+  <input id="u" autocomplete="username" required>
+  <label for="c">Contraseña</label>
+  <input id="c" type="password" autocomplete="current-password" required>
+  <label for="c2" id="l2" hidden>Repite la contraseña</label>
+  <input id="c2" type="password" autocomplete="new-password" hidden>
+  <button id="b">Entrar</button>
+  <div class="error" id="e"></div>
+</form>
+<div style="text-align:center;margin-top:-8vh" id="idioma-sitio"></div>
+<script>document.getElementById("idioma-sitio").append(idiomaSelector());</script>
+<script>
+  // /entrar?nueva → poner o cambiar la contraseña (solo funciona desde casa)
+  const nueva = location.search.includes("nueva");
+  if (nueva) {
+    document.getElementById("titulo").textContent = "IALABHOME · contraseña nueva";
+    document.getElementById("l2").hidden = false;
+    document.getElementById("c2").hidden = false;
+    document.getElementById("c").autocomplete = "new-password";
+    document.getElementById("b").textContent = "Guardar";
+  }
+  document.getElementById("f").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const e = document.getElementById("e");
+    const usuario = document.getElementById("u").value, clave = document.getElementById("c").value;
+    if (nueva && clave !== document.getElementById("c2").value) { e.textContent = "Las dos contraseñas no coinciden"; return; }
+    const r = await fetch(nueva ? "/api/clave" : "/api/entrar", {method: "POST", headers: {"Content-Type": "application/json"},
+                          body: JSON.stringify({usuario, clave})});
+    const j = await r.json().catch(() => ({}));
+    if (j.ok) { location.href = "/"; } else { e.textContent = j.error || "No se pudo"; }
+  });
+</script>
+</body>
+</html>

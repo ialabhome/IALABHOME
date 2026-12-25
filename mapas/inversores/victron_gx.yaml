@@ -1,0 +1,81 @@
+#
+# Victron | GX (Cerbo GX, Venus GX…) con «Modbus TCP» activado en Ajustes → Servicios
+#
+# Escrito por IALABHOME a partir de la lista pública de registros de Victron
+# («CCGX Modbus TCP register list», servicio com.victronenergy.system, unidad 100).
+# Sin probar con un aparato real.
+#
+info:
+  manufacturer: Victron
+  model: GX
+
+ialabhome:
+  conexion: tcp
+  puerto: 502
+  unidad: 100
+  probado: false
+  fuente: "IALABHOME, de la lista pública de registros de Victron"
+  identificar: {codigo: 3, registro: 843, cantidad: 1, entre: [0, 100]}
+
+default:
+  update_interval: 5
+
+parameters:
+  - group: Battery
+    items:
+      - name: "Battery Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [840]
+      - name: "Battery Current"
+        class: "current"
+        uom: "A"
+        scale: 0.1
+        rule: 2
+        registers: [841]
+      - name: "Battery Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [842]
+      - name: "Battery"
+        class: "battery"
+        uom: "%"
+        rule: 1
+        registers: [843]
+  - group: PV
+    items:
+      - name: "PV Power"
+        class: "power"
+        uom: "W"
+        rule: 1
+        sensors:
+          - registers: [850]
+          - registers: [808]
+          - registers: [809]
+          - registers: [810]
+  - group: Load
+    items:
+      - name: "Load Power"
+        class: "power"
+        uom: "W"
+        rule: 1
+        sensors:
+          - registers: [817]
+          - registers: [818]
+          - registers: [819]
+  - group: Grid
+    items:
+      - name: "Grid Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        sensors:
+          - registers: [820]
+            signed:
+          - registers: [821]
+            signed:
+          - registers: [822]
+            signed:

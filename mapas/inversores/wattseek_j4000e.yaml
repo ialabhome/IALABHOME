@@ -1,0 +1,703 @@
+#
+# WattSeek / JS Solar | híbrido J4000E (fabricante CVTE), por cable RS485 (Modbus RTU, esclavo 1)
+#
+# Escrito por IALABHOME con los registros leídos en vivo del aparato (sept. 2026): los porcentajes van
+# sin escala, los dobles palabra alta primero. Por cable sin probar: la velocidad se busca sola.
+#
+info:
+  manufacturer: WattSeek
+  model: J4000E
+
+ialabhome:
+  conexion: rtu
+  baudios: 9600
+  unidad: 1
+  probado: false
+  fuente: "IALABHOME, registros leídos del propio aparato"
+  identificar: {codigo: 3, registro: 132, cantidad: 1, entre: [0, 100]}
+  escribir:
+    prioridad_salida: {registro: 0x4102, opciones: {"Red primero": 0, "Placas primero": 1, "Placas y batería primero": 2}}
+    prioridad_carga: {registro: 0x4104, opciones: {"Placas y red": 0, "Solo placas": 1, "Placas primero": 2}}
+
+default:
+  update_interval: 10
+
+parameters:
+  - group: Inversor
+    items:
+      - name: "Protocol Version"
+        rule: 1
+        registers: [0x11, 0x10]
+      - name: "Power Board HW Version"
+        rule: 1
+        registers: [0x13, 0x12]
+      - name: "Control Board HW Version"
+        rule: 1
+        registers: [0x15, 0x14]
+      - name: "HMI HW Version"
+        rule: 1
+        registers: [0x17, 0x16]
+      - name: "Power Board SW Version"
+        rule: 1
+        registers: [0x19, 0x18]
+      - name: "Control Board SW Version"
+        rule: 1
+        registers: [0x1b, 0x1a]
+      - name: "HMI SW Version"
+        rule: 1
+        registers: [0x1d, 0x1c]
+      - name: "Version Time"
+        rule: 1
+        registers: [0x1f, 0x1e]
+      - name: "CheckSum"
+        rule: 1
+        registers: [0x21, 0x20]
+      - name: "PC Protocol Version"
+        rule: 1
+        registers: [0x22]
+      - name: "WiFi Protocol Version"
+        rule: 1
+        registers: [0x23]
+      - name: "BMS Protocol Version"
+        rule: 1
+        registers: [0x24]
+      - name: "Parallel Protocol Version"
+        rule: 1
+        registers: [0x25]
+      - name: "Protocol Identifier A"
+        rule: 1
+        registers: [0x38]
+      - name: "Protocol Identifier B"
+        rule: 1
+        registers: [0x39]
+      - name: "Protocol Identifier C"
+        rule: 1
+        registers: [0x3a]
+      - name: "Protocol Identifier D"
+        rule: 1
+        registers: [0x3b]
+      - name: "Device Type"
+        rule: 1
+        registers: [0x3d, 0x3c]
+      - name: "Company Information"
+        rule: 1
+        registers: [0x3f, 0x3e]
+      - name: "Software Version"
+        rule: 1
+        registers: [0x40]
+      - name: "BMS Connection Status"
+        rule: 1
+        registers: [0x41]
+      - name: "State"
+        rule: 1
+        registers: [0x42]
+      - name: "Energy Terminal Status"
+        rule: 1
+        registers: [0x43]
+      - name: "Energy Flow"
+        rule: 1
+        registers: [0x44]
+      - name: "Parallel Operation Status"
+        rule: 1
+        registers: [0x45]
+      - name: "Fault Code 1"
+        rule: 1
+        registers: [0x46]
+      - name: "Fault Code 2"
+        rule: 1
+        registers: [0x47]
+      - name: "Alarm Code 1"
+        rule: 1
+        registers: [0x48]
+      - name: "Alarm Code 2"
+        rule: 1
+        registers: [0x49]
+      - name: "Grid Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x50]
+      - name: "Grid Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 1
+        registers: [0x51]
+      - name: "Grid Frequency"
+        class: "frequency"
+        uom: "Hz"
+        scale: 0.01
+        rule: 1
+        registers: [0x52]
+      - name: "Grid Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x53]
+      - name: "Load Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x58]
+      - name: "Load Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 1
+        registers: [0x59]
+      - name: "Load Frequency"
+        class: "frequency"
+        uom: "Hz"
+        scale: 0.01
+        rule: 1
+        registers: [0x5a]
+      - name: "Load Active Power (inversor)"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x5b]
+      - name: "Load Apparent Power"
+        class: "apparent_power"
+        uom: "VA"
+        rule: 2
+        registers: [0x5c]
+      - name: "Load Percentage"
+        uom: "%"
+        rule: 1
+        registers: [0x5d]
+      - name: "Battery Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x80]
+      - name: "Battery Current"
+        class: "current"
+        uom: "A"
+        scale: 0.1
+        rule: 2
+        registers: [0x81]
+      - name: "Battery Negative Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 2
+        registers: [0x82]
+      - name: "Battery Negative Current"
+        class: "current"
+        uom: "A"
+        scale: 0.1
+        rule: 2
+        registers: [0x83]
+      - name: "Battery"
+        class: "battery"
+        uom: "%"
+        rule: 1
+        registers: [0x84]
+      - name: "Battery Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x85]
+      - name: "BMS Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x88]
+      - name: "BMS Current"
+        class: "current"
+        uom: "A"
+        scale: 0.1
+        rule: 2
+        registers: [0x89]
+      - name: "BMS SOC"
+        uom: "%"
+        rule: 1
+        registers: [0x8a]
+      - name: "BMS Temperature"
+        class: "temperature"
+        uom: "°C"
+        rule: 2
+        registers: [0x8b]
+      - name: "BMS CV Point"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x8c]
+      - name: "BMS Rated Capacity"
+        uom: "Ah"
+        scale: 0.1
+        rule: 1
+        registers: [0x8d]
+      - name: "BMS Current Capacity"
+        uom: "Ah"
+        scale: 0.1
+        rule: 1
+        registers: [0x8e]
+      - name: "BMS Connected"
+        rule: 1
+        registers: [0x8f]
+      - name: "BMS Network Status"
+        rule: 1
+        registers: [0x90]
+      - name: "BMS Failure Code"
+        rule: 1
+        registers: [0x91]
+      - name: "BMS Alarm Code"
+        rule: 1
+        registers: [0x92]
+      - name: "PV1 Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x96]
+      - name: "PV1 Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 1
+        registers: [0x97]
+      - name: "PV Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x98]
+      - name: "PV2 Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x99]
+      - name: "PV2 Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 1
+        registers: [0x9a]
+      - name: "PV2 Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x9b]
+      - name: "PV Energy Today"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.1
+        rule: 1
+        registers: [0x9c]
+      - name: "PV Energy Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.1
+        rule: 1
+        registers: [0x9d]
+      - name: "Line Grid Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 2
+        registers: [0x1b0]
+      - name: "Line Grid Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 2
+        registers: [0x1b1]
+      - name: "Line Grid Frequency"
+        class: "frequency"
+        uom: "Hz"
+        scale: 0.01
+        rule: 2
+        registers: [0x1b2]
+      - name: "Line Grid Power"
+        class: "power"
+        uom: "W"
+        scale: 10
+        rule: 2
+        registers: [0x1b3]
+      - name: "Line Grid Consumption Power"
+        class: "power"
+        uom: "W"
+        scale: 10
+        rule: 2
+        registers: [0x1b4]
+      - name: "Grid Feed-in Today"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1b8, 0x1b7]
+      - name: "Grid Feed-in Month"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1ba, 0x1b9]
+      - name: "Grid Feed-in Year"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1bc, 0x1bb]
+      - name: "Grid Feed-in Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1be, 0x1bd]
+      - name: "Grid Consumption Today"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1c0, 0x1bf]
+      - name: "Grid Consumption Month"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1c2, 0x1c1]
+      - name: "Grid Consumption Year"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1c4, 0x1c3]
+      - name: "Grid Consumption Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x1c6, 0x1c5]
+      - name: "Output Priority"
+        rule: 1
+        registers: [0x210]
+      - name: "Operating Mode"
+        rule: 1
+        registers: [0x211]
+      - name: "Output Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x218]
+      - name: "Output Frequency"
+        class: "frequency"
+        uom: "Hz"
+        scale: 0.01
+        rule: 1
+        registers: [0x219]
+      - name: "Output Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 1
+        registers: [0x21a]
+      - name: "Load Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x21c]
+      - name: "Output Load Percentage"
+        uom: "%"
+        rule: 1
+        registers: [0x220]
+      - name: "Output Energy Today"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x222, 0x221]
+      - name: "Output Energy Month"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x224, 0x223]
+      - name: "Output Energy Year"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x226, 0x225]
+      - name: "Output Energy Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x228, 0x227]
+      - name: "PV Total Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 0.1
+        rule: 1
+        registers: [0x260]
+      - name: "PV Total Current"
+        class: "current"
+        uom: "A"
+        scale: 0.01
+        rule: 4
+        registers: [0x262, 0x261]
+      - name: "PV Total Power"
+        class: "power"
+        uom: "W"
+        rule: 2
+        registers: [0x263]
+      - name: "PV Total Tracking Status"
+        rule: 2
+        registers: [0x265]
+      - name: "PV Total Rechargeable State"
+        rule: 2
+        registers: [0x266]
+      - name: "PV Energy Today Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x268, 0x267]
+      - name: "PV Energy Month Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x26a, 0x269]
+      - name: "PV Energy Year Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x26c, 0x26b]
+      - name: "PV Energy Total All Time"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x26e, 0x26d]
+      - name: "PV1 Tracking Status"
+        rule: 2
+        registers: [0x273]
+      - name: "PV1 Rechargeable State"
+        rule: 2
+        registers: [0x274]
+      - name: "PV1 Energy Today"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x276, 0x275]
+      - name: "PV1 Energy Month"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x278, 0x277]
+      - name: "PV1 Energy Year"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x27a, 0x279]
+      - name: "PV1 Energy Total"
+        class: "energy"
+        uom: "kWh"
+        scale: 0.01
+        rule: 3
+        registers: [0x27c, 0x27b]
+      - name: "Fan Speed"
+        uom: "%"
+        rule: 1
+        registers: [0x320]
+      - name: "Fan Fault"
+        rule: 1
+        registers: [0x321]
+      - name: "PV Temperature"
+        class: "temperature"
+        uom: "°C"
+        scale: 0.1
+        rule: 2
+        registers: [0x330]
+      - name: "Inverter Temperature"
+        class: "temperature"
+        uom: "°C"
+        scale: 0.1
+        rule: 2
+        registers: [0x331]
+      - name: "Charger Temperature"
+        class: "temperature"
+        uom: "°C"
+        scale: 0.1
+        rule: 2
+        registers: [0x332]
+      - name: "CHG2 Temperature"
+        class: "temperature"
+        uom: "°C"
+        rule: 2
+        registers: [0x333]
+      - name: "Ambient Temperature"
+        class: "temperature"
+        uom: "°C"
+        scale: 0.1
+        rule: 2
+        registers: [0x334]
+      - name: "Discharge Temperature"
+        class: "temperature"
+        uom: "°C"
+        rule: 2
+        registers: [0x335]
+      - name: "Menu 01: Output Voltage"
+        rule: 1
+        registers: [0x4100]
+      - name: "Menu 02: Output Frequency"
+        rule: 1
+        registers: [0x4101]
+      - name: "Menu 03: Output Priority"
+        rule: 1
+        registers: [0x4102]
+      - name: "Menu 04: Operating Mode"
+        rule: 1
+        registers: [0x4103]
+      - name: "Menu 05: Charging Priority"
+        rule: 1
+        registers: [0x4104]
+      - name: "Menu 06: AC Charging Current"
+        rule: 1
+        registers: [0x4105]
+      - name: "Menu 07: Max Charging Current"
+        rule: 1
+        registers: [0x4106]
+      - name: "Menu 17: Battery Type"
+        rule: 1
+        registers: [0x4107]
+      - name: "Menu 18: Battery Low Voltage Alert"
+        class: "voltage"
+        uom: "V"
+        scale: 10
+        rule: 1
+        registers: [0x4108]
+      - name: "Menu 19: Battery Shutdown Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 10
+        rule: 1
+        registers: [0x4109]
+      - name: "Menu 20: Bulk Charging Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 10
+        rule: 1
+        registers: [0x410a]
+      - name: "Menu 21: Float Charging Voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 10
+        rule: 1
+        registers: [0x410b]
+      - name: "Menu 22: Grid Low Voltage Limit"
+        class: "voltage"
+        uom: "V"
+        rule: 1
+        registers: [0x410e]
+      - name: "Menu 23: Grid High Voltage Limit"
+        class: "voltage"
+        uom: "V"
+        rule: 1
+        registers: [0x410f]
+      - name: "Menu 38: Dual output cutoff voltage"
+        class: "voltage"
+        uom: "V"
+        scale: 10
+        rule: 1
+        registers: [0x4118]
+      - name: "Menu 39: Dual output Duration"
+        rule: 1
+        registers: [0x4119]
+      - name: "Menu 44: BMS Communication Protocol"
+        rule: 1
+        registers: [0x411e]
+      - name: "Menu 45: BMS ID"
+        rule: 1
+        registers: [0x411f]
+      - name: "Menu 46: Low SOC Shutdown"
+        rule: 1
+        registers: [0x4120]
+      - name: "Menu 47: High SOC to Battery"
+        rule: 1
+        registers: [0x4121]
+      - name: "Menu 48: Low SOC to Grid"
+        rule: 1
+        registers: [0x4122]
+      - name: "Menu 65: Remote Power On-Off"
+        rule: 1
+        registers: [0x4123]
+      - name: "Menu 64: Turn off charging"
+        rule: 1
+        registers: [0x4124]
+      - name: "Menu 24: Automatic turn off backlight"
+        rule: 1
+        registers: [0x4125]
+      - name: "Menu 10: Overheating restart"
+        rule: 1
+        registers: [0x4127]
+      - name: "Menu 09: Overload restart"
+        rule: 1
+        registers: [0x4128]
+      - name: "Menu 13: Overload bypass"
+        rule: 1
+        registers: [0x4129]
+      - name: "Menu 12: Energy Saving"
+        rule: 1
+        registers: [0x412a]
+      - name: "Menu 63: Automatic detection of mains frequency"
+        rule: 1
+        registers: [0x412b]
+      - name: "Menu 25: Inverter soft start"
+        rule: 1
+        registers: [0x412c]
+      - name: "Menu 29: Battery Disconnect Alarm"
+        rule: 1
+        registers: [0x412d]
+      - name: "Menu 36: Grid-tie Function"
+        rule: 1
+        registers: [0x412e]
+      - name: "Menu 37: Grid Tie Power Limit"
+        uom: "kW"
+        scale: 10
+        rule: 1
+        registers: [0x412f]
+      - name: "Menu 14: Silent Mode"
+        rule: 1
+        registers: [0x4130]
+      - name: "Menu 08: Return to Default screen"
+        rule: 1
+        registers: [0x4131]
+      - name: "Menu 11: Warning of main input change"
+        rule: 1
+        registers: [0x4132]
+      - name: "Menu 26: Restore default settings"
+        rule: 1
+        registers: [0x4133]
+      - name: "?"
+        rule: 1
+        registers: [0x4134]
+      - name: "Menu 61: Battery Max Discharge Current"
+        rule: 1
+        registers: [0x4142]
+      - name: "Power Supply Time 1"
+        uom: "h"
+        scale: 10
+        rule: 1
+        registers: [0x4143]
+      - name: "TEST MPPT Reg 16717"
+        rule: 1
+        registers: [0x414c]
+      - name: "TEST MPPT Reg 16718"
+        rule: 1
+        registers: [0x414e]
+      - name: "Menu 62: PV Parallel Mode"
+        rule: 1
+        registers: [0x414f]

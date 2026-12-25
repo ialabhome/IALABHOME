@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>Cámara</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#ccc;font:14px system-ui,sans-serif}
+  img{display:block;width:100vw;height:100vh;object-fit:contain}
+  #nombre{position:fixed;top:8px;left:12px;background:#0008;padding:4px 10px;border-radius:6px}
+  #estado{position:fixed;bottom:8px;left:12px;background:#0008;padding:4px 10px;border-radius:6px}
+</style>
+<script src="/idioma.js?v=2"></script>
+</head>
+<body>
+<div id="nombre"></div>
+<img id="foto" alt="Cámara">
+<div id="estado"></div>
+<script>
+  const q = new URLSearchParams(location.search), id = q.get("id") || "";
+  const nombre = q.get("nombre") || id;
+  document.title = nombre; document.getElementById("nombre").textContent = nombre;
+  const img = document.getElementById("foto"), est = document.getElementById("estado");
+  // cada foto se carga aparte y solo entonces sustituye a la que se ve: sin parpadeo ni negro
+  function pedir() {
+    const nueva = new Image();
+    nueva.onload = () => { img.src = nueva.src; est.textContent = new Date().toLocaleTimeString(); setTimeout(pedir, 300); };
+    nueva.onerror = () => { est.textContent = "La cámara no da imagen; reintento…"; setTimeout(pedir, 3000); };
+    nueva.src = `/api/camara?id=${encodeURIComponent(id)}&t=${Date.now()}`;
+  }
+  pedir();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[Unit]
+Description=IALABHOME - pinchos USB de solo lectura (para traer la copia de Home Assistant)
+After=local-fs.target
+
+[Service]
+ExecStart=/bin/sh /opt/ialabhome/linux/ialabhome-usb.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

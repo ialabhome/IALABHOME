@@ -1,0 +1,6 @@
+[Unit]
+Description=IALABHOME - apagar o reiniciar el PC
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'q=$(cat /run/ialabhome/apagar 2>/dev/null); rm -f /run/ialabhome/apagar; if [ "$q" = reiniciar ]; then systemctl reboot; else systemctl poweroff; fi'

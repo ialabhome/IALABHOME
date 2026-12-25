@@ -1,0 +1,29 @@
+[Unit]
+Description=IALABHOME - la casa
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# NET_ADMIN y NET_RAW: el Bluetooth del PC (sensores BLE) para el motor de integraciones
+AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW
+Type=simple
+User=ialabhome
+Group=ialabhome
+WorkingDirectory=/opt/ialabhome
+ExecStart=/opt/ialabhome/venv/bin/python ialabhome.py --sin-abrir
+Restart=always
+RestartSec=5
+# no esperar 90 s con la casa parada si algún hijo tarda en cerrarse
+TimeoutStopSec=10
+# el broker MQTT (1883) va con un usuario normal; el puerto web es 8124 (>1024)
+UMask=0077
+# /run/ialabhome: ahí deja la petición de apagar o reiniciar el PC (la cumple ialabhome-apagar)
+RuntimeDirectory=ialabhome
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

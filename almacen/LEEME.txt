@@ -1,0 +1,8 @@
+Almacén de integraciones de IALABHOME (ver home/almacen.py).
+
+Cada paquete es una carpeta <id>/ con:
+  paquete.json   id, nombre, version, licencia (libre: MIT, Apache, BSD, GPL...), descripcion, grupo,
+                 hass (dominios de Home Assistant que sustituye), requisitos (librerías pip), campos
+  integracion.py arrancar(casa, datos, log) -> proveedores; opcionales desde_hass(entradas, entidades)
+                 y contesta(valores)
+Lo que IALABHOME ya trae (Zigbee, Tuya, Shelly/Tasmota/WLED en «Red de casa»...) no va aquí.

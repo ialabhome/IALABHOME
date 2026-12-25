@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>Alexa · volver a entrar en Amazon</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/tema.js?v=4"></script>
+<script src="/idioma.js?v=2"></script>
+<style>
+  main.alexa{max-width:520px;margin:24px auto;padding:0 16px;columns:auto}
+  .alexa .tarjeta{padding:18px}
+  .alexa label{display:block;margin:12px 0 4px}
+  .alexa input{width:100%;padding:10px;font-size:18px;border-radius:8px;border:1px solid var(--borde);background:var(--surf2);color:var(--texto)}
+  .alexa button{margin-top:14px;padding:10px 18px;font-size:16px}
+  .alexa img{max-width:100%;margin-top:8px;background:#fff}
+  .alexa .mal{color:var(--mal)}
+</style>
+</head>
+<body>
+<header><a class="marca" href="/" style="text-decoration:none;color:inherit">IALAB<span>HOME</span></a></header>
+<main class="alexa">
+  <div class="tarjeta">
+    <h2>Alexa · configurar la cuenta de Amazon</h2>
+    <p id="texto">Pulsa «Empezar»: IALABHOME vuelve a entrar en Amazon con tu cuenta y, si Amazon pide un código
+      (SMS, correo o la app de autenticación), te lo pregunta aquí. Sirve si Alexa se ha caído o para reconfigurarla.</p>
+    <form id="f">
+      <div id="campos"></div>
+      <p id="error" class="mal" role="alert"></p>
+      <button class="btn" id="b" type="submit">Empezar</button>
+    </form>
+  </div>
+  <div class="tarjeta" id="skill">
+    <h2>Alexa · manejar la casa por voz</h2>
+    <p id="sk-estado">Cargando…</p>
+    <details><summary>Cómo se monta (una vez, gratis)</summary>
+      <ol>
+        <li>En <b>developer.amazon.com</b> (Alexa Developer Console) crea una skill de tipo <b>Smart Home</b>, idioma Español (ES).</li>
+        <li>En <b>AWS Lambda</b> (región Irlanda, eu-west-1) crea una función Python con el código de
+          «smart home» que reenvía a tu casa, con la variable <code>BASE_URL</code> = la dirección de fuera de tu IALABHOME.
+          Pon su ARN en la skill.</li>
+        <li>En la skill, <b>Account linking</b>:
+          <br>Authorization URI: <code id="sk-auth"></code>
+          <br>Access Token URI: <code id="sk-token"></code>
+          <br>Client ID: <code>https://layla.amazon.com/</code> · Client secret: cualquiera · «Credentials in request body»
+          · Scope: <code>smart_home</code></li>
+        <li>En la app de Alexa: Skills → tu skill → Activar → entras en IALABHOME y pulsas «Sí, vincular».
+          Luego «Alexa, descubre dispositivos».</li>
+      </ol>
+      <p>La dirección a la que llama la skill es <code id="sk-url"></code>. Hace falta que IALABHOME se vea desde fuera (túnel).</p>
+    </details>
+  </div>
+</main>
+<script>
+const NOMBRES = {securitycode: "Código de verificación (2 pasos)", verificationcode: "Código que te ha llegado",
+  captcha: "Letras de la imagen", verification_captcha: "Letras de la imagen",
+  claimspicker: "Dónde quieres recibir el código (número de la opción)", authselect: "Número de la opción"};
+let empezar = true;
+const f = document.getElementById("f"), campos = document.getElementById("campos");
+f.onsubmit = async (ev) => {
+  ev.preventDefault();
+  const datos = {empezar};
+  for (const i of campos.querySelectorAll("input")) datos[i.name] = i.value;
+  document.getElementById("b").disabled = true;
+  document.getElementById("error").textContent = "";
+  document.getElementById("texto").textContent = "Hablando con Amazon…";
+  let r;
+  try { r = await (await fetch("/api/alexa", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(datos)})).json(); }
+  catch (e) { r = {ok: false, pide: [], error: "No contesta IALABHOME"}; }
+  document.getElementById("b").disabled = false;
+  empezar = false;
+  if (r.ok) { document.getElementById("texto").textContent = "✅ Listo: Alexa vuelve a funcionar."; campos.innerHTML = ""; document.getElementById("b").hidden = true; return; }
+  campos.innerHTML = "";
+  if (r.pide && r.pide.includes("action")) document.getElementById("texto").textContent = "Amazon pide que lo apruebes en tu móvil (app de Amazon o correo). Apruébalo y pulsa «Seguir».";
+  else document.getElementById("texto").textContent = r.opciones ? String(r.opciones) : "Amazon pide esto:";
+  for (const k of (r.pide || []).filter(k => k !== "action")) {
+    const campo = k === "verification_captcha" ? "captcha" : (k === "claimspicker" ? "claimsoption" : (k === "authselect" ? "authselectoption" : k));
+    campos.insertAdjacentHTML("beforeend", `<label for="${campo}">${NOMBRES[k] || k}</label><input id="${campo}" name="${campo}" autocomplete="one-time-code" required>`);
+  }
+  if (r.captcha_url) campos.insertAdjacentHTML("beforeend", `<img alt="Imagen con letras" src="${r.captcha_url}">`);
+  if (r.error) document.getElementById("error").textContent = r.error;
+  document.getElementById("b").textContent = "Seguir";
+};
+
+async function skill() {
+  let d;
+  try { d = await (await fetch("/api/alexa/skill")).json(); } catch (e) { document.getElementById("sk-estado").textContent = "Sin conexión"; return; }
+  const u = d.ultima || {};
+  const cuando = u.hora ? new Date(u.hora * 1000).toLocaleString(IDIOMA_LOCALE) : "todavía nunca";
+  document.getElementById("sk-estado").innerHTML = d.vinculada
+    ? `Vinculada con tu skill. ${d.aparatos} aparatos para Alexa. Última orden de Alexa: ${cuando}${u.orden ? " (" + u.orden + ")" : ""}.`
+    : `Sin vincular todavía: sigue los pasos de abajo. ${d.aparatos} aparatos listos para Alexa.`;
+  document.getElementById("sk-auth").textContent = d.url_authorize;
+  document.getElementById("sk-token").textContent = d.url_token;
+  document.getElementById("sk-url").textContent = d.url_smart_home;
+}
+skill();
+</script>
+<script src="/todo_pagina.js?v=20261224a"></script>
+</body>
+</html>

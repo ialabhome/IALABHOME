@@ -1,0 +1,8 @@
+[Unit]
+Description=IALABHOME - apagar o reiniciar el PC cuando se pide desde Ajustes
+
+[Path]
+PathExists=/run/ialabhome/apagar
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>IALABHOME</title>
+<link rel="stylesheet" href="/mdi/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="/estilo.css?v=20261224p">
+<script src="/tema.js?v=4"></script>
+<script src="/idioma.js?v=2"></script>
+<link rel="stylesheet" href="/pulso.css?v=1">
+</head>
+<body>
+<header>
+  <div class="marca"><img src="/icono.png" alt="" class="marca-ico" width="28" height="28">IALAB<span>HOME</span></div>
+  <nav id="vistas" aria-label="Vistas"></nav>
+  <div class="estado">
+    <span id="p-zigbee" class="pastilla" title="Aparatos que IALABHOME lleva directos">Zigbee</span>
+    <a id="l-alexa" class="pastilla no boton" href="/alexa" hidden title="Alexa ha perdido la sesión de Amazon: pulsa para volver a entrar">ALEXA</a>
+    <a id="l-zigbee" class="pastilla boton" target="_blank" rel="noopener" title="Zigbee2MQTT: emparejar aparatos, actualizarlos, mapa de la red">ZIGBEE</a>
+    <button id="b-anadir" class="pastilla boton" title="Añadir un aparato nuevo: la casa lo busca sola">＋ AÑADIR</button>
+    <button id="b-editar" class="pastilla boton" title="Editar el panel: tarjetas, pestañas y plano">EDITAR</button>
+    <button id="b-actividad" class="pastilla boton" aria-expanded="false">ACTIVIDAD</button>
+    <a id="l-ajustes" class="pastilla boton" href="/ajustes" title="Ajustes: la casa, integraciones, contraseña">AJUSTES</a>
+  </div>
+</header>
+<main id="tablero" aria-live="polite"></main>
+<aside id="actividad" hidden>
+  <div class="cab">Actividad <small>· punto verde = en vivo · punto gris = sin datos en vivo todavía</small></div>
+  <pre id="traza"></pre>
+</aside>
+<div id="aviso" role="status" hidden></div>
+<script src="/pulso.js?v=4"></script>
+<script src="/app.js?v=20261224p"></script>
+<script src="/editor.js?v=20261224p"></script>
+<script src="/plano.js?v=1"></script>
+<script src="/todo.js?v=20261220x"></script>
+<script src="/anadir.js?v=2"></script>
+<script src="/energia.js?v=20261220k"></script>
+</body>
+</html>
