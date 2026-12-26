@@ -3323,5 +3323,8 @@
   "Lo que contesta (opcional), p. ej. «Buenos días»": "O que ela responde (opcional), ex. “Bom dia”",
   "Añadir qué mirar: el tiempo, la solar o un aparato (escribe para buscar)": "Adicionar o que olhar: o tempo, a solar ou um aparelho (escreva para buscar)",
   "Quitar esta frase": "Remover esta frase",
-  "Guardado ({})": "Salvo ({})"
+  "Guardado ({})": "Salvo ({})",
+  "Buscar en Ajustes: token, voz, zigbee, contraseña…": "Buscar nas Configurações: token, voz, zigbee, senha…",
+  "← Todos los ajustes": "← Todas as configurações",
+  "Añadir integración": "Adicionar integração"
 }

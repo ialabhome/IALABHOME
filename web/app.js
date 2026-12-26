@@ -345,9 +345,23 @@ const PINTOR = {
       const cfg = typeof x === "string" ? {entity: x} : x, id = cfg.entity;
       const s = el("div", "serie");
       s.dataset.ficha = id;
-      s.innerHTML = `<span class="n">${esc(cfg.name || est(id)?.nombre || id)}</span><span class="valor">${esc(textoEstado(id))}</span><div></div>`;
+      const nombre = cfg.name || est(id)?.nombre || id;
+      const unidad = est(id)?.attrs?.unit_of_measurement || "";
+      const clave = (nombre + " " + id).toLowerCase();
+      const flujo = /export/.test(clave) ? "export" : /import/.test(clave) ? "import" : "";
+      const electrico = {V:["sine-wave","#ffc45a"], A:["current-ac","#42d6ff"], W:["flash","#32deb2"], kW:["flash","#32deb2"], Hz:["sine-wave","#d3a6ff"],
+        kWh:[flujo ? "transmission-tower-" + flujo : "lightning-bolt", flujo === "export" ? "#b9a2ff" : "#71aaff"]}[unidad];
+      const clima = /lluvia|rain/.test(clave) ? (/año|year/.test(clave) ? "weather-pouring" : "weather-rainy") :
+        /radiaci|irradiance/.test(clave) ? "solar-power" : /viento|wind/.test(clave) ? "weather-windy" :
+        {"°C":"thermometer","°F":"thermometer",lx:"white-balance-sunny",hPa:"gauge"}[unidad] || (/hum/.test(clave) ? "water-percent" : "");
+      const simbolo = electrico?.[0] || clima;
+      const lectura = parseFloat(est(id)?.estado);
+      const valorSerie = electrico && Number.isFinite(lectura)
+        ? lectura.toLocaleString(IDIOMA_LOCALE, {maximumFractionDigits: unidad === "kWh" ? 3 : 2}) + " " + unidad
+        : textoEstado(id);
+      s.innerHTML = `<span class="n"><span class="serie-icon">${simbolo ? mdi(simbolo) : icono(id)}</span>${esc(nombre)}</span><span class="valor">${esc(valorSerie)}</span><div></div>`;
       t.append(s);
-      graficaRica(s.querySelector("div"), id, c.hours_to_show || 24, cfg.color || "var(--acento)", true);
+      graficaRica(s.querySelector("div"), id, c.hours_to_show || 24, cfg.color || electrico?.[1] || "var(--acento)", true);
     }
     return t;
   },
@@ -537,7 +551,9 @@ function leerSerie(id, horas) {
 
 // La gráfica con sus valores: ahora, máximo, mínimo y media; rayas con su cifra, las horas abajo
 // y, al pasar el dedo o el ratón, el valor de ese momento.
+let secuenciaDegradado = 0;
 function graficaRica(cont, id, horas, color = "var(--acento)", mini = false) {
+  if (mini) cont.parentElement.style.setProperty("--serie-color", color);
   cont.className = "graf-rica" + (mini ? " mini" : "");
   if (!cont.querySelector(".gr-lienzo")) cont.innerHTML = `<p class="gr-nota">Cargando…</p>`;
   leerSerie(id, horas).then(pts => {
@@ -551,7 +567,7 @@ function graficaRica(cont, id, horas, color = "var(--acento)", mini = false) {
     // Máx y Mín: en una gráfica de un día o menos son los de HOY (desde las 00:00), no los de ayer por la tarde;
     // la raya sigue enseñando todas las horas pedidas. En gráficas de varios días, los de todo el tramo.
     const medianoche = new Date().setHours(0, 0, 0, 0) / 1000, deHoy = horas <= 24;
-    const tramo = deHoy ? pts.filter(p => p[0] >= medianoche) : pts;
+    const tramo = deHoy && !mini ? pts.filter(p => p[0] >= medianoche) : pts;
     const cuenta = tramo.length ? tramo : [ult];
     const pMax = cuenta.reduce((a, p) => p[1] > a[1] ? p : a), pMin = cuenta.reduce((a, p) => p[1] < a[1] ? p : a);
     const eMax = deHoy && !mini ? "Máx hoy" : "Máx", eMin = deHoy && !mini ? "Mín hoy" : "Mín";      // en pequeño no cabe «hoy»
@@ -569,15 +585,19 @@ function graficaRica(cont, id, horas, color = "var(--acento)", mini = false) {
     const xy = pts.map(p => [X(p[0]), Y(p[1])]); xy.push([W, xy[xy.length - 1][1]]);
     if (hi === lo) xy.unshift([0, xy[0][1]]);                  // no ha cambiado en todo el rato: raya de lado a lado
     const d = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-    const rayas = mini ? [] : [hi, (hi + lo) / 2, lo];
+    const grad = "serie-" + (++secuenciaDegradado);
+    const compacto = v => v.toLocaleString(IDIOMA_LOCALE, {maximumFractionDigits:u === "kWh" ? 3 : dec});
+    const rayas = mini ? [(lo + hi) / 2] : [hi, (hi + lo) / 2, lo];
     cont.innerHTML = `
-      <div class="gr-cab">${mini ? "" : `<span>Ahora <b>${num(ahora)}</b></span>`}<span>${eMax} <b>${num(pMax[1])}</b>${mini ? "" : ` <i>${cuando(pMax[0])}</i>`}</span><span>${eMin} <b>${num(pMin[1])}</b>${mini ? "" : ` <i>${cuando(pMin[0])}</i>`}</span>${mini ? "" : `<span>Media <b>${num(media)}</b></span>`}</div>
+      ${mini ? `<div class="gr-cab"><span title="${cuando(pMin[0])}">${eMin} <b>${compacto(pMin[1])}</b></span><span>${document.documentElement.lang === "en" ? "Avg" : document.documentElement.lang === "pt-BR" ? "Média" : "Media"} <b>${compacto(media)}</b></span><span title="${cuando(pMax[0])}">${eMax} <b>${compacto(pMax[1])}</b></span></div>` : `
+      <div class="gr-cab">${mini ? "" : `<span>Ahora <b>${num(ahora)}</b></span>`}<span>${eMax} <b>${num(pMax[1])}</b>${mini ? "" : ` <i>${cuando(pMax[0])}</i>`}</span><span>${eMin} <b>${num(pMin[1])}</b>${mini ? "" : ` <i>${cuando(pMin[0])}</i>`}</span>${mini ? "" : `<span>Media <b>${num(media)}</b></span>`}</div>`}
       <div class="gr-lienzo"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
         ${rayas.map(v => `<line class="gr-raya" x1="0" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`).join("")}
-        <path d="${d} L${W} ${H} L${xy[0][0].toFixed(1)} ${H} Z" style="fill:${color}" opacity=".16"/>
+        ${mini ? `<defs><linearGradient id="${grad}" x2="0" y2="1"><stop stop-color="var(--serie-color)" stop-opacity=".48"/><stop offset="1" stop-color="var(--serie-color)" stop-opacity=".025"/></linearGradient></defs>` : ""}
+        <path d="${d} L${W} ${H} L${xy[0][0].toFixed(1)} ${H} Z" style="fill:${mini ? 'url(#'+grad+')' : color}" opacity="${mini ? 1 : .16}"/>
         <path class="gr-traza" d="${d}" fill="none" style="stroke:${color}"/>
         <line class="gr-cursor" x1="0" x2="0" y1="0" y2="${H}" hidden/></svg>
-        ${rayas.map(v => `<span class="gr-cifra" style="top:${(Y(v) / H * 100).toFixed(1)}%">${num(v)}</span>`).join("")}
+        ${mini ? `<span class="gr-fin" style="top:${Y(ult[1])/H*100}%"></span>` : rayas.map(v => `<span class="gr-cifra" style="top:${(Y(v) / H * 100).toFixed(1)}%">${num(v)}</span>`).join("")}
         <i class="gr-punto" hidden></i><div class="gr-flota" hidden></div></div>
       ${mini ? "" : `<div class="gr-eje"><span>${cuando(t0)}</span><span>${cuando((t0 + t1) / 2)}</span><span>ahora</span></div>`}`;
     const lienzo = cont.querySelector(".gr-lienzo"), cursor = cont.querySelector(".gr-cursor"), punto = cont.querySelector(".gr-punto"), flota = cont.querySelector(".gr-flota");

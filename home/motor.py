@@ -287,12 +287,12 @@ class Casa:
         with self._cerrojo:
             return {eid: self.vista(eid) for eid in self.estados}
 
-    def serie(self, eid: str, horas: float = 24) -> list[tuple[float, float]]:
+    def serie(self, eid: str, horas: float = 24, *, muestras: bool = False) -> list[tuple[float, float]]:
         """La gráfica de un sensor. Leerla del disco cuesta, y la pantalla pide muchas a la vez y a menudo:
         la misma gráfica se guarda hecha unos minutos y las lecturas del disco van de una en una."""
         hechas = self.__dict__.setdefault("_series_hechas", {})
         cerrojo = self.__dict__.setdefault("_series_cerrojo", __import__("threading").Lock())
-        clave, vale = (eid, round(horas, 2)), (60 if horas <= 6 else 240)
+        clave, vale = (eid, round(horas, 2), muestras), (60 if horas <= 6 else 240)
         ya = hechas.get(clave)
         if ya and time.time() - ya[0] < vale:
             return ya[1]
@@ -300,13 +300,13 @@ class Casa:
             ya = hechas.get(clave)                           # otra petición igual la hizo mientras esperábamos
             if ya and time.time() - ya[0] < vale:
                 return ya[1]
-            pts = self._serie(eid, horas)
+            pts = self._serie(eid, horas, muestras=True) if muestras else self._serie(eid, horas)
             if len(hechas) > 400:
                 hechas.clear()
             hechas[clave] = (time.time(), pts)
             return pts
 
-    def _serie(self, eid: str, horas: float = 24) -> list[tuple[float, float]]:
+    def _serie(self, eid: str, horas: float = 24, *, muestras: bool = False) -> list[tuple[float, float]]:
         """Lo apuntado en disco (aguanta reinicios y vale para cualquier sensor) y, encima, lo más fino que hay
         en memoria desde que arrancó."""
         limite = time.time() - horas * 3600
@@ -318,6 +318,8 @@ class Casa:
         if memoria:
             disco = [p for p in disco if p[0] < memoria[0][0]]
         pts = disco + memoria
+        if muestras and not pts:
+            return []  # Una lectura actual no demuestra un tramo histórico constante.
         if not pts:                                          # no ha cambiado en todo ese rato: una raya recta en su valor
             try:
                 v = float((self.estados.get(eid) or {}).get("state"))

@@ -88,6 +88,49 @@ class ApiHA:
             return
         self.casa.servicio(dominio, servicio, cuerpo)
 
+    def _vale(self, clave: str) -> bool:
+        """La clave propia de AppDaemon o uno de los tokens de Ajustes (apps que hablan como Home Assistant)."""
+        if self.token and hmac.compare_digest(clave, self.token):
+            return True
+        from . import acceso
+        return acceso.valida_token(clave)
+
+    # --- lo que piden las apps de panel (panel, habitaciones, aparatos, entidades e integraciones)
+    def _registro(self, tipo: str, m: dict):
+        if tipo == "lovelace/config":
+            ruta = m.get("url_path")
+            if ruta not in (None, "", "lovelace"):
+                raise LookupError(f"No config found for {ruta}")
+            from .web import _panel
+            return _panel()
+        if tipo in ("lovelace/dashboards/list", "lovelace/resources"):
+            return []
+        if tipo == "get_panels":
+            return {"lovelace": {"component_name": "lovelace", "icon": None, "title": None, "config": {"mode": "storage"},
+                                 "url_path": "lovelace", "require_admin": False, "config_panel_domain": None}}
+        if tipo == "config/area_registry/list":
+            from . import areas
+            return [{"area_id": a["id"], "name": a.get("nombre") or a["id"], "aliases": [], "floor_id": None, "icon": None,
+                     "labels": [], "picture": None} for a in areas.lista()]
+        from . import dispositivos
+        d = dispositivos.todo(self.casa)
+        if tipo == "config/device_registry/list":
+            return [{"id": a["id"], "name": a["nombre"], "name_by_user": None, "area_id": a.get("area_id") or None,
+                     "manufacturer": a.get("marca"), "model": a.get("modelo"), "config_entries": [a.get("integracion")],
+                     "identifiers": [[a.get("integracion"), a["id"]]], "disabled_by": None, "entry_type": None,
+                     "via_device_id": None, "sw_version": None, "hw_version": None, "labels": []} for a in d["aparatos"]]
+        if tipo == "config/entity_registry/list":
+            de = {eid: a for a in d["aparatos"] for eid in a.get("ids") or []}
+            return [{"entity_id": eid, "id": eid, "unique_id": eid, "device_id": de[eid]["id"] if eid in de else None,
+                     "area_id": None, "name": self.casa.renombres.get(eid), "original_name": None, "icon": None,
+                     "platform": de[eid].get("integracion") if eid in de else eid.split(".", 1)[0],
+                     "hidden_by": None, "disabled_by": None, "entity_category": None, "labels": [],
+                     "has_entity_name": False, "options": {}, "translation_key": None} for eid in list(self.casa.estados)]
+        return [{"entry_id": i["id"], "domain": i["id"], "title": i.get("nombre") or i["id"], "source": "user",
+                 "state": "loaded", "disabled_by": None, "supports_options": False, "supports_remove_device": False,
+                 "supports_unload": False, "pref_disable_new_entities": False, "pref_disable_polling": False,
+                 "reason": None, "error_reason_translation_key": None} for i in d["integraciones"]]
+
     # --- websocket
     async def _ws(self, conexion) -> None:
         await conexion.send(json.dumps({"type": "auth_required", "ha_version": VERSION_HA}))
@@ -96,7 +139,7 @@ class ApiHA:
         except Exception:  # noqa: BLE001
             return
         clave = str(msg.get("access_token") or "")
-        if msg.get("type") != "auth" or not self.token or not hmac.compare_digest(clave, self.token):
+        if msg.get("type") != "auth" or not self._vale(clave):
             await conexion.send(json.dumps({"type": "auth_invalid", "message": "Invalid access token or password"}))
             return
         await conexion.send(json.dumps({"type": "auth_ok", "ha_version": VERSION_HA}))
@@ -145,6 +188,15 @@ class ApiHA:
                 await ok({"context": {"id": uuid.uuid4().hex[:26].upper(), "parent_id": None, "user_id": None}})
             except Exception as exc:  # noqa: BLE001
                 await mal("home_assistant_error", str(exc))
+        elif tipo in ("lovelace/config", "lovelace/dashboards/list", "lovelace/resources", "get_panels",
+                      "config/area_registry/list", "config/device_registry/list", "config/entity_registry/list",
+                      "config_entries/get", "config_entries/list"):
+            try:
+                await ok(await asyncio.to_thread(self._registro, tipo, m))
+            except LookupError as exc:
+                await mal("config_not_found", str(exc))
+            except Exception as exc:  # noqa: BLE001
+                await mal("home_assistant_error", str(exc))
         elif tipo == "fire_event":
             await ok({"context": {"id": uuid.uuid4().hex[:26].upper(), "parent_id": None, "user_id": None}})
         else:
@@ -170,7 +222,7 @@ class ApiHA:
         if ruta == "/api/websocket":
             return None
         clave = (peticion.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
-        if not self.token or not hmac.compare_digest(clave, self.token):
+        if not self._vale(clave):
             return conexion.respond(HTTPStatus.UNAUTHORIZED, "401: Unauthorized\n")
         if ruta == "/api/":
             cuerpo = {"message": "API running."}

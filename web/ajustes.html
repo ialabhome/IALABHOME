@@ -8,8 +8,35 @@
 <title>IALABHOME · ajustes</title>
 <link rel="stylesheet" href="/estilo.css?v=20261219e">
 <script src="/tema.js?v=4"></script>
+<link rel="stylesheet" href="/mdi/css/materialdesignicons.min.css">
 <script src="/idioma.js?v=2"></script>
 <style>
+  #aj-indice { position: sticky; top: 0; z-index: 5; margin: 0 -18px 14px; padding: 8px 18px;
+    background: rgba(8, 14, 24, .94); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  #aj-indice .barra { display: flex; gap: 8px; align-items: center; }
+  #aj-buscar { flex: 1; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.04); color: inherit; font-size: .95em; }
+  #aj-buscar:focus { outline: none; border-color: var(--acento); }
+  #aj-atras { flex: none; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: transparent;
+    color: var(--acento); cursor: pointer; font-size: .9em; }
+  #aj-res:empty { display: none; }
+  #aj-res { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  #aj-res button { padding: 3px 10px; font-size: .85em; border-radius: 999px; background: transparent; color: var(--acento);
+    border: 1px solid rgba(255,255,255,.14); cursor: pointer; min-height: 0; }
+  #aj-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  #aj-menu .aj-item { display: flex; gap: 14px; align-items: center; text-align: left; padding: 13px 14px; border-radius: 14px;
+    background: rgba(14, 26, 42, .82); border: 1px solid rgba(255,255,255,.07); color: inherit; cursor: pointer; min-height: 0;
+    transition: border-color .15s, background .15s, transform .15s; }
+  #aj-menu .aj-item:hover { border-color: var(--acento); background: rgba(20, 38, 60, .9); transform: translateY(-1px); }
+  #aj-menu .aj-ico { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 22px;
+    color: var(--acento); background: rgba(45, 226, 214, .10); }
+  #aj-menu .aj-txt { flex: 1; min-width: 0; }
+  #aj-menu .aj-tit { font-weight: 600; font-size: 1em; }
+  #aj-menu .aj-des { color: var(--muted, #9fb0c3); font-size: .84em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #aj-menu .aj-fl { flex: none; color: var(--muted, #9fb0c3); font-size: 20px; }
+  #aj-menu .aj-vacio { color: var(--muted, #9fb0c3); padding: 8px 2px; }
+  .aj-fuera, #aj-menu[hidden] { display: none !important; }
   main { max-width: 760px; margin: 0 auto; padding: 18px; }
   body.energia main { max-width: none; padding: 0 4px; }
   body.energia #integ > h2 { display: none; }
@@ -100,6 +127,12 @@
 
   <section id="ajustes">
     <h1 id="titulo-aj">Ajustes</h1>
+    <div id="aj-indice">
+      <div class="barra"><button type="button" id="aj-atras" hidden>← Todos los ajustes</button>
+        <input id="aj-buscar" placeholder="Buscar en Ajustes: token, voz, zigbee, contraseña…" autocomplete="off"></div>
+      <div id="aj-res"></div>
+    </div>
+    <div id="aj-menu"></div>
     <h2>La casa</h2>
     <div class="bloque">
       <label class="c">Nombre<input id="a-nombre"></label>
@@ -897,6 +930,109 @@ function gestorFrases() {
   };
   return caja;
 }
+// Índice de Ajustes, como un menú: una tarjeta por sección (icono, nombre y qué tiene). Al pulsarla se ve solo esa
+// sección; «← Todos los ajustes» (o el botón atrás del navegador) vuelve al menú. El buscador filtra las tarjetas
+// y lleva directo a la integración que se escribe.
+const AJ_ICONOS = [["token", "key-variant"], ["movil", "cellphone"], ["tablet", "tablet"], ["home assistant", "import"],
+  ["aparato nuevo", "plus-circle-outline"], ["dispositiv", "devices"], ["avanzad", "tune-variant"], ["almacen", "store-outline"],
+  ["energ", "solar-power-variant-outline"], ["tiempo", "weather-partly-cloudy"], ["aviso", "bell-outline"], ["servicios externos", "cloud-outline"],
+  ["seguridad", "cctv"], ["camara", "cctv"], ["clima", "thermostat"], ["luz", "lightbulb-outline"], ["luces", "lightbulb-outline"],
+  ["voz", "microphone-outline"], ["red", "lan"], ["aplicar", "restart"], ["salud", "heart-pulse"], ["apagar", "power"],
+  ["anadir integracion", "puzzle-plus-outline"], ["integracion", "puzzle-outline"], ["casa", "home-outline"]];
+function indiceAjustes() {
+  const caja = document.getElementById("ajustes"), menu = document.getElementById("aj-menu"), res = document.getElementById("aj-res");
+  const buscar = document.getElementById("aj-buscar"), atras = document.getElementById("aj-atras");
+  if (!caja || !menu) return;
+  const plano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const icono = (t) => { const p = plano(t); for (const [k, i] of AJ_ICONOS) if (p.includes(k)) return i; return "cog-outline"; };
+  const resumen = (nodos) => {
+    const soloTexto = (e) => e ? [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join(" ").trim() : "";
+    const nombreDe = (h) => soloTexto(h) || soloTexto(h.querySelector("span")) || "";
+    const ints = [...new Set(nodos.flatMap(n => [...(n.matches && n.matches(".bloque[id^='integ-']") ? [n] : []), ...n.querySelectorAll(".bloque[id^='integ-']")].map(b => b.querySelector("h3")).filter(Boolean))
+      .map(nombreDe).filter(Boolean))];
+    if (ints.length > 1) return ints.slice(0, 4).join(", ") + (ints.length > 4 ? "…" : "");
+    for (const n of nodos) { const d = n.querySelector(".d"); if (d && d.textContent.trim()) return d.textContent.trim(); }
+    const et = nodos.flatMap(n => [...n.querySelectorAll("label")]).map(l => (l.childNodes[0]?.textContent || "").trim()).filter(Boolean);
+    return et.slice(0, 4).join(", ");
+  };
+  // 1. las secciones: un título h2 con lo que va detrás; un bloque suelto con su h3 es una sección propia
+  const grupos = []; let cur = null;
+  const nuevo = (titulo, primero) => {          // dos grupos con el mismo nombre («Energía») van juntos
+    const ya = grupos.find(g => !g.escondido && g.titulo === titulo);
+    if (ya) { ya.nodos.push(primero); cur = ya; return ya; }
+    cur = { titulo, nodos: [primero] }; grupos.push(cur); return cur;
+  };
+  for (const n of [...caja.children]) {
+    if (n.id === "titulo-aj" || n.id === "aj-indice" || n.id === "aj-menu" || n.tagName === "SCRIPT") continue;
+    if (n.tagName === "H2") { if (n.hidden) { cur = { titulo: "", nodos: [n], escondido: true }; } else nuevo(n.textContent.trim(), n); continue; }
+    if (n.id === "integ") {
+      cur = null;
+      for (const m of [...n.children]) {
+        if (m.tagName === "H2") { nuevo(m.textContent.trim(), m); continue; }
+        if (m.querySelector && m.querySelector("input[placeholder^='Escribe la marca']")) { nuevo("Añadir integración", m); cur = null; continue; }
+        if (cur) cur.nodos.push(m); else nuevo((m.querySelector("h3")?.textContent || "Integraciones").trim(), m);
+      }
+      cur = null; continue;
+    }
+    if (n.classList.contains("bloque") && n.querySelector(":scope > h3") && (!cur || cur.nodos.some(x => x.classList && x.classList.contains("bloque"))))
+      { nuevo(n.querySelector(":scope > h3").textContent.trim(), n); continue; }
+    if (cur) cur.nodos.push(n);
+  }
+  const visibles = grupos.filter(g => !g.escondido && g.titulo);
+  // 2. ver el menú o una sección
+  const todos = visibles.flatMap(g => g.nodos);
+  const ver = (i, abrirEsto) => {
+    for (const n of todos) n.classList.add("aj-fuera");
+    menu.hidden = i != null; atras.hidden = i == null;
+    if (i != null) for (const n of visibles[i].nodos) n.classList.remove("aj-fuera");
+    res.textContent = ""; buscar.value = ""; pintar("");
+    if (abrirEsto) {
+      const cu = abrirEsto.querySelector(".cuerpo"); if (cu && cu.hidden) cu.hidden = false;
+      const y = abrirEsto.getBoundingClientRect().top + window.scrollY - document.getElementById("aj-indice").offsetHeight - 10;
+      window.scrollTo({ top: Math.max(0, y) });
+      abrirEsto.style.outline = "2px solid var(--acento)"; window.setTimeout(() => { abrirEsto.style.outline = ""; }, 1800);
+    } else window.scrollTo({ top: 0 });
+  };
+  const abrir = (i, abrirEsto) => { history.pushState({ aj: i }, ""); ver(i, abrirEsto); };
+  atras.onclick = () => { if (history.state && history.state.aj != null) history.back(); else ver(null); };
+  window.addEventListener("popstate", (e) => ver(e.state && e.state.aj != null ? e.state.aj : null));
+  // 3. las tarjetas
+  const pintar = (q) => {
+    menu.textContent = ""; let n = 0;
+    visibles.forEach((g, i) => {
+      const texto = plano(g.titulo + " " + g.nodos.map(x => x.textContent).join(" "));
+      if (q && !texto.includes(q)) return;
+      n++;
+      const b = el("button", "aj-item"); b.type = "button";
+      const ic = el("span", "aj-ico"); ic.append(el("span", "mdi mdi-" + icono(g.titulo)));
+      const tx = el("span", "aj-txt"); tx.append(el("div", "aj-tit", g.titulo), el("div", "aj-des", resumen(g.nodos)));
+      b.append(ic, tx, el("span", "aj-fl mdi mdi-chevron-right"));
+      b.onclick = () => abrir(i);
+      menu.append(b);
+    });
+    if (!n) menu.append(el("div", "aj-vacio", "Nada con «" + buscar.value.trim() + "»"));
+  };
+  buscar.oninput = () => {
+    const q = plano(buscar.value.trim()); res.textContent = "";
+    if (!menu.hidden || q.length >= 2) { if (menu.hidden) { for (const x of todos) x.classList.add("aj-fuera"); menu.hidden = false; atras.hidden = false; } pintar(q.length >= 2 ? q : ""); }
+    if (q.length < 2) return;
+    visibles.forEach((g, i) => {          // las integraciones y apartados que lo llevan en el nombre: directo a ellos
+      for (const b of g.nodos.flatMap(x => [...(x.matches && x.matches(".bloque") ? [x] : []), ...x.querySelectorAll(".bloque")])) {
+        const t = b.querySelector("h3 span") || b.querySelector(":scope > h3");
+        if (t && plano(t.textContent).includes(q)) {
+          const bt = el("button", null, "→ " + t.textContent.trim() + " · " + g.titulo); bt.type = "button";
+          bt.onclick = () => abrir(i, b); res.append(bt);
+        }
+      }
+    });
+  };
+  buscar.onkeydown = (e) => { if (e.key === "Enter") { const b = res.querySelector("button") || menu.querySelector(".aj-item"); if (b) b.click(); } };
+  // 4. al entrar: si se pide una integración concreta (#integ-…), se abre su sección; si no, el menú
+  const pedida = location.hash.startsWith("#integ-") ? document.getElementById(location.hash.slice(1)) : null;
+  const k = pedida ? visibles.findIndex(g => g.nodos.some(x => x === pedida || x.contains(pedida))) : -1;
+  history.replaceState({ aj: k >= 0 ? k : null }, "");
+  ver(k >= 0 ? k : null, k >= 0 ? pedida : null);
+}
 function gestorCopias() {
   const caja = el("div", "broadlink");
   caja.append(el("h3", null, "Copias guardadas"));
@@ -1363,7 +1499,7 @@ async function arrancar() {
     pintarIntegraciones($("integ"));
     return;
   }
-  pintarIntegraciones($("integ"));
+  pintarIntegraciones($("integ")).then(() => indiceAjustes(), () => indiceAjustes());
   pintarMovil();
   pintarTokens();
   pintarTablet();
@@ -1792,6 +1928,5 @@ function pintarResumenHass(r) {
 traerHass();
 </script>
 <script>document.getElementById("idioma-sitio").append(idiomaSelector()); document.getElementById("a-idioma").append(idiomaSelector());</script>
-<script src="/todo_pagina.js?v=20261224a"></script>
 </body>
 </html>

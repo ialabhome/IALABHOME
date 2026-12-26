@@ -1,0 +1,16 @@
+.serie[data-ficha]{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;align-items:center;font-variant-numeric:tabular-nums}
+.serie[data-ficha] .n{white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:12px;font-weight:600;letter-spacing:.04em}
+.serie[data-ficha] .valor{grid-column:2;color:var(--serie-color);font-size:17px;font-weight:700}
+.serie[data-ficha] .graf-rica.mini{grid-column:1/-1;grid-row:2;min-width:0;display:flex;flex-direction:column-reverse}
+.serie .graf-rica.mini .gr-lienzo{height:44px;background:linear-gradient(90deg,transparent 99%,color-mix(in srgb,var(--muted) 14%,transparent) 99%) 0 0/25% 100%;border-radius:3px}
+.serie .graf-rica.mini .gr-cab{margin:3px 0 0;justify-content:space-between;gap:2px;flex-wrap:wrap;font-size:12px;line-height:1.2}
+.serie .graf-rica.mini .gr-cab b{font-weight:500}
+.serie .gr-fin{position:absolute;right:0;transform:translateY(-50%);background:var(--serie-color);width:6px;height:6px;border-radius:50%;box-shadow:0 0 6px var(--serie-color)}
+.serie .gr-traza{stroke-width:1.8}
+
+.serie[data-ficha] .n{display:flex;align-items:center;gap:7px;color:var(--texto);font-size:11.5px}
+.serie-icon{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:8px;color:var(--serie-color);background:color-mix(in srgb,currentColor 13%,transparent);font-size:18px}
+.serie[data-ficha] .valor{font-size:18px}
+.serie .graf-rica.mini .gr-cab{font-size:10px;margin-top:5px}
+.serie .graf-rica.mini .gr-cab b{font-size:12px;font-weight:600}
+.serie[data-ficha]{border-color:color-mix(in srgb,var(--muted) 18%,transparent)}

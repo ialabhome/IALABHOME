@@ -194,9 +194,42 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
             seguro = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" or self.headers.get("Cf-Connecting-Ip") else ""
             return f"{acceso.COOKIE}={testigo}; Max-Age={segundos}; Path=/; HttpOnly; SameSite=Lax{seguro}"
 
+        def _tunel_ws(self) -> None:
+            """/api/websocket: pasa la conexión tal cual al websocket de tipo Home Assistant de dentro (127.0.0.1)."""
+            import select
+            import socket
+            api = getattr(casa, "api_ha", None)
+            if api is None:
+                return self._json({"message": "websocket no disponible"}, 404)
+            try:
+                dentro = socket.create_connection((api.host, api.puerto), timeout=10)
+            except OSError as exc:
+                return self._json({"message": f"websocket no disponible: {exc}"}, 502)
+            cab = "".join(f"{k}: {v}\r\n" for k, v in self.headers.items() if k.lower() != "host")
+            dentro.sendall(f"GET /api/websocket HTTP/1.1\r\nHost: {api.host}:{api.puerto}\r\n{cab}\r\n".encode("latin-1"))
+            fuera = self.connection
+            self.close_connection = True
+            dentro.settimeout(None); fuera.settimeout(None)
+            try:
+                while True:
+                    listos, _, _ = select.select([fuera, dentro], [], [], 600)
+                    if not listos:
+                        break
+                    for s in listos:
+                        trozo = s.recv(65536)
+                        if not trozo:
+                            return
+                        (dentro if s is fuera else fuera).sendall(trozo)
+            except OSError:
+                return
+            finally:
+                dentro.close()
+
         def do_GET(self) -> None:
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path == "/api/websocket" and "websocket" in (self.headers.get("Upgrade") or "").lower():
+                return self._tunel_ws()       # la clave va dentro del websocket (token de Ajustes)
             if u.path in RUTAS_ESTACION:
                 return self._estacion_recibe(q)
             if not self._puerta(u.path):
@@ -429,6 +462,22 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
             if u.path == "/api/voz/preguntas":
                 from . import consulta
                 return self._json({"ok": True, "preguntas": consulta.leer_preguntas()})
+            if u.path in ("/api/", "/api/config", "/api/states", "/api/services") or u.path.startswith("/api/states/"):
+                # Las preguntas de tipo Home Assistant, para las apps que hablan así (con un token de Ajustes)
+                from .ha_api import ApiHA, estado_ha
+                api = ApiHA(casa, "")
+                if u.path == "/api/":
+                    return self._json({"message": "API running."})
+                if u.path == "/api/config":
+                    return self._json(api.config())
+                if u.path == "/api/states":
+                    return self._json(api.estados())
+                if u.path == "/api/services":
+                    return self._json([{"domain": d, "services": s} for d, s in api.servicios().items()])
+                eid = u.path.rsplit("/", 1)[-1]
+                if eid not in casa.estados:
+                    return self._json({"message": "Entity not found."}, 404)
+                return self._json(estado_ha(eid, casa.estados[eid], casa.renombres.get(eid)))
             if u.path == "/api/tokens":
                 if not acceso.de_casa(self.client_address[0], self.headers) and not acceso.valida(acceso.testigo_de(self.headers.get("Cookie"))):
                     return self._json({"ok": False, "error": "solo desde casa o con sesión"}, 403)
@@ -511,6 +560,10 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
             if u.path == "/api/serie":
                 eid = (q.get("id") or [""])[0]
                 horas = float((q.get("horas") or ["24"])[0])
+                if q.get("muestras") == ["1"]:
+                    if not 0 < horas <= 840:
+                        return self._json({"error": "Periodo no válido"}, 400)
+                    return self._json(casa.serie(eid, horas, muestras=True))
                 return self._json(casa.serie(eid, horas))
             if u.path == "/api/sistema":
                 cuenta: dict[str, int] = {}
@@ -747,6 +800,18 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 return self._json({"ok": False, "error": "JSON roto"}, 400)
             if not self._puerta(u.path):
                 return
+            if u.path.startswith("/api/services/") and u.path.count("/") == 4:
+                # Una orden de tipo Home Assistant: /api/services/<dominio>/<servicio> con {"entity_id": …}
+                from .ha_api import ApiHA, estado_ha
+                _, _, _, dominio, servicio = u.path.split("/")
+                ids = (datos or {}).get("entity_id")
+                try:
+                    ApiHA(casa, "").llamar(dominio, servicio, dict(datos or {}), None)
+                except Exception as exc:  # noqa: BLE001
+                    casa.log(f"API · {dominio}.{servicio} no se pudo: {exc}")
+                    return self._json({"message": str(exc)}, 400)
+                lista = [ids] if isinstance(ids, str) else list(ids or [])
+                return self._json([estado_ha(e, casa.estados.get(e), casa.renombres.get(e)) for e in lista if e in casa.estados])
             if u.path == "/api/entrar":
                 try:
                     testigo = acceso.entrar(self.client_address[0] if acceso.de_casa(self.client_address[0], self.headers)

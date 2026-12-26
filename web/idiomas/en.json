@@ -3323,5 +3323,8 @@
   "Lo que contesta (opcional), p. ej. «Buenos días»": "What it answers (optional), e.g. “Good morning”",
   "Añadir qué mirar: el tiempo, la solar o un aparato (escribe para buscar)": "Add what to check: weather, solar or a device (type to search)",
   "Quitar esta frase": "Remove this phrase",
-  "Guardado ({})": "Saved ({})"
+  "Guardado ({})": "Saved ({})",
+  "Buscar en Ajustes: token, voz, zigbee, contraseña…": "Search Settings: token, voice, zigbee, password…",
+  "← Todos los ajustes": "← All settings",
+  "Añadir integración": "Add integration"
 }

@@ -586,10 +586,9 @@ def _calculados(casa: Casa) -> None:
 
 
 def _appdaemon(casa: Casa) -> None:
-    """Los paneles de la tablet de la instalación anterior (AppDaemon en el 5050), si los tenía."""
+    """La puerta de tipo Home Assistant (websocket de /api/websocket, con los tokens de Ajustes), siempre; y los
+    paneles de la tablet de la instalación anterior (AppDaemon en el 5050), si los tenía."""
     ajustes = config.leer()
-    if not ajustes.get("appdaemon_propio"):
-        return
     from home import locales
     from home.ha_api import ApiHA
 
@@ -601,6 +600,8 @@ def _appdaemon(casa: Casa) -> None:
     lugar = _ubicacion() or (None, None)
     casa.api_ha = ApiHA(casa, token, lugar[0], lugar[1])
     casa.api_ha.arrancar()
+    if not ajustes.get("appdaemon_propio"):
+        return
     proceso = locales.appdaemon(token, casa.log, panel=str(ajustes.get("panel_tablet") or "piso"), lugar=lugar)
     casa.locales.append(proceso)
     proceso.arrancar()
