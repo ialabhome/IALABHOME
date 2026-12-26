@@ -101,3 +101,15 @@ def test_echo_de_alexa_va_por_su_numero_de_serie(datos):
     assert al._eid_echo({"serialNumber": "G0911", "accountName": "Echo salón"}) == "media_player.echo_salon"
     # le cambian el nombre en la app de Alexa: sigue siendo el mismo
     assert al._eid_echo({"serialNumber": "G0911", "accountName": "Altavoz grande"}) == "media_player.echo_salon"
+
+
+def test_la_tablet_por_mqtt_no_sale_como_zigbee(datos):
+    from home import tablet
+    casa, z = _casa_con_zigbee("luz cocina")
+    tablet.registrar(casa, {"id": "iplay_20", "nombre": "iPlay 20"})
+    z._al_mensaje(None, None, M(topic="ialabtablet/iplay_20/estado", payload=b'{"movimiento":"OFF","pantalla":"ON"}', retain=False))
+    aps = dispositivos.todo(casa)["aparatos"]
+    zig = [a for a in aps if a["integracion"] == "zigbee"]
+    tab = [a for a in aps if a["integracion"] == "tablet"]
+    assert [a["nombre"] for a in zig] == ["luz cocina"]
+    assert tab and all(i.startswith("binary_sensor.ipla") for i in tab[0]["ids"])

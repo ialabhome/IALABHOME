@@ -14,7 +14,8 @@ INTEGRACION = {"zigbee": "Zigbee", "tuya": "Tuya", "midea": "Midea", "broadlink"
                "wattseek": "WattSeek", "red": "Aparatos con página propia", "estacion": "Estación meteorológica",
                "alexa": "Alexa", "iammeter": "IAMMETER", "sonoff": "Sonoff", "tiempo": "Previsión del tiempo",
                "ialabhome": "IALABHOME (scripts, autos…)", "guardado": "Sin integración (último dato guardado)",
-               "hue": "Hue", "inversor": "Inversores", "solar_assistant": "Solar Assistant", "presencia": "Presencia"}
+               "hue": "Hue", "inversor": "Inversores", "solar_assistant": "Solar Assistant", "presencia": "Presencia",
+               "tablet": "Tablets de pared", "mqtt": "MQTT"}
 UNA_SOLA = {"estacion", "tiempo"}       # integraciones que son un solo aparato
 
 _DIAG = ("battery", "bateria", "batería", "linkquality", "rssi", "signal", "señal", "firmware", "version", "versión",
@@ -26,6 +27,14 @@ _CLASE_DIAG = {"battery", "signal_strength", "timestamp", "connectivity", "updat
 def _fuente(casa, eid: str) -> str:
     """De qué integración es: una auto que lleva el motor de autos es de IALABHOME, no un resto guardado."""
     f = str(casa.fuente.get(eid) or "guardado")
+    if f == "zigbee":                     # por el mismo MQTT llega más que Zigbee: las tablets y otros aparatos MQTT
+        z = getattr(casa, "zigbee", None)
+        ent = getattr(z, "entidades", {}).get(eid) if z is not None else None
+        tema = str((ent.d.get("state_topic") if ent is not None else "") or "")
+        if tema.startswith("ialabtablet/"):
+            return "tablet"
+        if tema and not tema.startswith(str(getattr(z, "base", "zigbee2mqtt")) + "/"):
+            return "mqtt"
     autos = getattr(casa, "autos", None)
     if f == "guardado" and autos is not None and eid in getattr(autos, "reglas", {}):
         return "ialabhome"

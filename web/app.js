@@ -1186,6 +1186,7 @@ function cerrarFicha() { document.querySelector(".ventana-ficha")?.remove(); }
 // ---------- Dispositivos y entidades
 const GRUPOS_AP = [["control", "Controles"], ["sensor", "Sensores"], ["config", "Configuración"], ["diagnostico", "Diagnóstico"],
   ["oculta", "Deshabilitadas"]];
+const pintaDispositivos_abiertos = new Set();   // bloques que el usuario dejó abiertos
 async function pintarDispositivos() {
   const main = document.getElementById("tablero");
   main.className = "dispositivos"; main.innerHTML = ""; montadas.length = 0;
@@ -1219,6 +1220,8 @@ async function pintarDispositivos() {
   }
   caja.append(lista);
   if (pest === "integraciones") {
+    const mas = el("a", "btn primario", trH("＋ Añadir integración")); mas.href = "/ajustes#anadir-integracion";
+    mas.style.cssText = "display:inline-block;text-decoration:none;margin:0 0 12px"; lista.append(mas);
     const g = el("div", "disp-integ");
     for (const i of D.integraciones) {
       const t = el("div", "disp-card"); t.onclick = () => ir("dispositivos", {int: i.id});
@@ -1230,7 +1233,7 @@ async function pintarDispositivos() {
   if (pest === "dispositivos") {
     const pinta = () => {
       const q = busca.value.toLowerCase(); lista.textContent = "";
-      const tabla = el("div", "disp-sec disp-lista");
+      let tabla = el("div", "disp-sec disp-lista");
       const sirve = D.aparatos.filter(a => (!filtro || a.integracion === filtro) &&
         (!q || (a.nombre + " " + (a.modelo || "") + " " + (a.area || "") + " " + (nomInt[a.integracion] || "")).toLowerCase().includes(q)));
       const nombres = new Set(sirve.map(a => a.nombre));
@@ -1246,9 +1249,35 @@ async function pintarDispositivos() {
         if (a.conectado === false && !a.nube) r.classList.add("apagada");
         r.onclick = () => ir("dispositivos", {ap: a.id}); tabla.append(r);
       };
-      for (const a of padres) {
-        pintaFila(a, false);
+      const ponFamilia = (a, dentro) => {
+        const antes = tabla; tabla = dentro; pintaFila(a, false);
         for (const h of sirve.filter(x => x.via === a.nombre)) pintaFila(h, true);
+        tabla = antes;
+      };
+      if (q || filtro) {                    // buscando o con filtro: la lista directa
+        for (const a of padres) ponFamilia(a, tabla);
+      } else {                              // sin buscar: en bloques plegados, para no tener una página sin fin
+        const porHab = padres.some(a => a.area_id);     // por habitación solo si ya hay habitaciones de IALABHOME
+        const sinDato = a => /^Sin integraci/.test(nomInt[a.integracion] || "");
+        const grupo = a => sinDato(a) ? "~2" : porHab ? (a.area || "~1") : (nomInt[a.integracion] || a.integracion || "~1");
+        const nombreGrupo = g => g === "~2" ? trH("Aparatos que ya no contestan (último dato guardado)") : g === "~1" ? trH(porHab ? "Sin habitación" : "Otros") : g;
+        const grupos = new Map();         // cada aparato en el bloque de su integración (o habitación), también los que cuelgan de otro
+        for (const a of sirve) { const g = grupo(a); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(a); }
+        const abiertos = pintaDispositivos_abiertos;
+        for (const g of [...grupos.keys()].sort((x, y) => (x[0] === "~") - (y[0] === "~") || x.localeCompare(y, "es"))) {
+          const d = el("details", "disp-grupo"); d.open = abiertos.has(g);
+          d.ontoggle = () => { if (d.open) abiertos.add(g); else abiertos.delete(g); };
+          const n = grupos.get(g).length;
+          d.append(el("summary", "", `<b>${esc(nombreGrupo(g))}</b> <span class="d">${n}</span>`));
+          const dentro = el("div", "disp-grupo-filas"), suyos = grupos.get(g), nomG = new Set(suyos.map(a => a.nombre));
+          const antes = tabla; tabla = dentro;
+          for (const a of suyos.filter(a => !a.via || !nomG.has(a.via))) {
+            pintaFila(a, false);
+            for (const h of suyos.filter(x => x.via === a.nombre)) pintaFila(h, true);
+          }
+          tabla = antes;
+          d.append(dentro); tabla.append(d);
+        }
       }
       if (!sirve.length) tabla.append(el("p", "d", "Nada con ese nombre."));
       lista.append(tabla);
@@ -2732,7 +2761,12 @@ async function sistema() {
     const s = await (await fetch("/api/sistema")).json();
     if (s.moneda) MONEDA = s.moneda;
     const z = document.getElementById("p-zigbee");
-    z.className = "pastilla " + (s.zigbee ? "si" : "no"); z.textContent = `Directo · ${s.directas}`;
+    z.className = "pastilla boton " + (s.zigbee ? "si" : "no"); z.textContent = `Directo · ${s.directas}`;
+    if (!z.onclick) {   // pulsar = abrir Dispositivos (aparatos, habitaciones e integraciones)
+      z.title = "Aparatos de la casa: pulsa para abrir Dispositivos"; z.setAttribute("role", "button"); z.tabIndex = 0;
+      z.onclick = () => { location.hash = "dispositivos?p=dispositivos"; vistaActual = -5; pintarVista(); };
+      z.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); z.onclick(); } };
+    }
     const lz = document.getElementById("l-zigbee");
     if (lz) {   // como Alexa: verde si Zigbee va, rojo si se ha caído. Pulsar = abrir Zigbee2MQTT.
       lz.hidden = !s.zigbee_activo;

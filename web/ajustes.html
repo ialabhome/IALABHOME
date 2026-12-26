@@ -1204,7 +1204,9 @@ async function pintarIntegraciones(destino) {
       nada.hidden = !q.length || vistos > 0;
     };
     buscar.oninput = filtrar; filtrar();
-    destino.append(caja);
+    caja.id = "anadir-integracion"; destino.append(caja);
+    if (location.hash === "#anadir-integracion")        // lo de encima aún carga y empuja: se baja otra vez al acabar
+      for (const ms of [150, 700, 1500]) setTimeout(() => { caja.scrollIntoView({ block: "start" }); buscar.focus({ preventScroll: true }); }, ms);
   }
   if (location.hash.startsWith("#integ-")) {           // viene de «＋ Añadir aparato»: abrir esa integración y llevarle a ella
     const b = document.getElementById(decodeURIComponent(location.hash.slice(1)));

@@ -56,12 +56,9 @@ function todoBotones() {
       const clave = barra + ":" + ((idDe && idDe(b)) || todoSlug(suyo) || i);
       const c = cfg[clave] || {};
       b.dataset.todoClave = clave;
-      if (barra === "nav" && !b.classList.contains("propia")) {      // las del panel: nombre y borrar van en «Pestañas»; aquí solo el sitio
-        b.style.order = Number.isFinite(c.pos) ? c.pos : i;
-        return;
-      }
+      const delPanel = barra === "nav" && !b.classList.contains("propia");   // su nombre es el de la pestaña del panel
       const n = todoNodoTexto(b);
-      if (n) {
+      if (n && !delPanel) {
         const cola = (suyo.match(/\s*[·(]\s*\d+\)?\s*$/) || [""])[0];      // «Directo · 555»: el número se queda
         const quiero = c.titulo ? c.titulo + cola : suyo;
         if (n.nodeValue !== quiero) n.nodeValue = quiero;
@@ -81,9 +78,17 @@ function todoBotones() {
 function todoEditarBoton(b, barra, botones) {
   const p = todoEscribir(), clave = b.dataset.todoClave, suyo = (b.__todoSuyo || "").replace(/\s*[·(]\s*\d+\)?\s*$/, "").trim();
   const c = p.botones[clave] = p.botones[clave] || {};
+  const vista = barra === "nav" && !b.classList.contains("propia") ? PANEL.views[b.dataset.vista] : null;
   todoDialogo("Cambiar botón", caja => {
-    const n = el("input"); n.value = c.titulo || ""; n.placeholder = suyo || "Nombre";
-    n.oninput = () => { if (n.value.trim()) c.titulo = n.value; else delete c.titulo; cambiado(false); todoAplicar(); };
+    const n = el("input"); n.value = vista ? (vista.title || "") : (c.titulo || ""); n.placeholder = suyo || "Nombre";
+    n.oninput = () => {
+      if (vista) {                                  // pestaña del panel: se cambia su nombre de verdad
+        if (!n.value.trim()) return;
+        vista.title = n.value; const t = todoNodoTexto(b); if (t) t.nodeValue = n.value;
+        cambiado(false); return;
+      }
+      if (n.value.trim()) c.titulo = n.value; else delete c.titulo; cambiado(false); todoAplicar();
+    };
     const fila = el("div", "ed-fila");
     const mover = d => {
       const orden = [...botones].sort((x, y) => Number(x.style.order) - Number(y.style.order));
@@ -102,7 +107,8 @@ function todoEditarBoton(b, barra, botones) {
     };
     const orig = el("button", "btn", "Como venía"); orig.type = "button"; orig.title = "Quitar el nombre, el sitio y el ocultar que le has puesto";
     orig.onclick = () => { delete p.botones[clave]; cambiado(false); todoAplicar(); document.getElementById("todo-dialogo")?.remove(); };
-    fila.append(izq, der, oc, orig);
+    fila.append(izq, der, oc);
+    if (!vista) fila.append(orig);
     caja.append(el("small", "", "Nombre"), n, fila);
   });
 }

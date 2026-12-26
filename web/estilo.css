@@ -831,3 +831,14 @@ body.editando .todo-oculto{display:revert!important;opacity:.35;outline:1px dash
 /* Dispositivos: centrado y con un ancho que se lee bien */
 #tablero.dispositivos{columns:auto;min-height:calc(100vh - 60px)}            /* sin columnas: la tarjeta no se parte en dos */
 #tablero.dispositivos > .tarjeta.disp{width:100%;max-width:1400px;margin-left:auto;margin-right:auto}
+
+/* Dispositivos en bloques plegados y filas más bajas */
+.disp-grupo{border-top:1px solid rgba(255,255,255,.06)}
+.disp-grupo:first-child{border-top:none}
+.disp-grupo > summary{cursor:pointer;padding:12px 16px;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center}
+.disp-grupo > summary::-webkit-details-marker{display:none}
+.disp-grupo > summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.disp-grupo[open] > summary::before{transform:rotate(90deg)}
+.disp-grupo > summary .d{background:rgba(255,255,255,.08);border-radius:10px;padding:1px 8px;font-size:12px}
+.disp-grupo-filas{padding-bottom:6px}
+.disp-item{padding:7px 16px}
