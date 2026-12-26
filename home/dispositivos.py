@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 
-from . import hass_registro
+from . import aparatos_fijos, hass_registro
 
 
 INTEGRACION = {"zigbee": "Zigbee", "tuya": "Tuya", "midea": "Midea", "broadlink": "Broadlink", "camaras": "Cámaras",
@@ -147,7 +147,7 @@ def _por_hass(casa, prov: list[dict]) -> tuple[list[dict], set[str]]:
                     "fabricante": h.get("fabricante") or p.get("fabricante", ""), "modelo": h.get("modelo") or p.get("modelo", ""),
                     "via": via.get("nombre") or p.get("via", ""), "area": h.get("area", ""), "firmware": h.get("firmware", ""),
                     "conectado": p.get("conectado"), "nube": p.get("nube"), "ip": p.get("ip", ""),
-                    "id_origen": p.get("id", ""),
+                    "id_origen": p.get("id", ""), "ieee": p.get("ieee", ""), "mac": p.get("mac", ""),
                     "integracion": _fuente(casa, ids[0]), "ids": ids})
         vistos.update(ids)
     return out, vistos
@@ -174,10 +174,21 @@ def todo(casa) -> dict:
     for fuente, ids in resto.items():
         for a in _agrupar(casa, fuente, ids):
             aps.append({**a, "integracion": fuente})
-    propios = _nombres_propios()
     for a in aps:
         a.setdefault("integracion", _fuente(casa, a["ids"][0]))
         a.setdefault("id", a["nombre"])
+    aparatos_fijos.fijar(aps)                        # el id que no cambia aunque cambie el nombre
+    from . import areas
+
+    hab = areas.leer()
+    for a in aps:                                    # su habitación (la puesta en IALABHOME manda)
+        a["area_id"] = areas.de_aparato(a, hab)
+        if a["area_id"]:
+            a["area"] = next((x["nombre"] for x in hab["areas"] if x["id"] == a["area_id"]), a.get("area", ""))
+        elif a.get("id") in hab["de"]:
+            a["area"] = ""
+    propios = _nombres_propios()
+    for a in aps:
         if propios.get(a["id"]):
             a["nombre_original"], a["nombre"] = a["nombre"], propios[a["id"]]
     cuenta: dict[str, list[int]] = {}

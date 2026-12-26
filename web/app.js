@@ -1192,7 +1192,10 @@ async function pintarDispositivos() {
   const par = new URLSearchParams((location.hash.split("?")[1] || ""));
   const pest = par.get("p") || "integraciones", filtro = par.get("int") || "", apId = par.get("ap") || "";
   const ir = (p, extra = {}) => { const q = new URLSearchParams({p, ...extra}); location.hash = "dispositivos?" + q; pintarDispositivos(); };
+  const vuelta = pintarDispositivos.vuelta = (pintarDispositivos.vuelta || 0) + 1;   // si llegan dos a la vez, pinta solo la última
   let D; try { D = await (await fetch("/api/dispositivos")).json(); } catch { main.append(el("div", "tarjeta", "Sin conexión con IALABHOME")); return; }
+  if (vuelta !== pintarDispositivos.vuelta) return;
+  main.innerHTML = "";
   const caja = el("div", "tarjeta disp"); main.append(caja);
   const cab = el("div", "disp-cab");
   cab.append(el("h2", "", "Dispositivos y entidades"));
@@ -1210,6 +1213,10 @@ async function pintarDispositivos() {
     const q = el("button", "btn", "✕ quitar filtro"); q.onclick = () => ir(pest); f.append(q); caja.append(f);
   }
   if (pest !== "integraciones") caja.append(busca);
+  if (pest === "dispositivos") {
+    const bh = el("button", "btn", "Habitaciones"); bh.onclick = () => gestionarHabitaciones(caja, () => ir("dispositivos"));
+    caja.append(bh);
+  }
   caja.append(lista);
   if (pest === "integraciones") {
     const g = el("div", "disp-integ");
@@ -1270,6 +1277,68 @@ async function pintarDispositivos() {
     return r;
   }
 }
+const trH = (s) => (window.tr ? window.tr(s) : s);   // traductor de idioma.js, si la página lo tiene
+async function leerHabitaciones() {
+  try { return (await (await fetch("/api/areas")).json()).areas || []; } catch { return []; }
+}
+async function postHab(url, datos) {
+  const r = await (await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(datos)})).json();
+  if (!r.ok) alert(trH(r.error || "No se pudo"));
+  return r;
+}
+// La habitación de un aparato: va por su id fijo, así que renombrar el aparato no lo saca de ella.
+async function selectorHabitacion(a, despues) {
+  const fila = el("div", "fila disp-habitacion");
+  const s = el("select"); s.setAttribute("aria-label", "Habitación");
+  const habs = await leerHabitaciones();
+  s.append(new Option("— Sin habitación —", ""));
+  for (const h of habs) s.append(new Option(h.nombre, h.id));
+  s.append(new Option("+ Nueva habitación…", "__nueva"));
+  s.value = a.area_id || "";
+  s.onchange = async () => {
+    let area = s.value;
+    if (area === "__nueva") {
+      const n = prompt(trH("Nombre de la habitación:"));
+      if (!n) { s.value = a.area_id || ""; return; }
+      const r = await postHab("/api/areas", {accion: "crear", nombre: n});
+      if (!r.ok) { s.value = a.area_id || ""; return; }
+      area = r.id;
+    }
+    const r = await postHab("/api/dispositivo/area", {id: a.id, area});
+    if (r.ok) despues();
+  };
+  fila.append(el("div", "nombre", "Habitación"), s);
+  return fila;
+}
+async function gestionarHabitaciones(caja, volver) {
+  caja.textContent = "";
+  const atras = el("button", "btn", "← Dispositivos"); atras.onclick = volver;
+  caja.append(atras, el("h2", "disp-titulo", "Habitaciones"));
+  const sec = el("div", "disp-sec");
+  const habs = await leerHabitaciones();
+  if (!habs.length) sec.append(el("p", "d", "Todavía no hay habitaciones."));
+  for (const h of habs) {
+    const f = el("div", "fila");
+    const ren = el("button", "btn", "✎"); ren.title = "Cambiar el nombre";
+    ren.onclick = async () => {
+      const n = prompt(trH("Nombre de la habitación:"), h.nombre);
+      if (n && n !== h.nombre && (await postHab("/api/areas", {accion: "renombrar", id: h.id, nombre: n})).ok) gestionarHabitaciones(caja, volver);
+    };
+    const bor = el("button", "btn", "✕"); bor.title = "Borrar la habitación";
+    bor.onclick = async () => {
+      if (confirm(trH(`¿Borrar «${h.nombre}»? Sus aparatos no se borran: se quedan sin habitación.`))
+          && (await postHab("/api/areas", {accion: "borrar", id: h.id})).ok) gestionarHabitaciones(caja, volver);
+    };
+    f.append(el("div", "nombre", esc(h.nombre) + `<small class="hora">${h.aparatos} dispositivo${h.aparatos === 1 ? "" : "s"}</small>`), ren, bor);
+    sec.append(f);
+  }
+  const nueva = el("button", "btn", "+ Nueva habitación");
+  nueva.onclick = async () => {
+    const n = prompt(trH("Nombre de la habitación:"));
+    if (n && (await postHab("/api/areas", {accion: "crear", nombre: n})).ok) gestionarHabitaciones(caja, volver);
+  };
+  caja.append(sec, nueva);
+}
 async function pintarUnAparato(caja, apId, ir) {
   let a; try { a = await (await fetch(`/api/dispositivo?id=${encodeURIComponent(apId)}`)).json(); } catch { return; }
   if (a.error) { caja.append(el("p", "d", "Ese dispositivo ya no existe.")); return; }
@@ -1282,6 +1351,7 @@ async function pintarUnAparato(caja, apId, ir) {
     ir("dispositivos", {ap: a.id});
   };
   caja.append(volver, tit);
+  caja.append(await selectorHabitacion(a, () => ir("dispositivos", {ap: a.id})));
   const rej = el("div", "disp-col");
   // 1. Información del dispositivo
   const c1 = el("div"), info = el("div", "disp-sec");
@@ -1290,7 +1360,7 @@ async function pintarUnAparato(caja, apId, ir) {
   const integ = el("div", "fila"); integ.style.cursor = "pointer"; integ.onclick = () => ir("dispositivos", {int: a.integracion});
   integ.append(el("div", "nombre", esc(a.integracion_nombre)), el("span", "valor", "›")); info.append(integ);
   const idTuya = String(a.id_origen || a.id || "").startsWith("tuya:") ? String(a.id_origen || a.id).slice(5) : "";
-  for (const [k, v] of [["ID de Tuya", idTuya], ["Área", a.area], ["Conectado vía", a.via], ["Firmware", a.firmware], ["Dirección", a.ip],
+  for (const [k, v] of [["ID de Tuya", idTuya], ["Conectado vía", a.via], ["Firmware", a.firmware], ["Dirección", a.ip],
     ["Estado", a.nube ? "por la nube" : a.conectado === true ? "conectado" : a.conectado === false ? "no contesta" : ""]])
     if (v) info.append(el("div", "d", `${k}: <b>${esc(v)}</b>`));
   c1.append(info);
@@ -1354,6 +1424,7 @@ function pintarVista() {
     return pulso.abrir(document.getElementById("tablero"));
   }
   if (vistaActual === -5) return pintarDispositivos();
+  if (vistaActual === -6) return pintarHabitaciones();
   if (vistaActual === -1) return pintarAutos();
   if (vistaActual === -2) return pintarSolar();
   if (vistaActual === -3) return pintarSabe();
@@ -1412,6 +1483,12 @@ function pintarPestanas() {
   qb.setAttribute("role", "tab"); qb.dataset.vista = -3;
   qb.onclick = () => { vistaActual = -3; location.hash = "que-pasa"; pintarVista(); };
   nav.append(qb);
+  const hb = el("button", "propia", "Habitaciones");
+  hb.setAttribute("role", "tab"); hb.dataset.vista = -6; hb.hidden = true;
+  hb.onclick = () => { vistaActual = -6; location.hash = "habitaciones"; pintarVista(); };
+  nav.append(hb);
+  // sin habitaciones con aparatos, la pestaña no sale
+  fetch("/api/habitaciones").then(r => r.json()).then(j => { hb.hidden = !(j.habitaciones || []).length; }).catch(() => {});
   const pb = el("button", "propia pulso-tab", "Neuronas");
   pb.setAttribute("role", "tab"); pb.dataset.vista = -4;
   pb.onclick = () => { vistaActual = -4; location.hash = "neuronas"; pintarVista(); };
@@ -1424,6 +1501,26 @@ function pintarPestanas() {
   if (h === "que-pasa") vistaActual = -3;
   if (h.startsWith("dispositivos")) vistaActual = -5;
   if (h === "neuronas" || h === "pulso") vistaActual = -4;
+  if (h === "habitaciones") vistaActual = -6;
+}
+
+// ---------- Habitaciones: una tarjeta por habitación con sus aparatos (sale de las habitaciones, no del panel)
+async function pintarHabitaciones() {
+  const main = document.getElementById("tablero");
+  main.innerHTML = ""; montadas.length = 0; main.className = ""; main.style.height = "";
+  let j; try { j = await (await fetch("/api/habitaciones")).json(); } catch { main.append(el("div", "tarjeta", "Sin conexión con IALABHOME")); return; }
+  if (vistaActual !== -6) return;
+  if (!(j.habitaciones || []).length) {
+    main.append(el("div", "tarjeta no-hay", "Todavía no hay aparatos en ninguna habitación. Ponlos desde Dispositivos."));
+    return;
+  }
+  for (const h of j.habitaciones) {
+    const c = {type: "entities", title: h.nombre, entities: h.entidades};
+    const nodo = pintar(c);
+    if (nodo.nodeType !== 1) continue;
+    main.append(nodo);
+    montadas.push({el: nodo, cfg: c, ids: idsDe(c)});
+  }
 }
 
 // ---------- cámaras: las que hay (con su foto) y buscar las nuevas de la red

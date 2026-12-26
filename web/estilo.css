@@ -828,3 +828,6 @@ body.editando .todo-oculto{display:revert!important;opacity:.35;outline:1px dash
 
 /* elegir idioma */
 .idioma-selector{background:var(--surf2);color:var(--texto);border:1px solid var(--borde);border-radius:8px;padding:5px 8px;font-size:14px}
+/* Dispositivos: centrado y con un ancho que se lee bien */
+#tablero.dispositivos{columns:auto;min-height:calc(100vh - 60px)}            /* sin columnas: la tarjeta no se parte en dos */
+#tablero.dispositivos > .tarjeta.disp{width:100%;max-width:1400px;margin-left:auto;margin-right:auto}

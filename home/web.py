@@ -473,6 +473,18 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 return self._json({"copias": len(list(d.glob("panel_*.json"))) if d.is_dir() else 0})
             if u.path == "/api/estados":
                 return self._json(casa.todo())
+            if u.path == "/api/habitaciones":
+                from . import areas
+
+                return self._json({"habitaciones": areas.panel(casa)})
+            if u.path == "/api/areas":
+                from . import areas, dispositivos
+
+                cuantos: dict[str, int] = {}
+                for a in dispositivos.todo(casa)["aparatos"]:
+                    if a.get("area_id"):
+                        cuantos[a["area_id"]] = cuantos.get(a["area_id"], 0) + 1
+                return self._json({"areas": [{**x, "aparatos": cuantos.get(x["id"], 0)} for x in areas.lista()]})
             if u.path == "/api/dispositivos":
                 from . import dispositivos
 
@@ -1313,6 +1325,30 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                         casa.renombrar(eid, str(datos.get("nombre") or ""))
                     casa.ajustar(eid, icono=datos.get("icono"), oculta=datos.get("oculta"),
                                  unidad=datos.get("unidad"), clase=datos.get("clase"))
+                    return self._json({"ok": True})
+                except (KeyError, ValueError) as exc:
+                    return self._json({"ok": False, "error": str(exc)}, 400)
+            if u.path == "/api/dispositivo/area":
+                from . import areas
+
+                try:
+                    areas.poner(str(datos.get("id") or ""), str(datos.get("area") or ""))
+                    return self._json({"ok": True})
+                except (KeyError, ValueError) as exc:
+                    return self._json({"ok": False, "error": str(exc)}, 400)
+            if u.path == "/api/areas":
+                from . import areas
+
+                try:
+                    acc = str(datos.get("accion") or "")
+                    if acc == "crear":
+                        return self._json({"ok": True, "id": areas.crear(str(datos.get("nombre") or ""))})
+                    if acc == "renombrar":
+                        areas.renombrar(str(datos.get("id") or ""), str(datos.get("nombre") or ""))
+                    elif acc == "borrar":
+                        areas.borrar(str(datos.get("id") or ""))
+                    else:
+                        raise ValueError("¿crear, renombrar o borrar?")
                     return self._json({"ok": True})
                 except (KeyError, ValueError) as exc:
                     return self._json({"ok": False, "error": str(exc)}, 400)

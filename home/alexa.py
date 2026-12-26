@@ -60,7 +60,7 @@ class Alexa:
                 if not (self.login.status or {}).get("login_successful"):
                     raise RuntimeError(f"Amazon no acepta la sesión: {self.login.status}")
                 for d in await AlexaAPI.get_devices(self.login) or []:
-                    eid = f"media_player.{slug(d.get('accountName', ''))}"
+                    eid = self._eid_echo(d)
                     if eid in self.casa.nombres or eid in self.casa.estados:
                         self.ecos[eid] = d
                         self.casa.desde_directo(eid, {"state": "idle" if d.get("online") else "unavailable",
@@ -136,7 +136,7 @@ class Alexa:
             await self.login.finalize_login()
             if not self.ecos:
                 for d in await AlexaAPI.get_devices(self.login) or []:
-                    eid = f"media_player.{slug(d.get('accountName', ''))}"
+                    eid = self._eid_echo(d)
                     if eid in self.casa.nombres or eid in self.casa.estados:
                         self.ecos[eid] = d
             for eid, d in self.ecos.items():
@@ -149,6 +149,18 @@ class Alexa:
                 or estado.get("authselect_message") or estado.get("message"),
                 "error": estado.get("error_message") or estado.get("ap_error") or
                 ("Amazon no deja entrar" if estado.get("login_failed") else None)}
+
+    def _eid_echo(self, d: dict) -> str:
+        """El entity_id de un Echo: va por su número de serie, así que cambiarle el nombre en la app de
+        Alexa no lo cambia (ni rompe las autos que lo usan)."""
+        serie = str(d.get("serialNumber") or "")
+        ya = self.casa.id_por_unico("alexa").get(serie) if serie else None
+        if ya:
+            return ya
+        eid = f"media_player.{slug(d.get('accountName', ''))}"
+        if serie and (eid in self.casa.nombres or eid in self.casa.estados):
+            eid = self.casa.asignar_id("alexa", serie, eid)
+        return eid
 
     def _api(self, d: dict):
         from alexapy import AlexaAPI

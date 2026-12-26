@@ -169,6 +169,12 @@ class Traductor:
         for e in entidades:
             if e.get("device_id") and not e.get("disabled_by"):
                 self.del_aparato.setdefault(e["device_id"], []).append(e["entity_id"])
+        area_ap = {a["id"]: a.get("area_id") for a in aparatos or [] if a.get("id")}
+        self.de_area: dict[str, list[str]] = {}
+        for e in entidades:
+            ar = e.get("area_id") or area_ap.get(e.get("device_id"))
+            if ar and e.get("entity_id") and not e.get("disabled_by"):
+                self.de_area.setdefault(ar, []).append(e["entity_id"])
         self.ieee: dict[str, str] = {}
         self.telegram: set[str] = set()   # el bot de Telegram del HASS: IALABHOME lo manda por su propio Telegram
         for a in aparatos or []:
@@ -318,8 +324,11 @@ class Traductor:
                         "datos": {k: v for k, v in datos.items() if k in ("message", "title")}}
             for aparato in aparatos:
                 ids += self.entidades_de(aparato, dom_srv)
-            if (a.get("target") or {}).get("area_id"):
-                raise NoSe("acción a una zona entera")
+            for area in _lista((a.get("target") or {}).get("area_id")):
+                suyas = [e for e in self.de_area.get(area, []) if e.split(".", 1)[0] == dom_srv]
+                if not suyas:
+                    raise NoSe(f"habitación sin aparatos de {dom_srv} ({area})")
+                ids += suyas
             return {"servicio": servicio, "entity_id": [self.entidad(e) for e in ids], "datos": datos}
         if "scene" in a:
             return {"servicio": "scene.turn_on", "entity_id": [a["scene"]], "datos": {}}

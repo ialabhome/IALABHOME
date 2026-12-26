@@ -302,6 +302,11 @@ class Voz:
             nombres = [v.get("nombre") or e.split(".", 1)[1].replace("_", " ")
                        for e, v in self.casa.todo().items()
                        if isinstance(v, dict) and not v.get("oculta") and e.split(".", 1)[0] in DOMINIOS]
+            try:
+                from .areas import lista as habitaciones  # noqa: PLC0415
+                nombres += [h["nombre"] for h in habitaciones()]
+            except Exception:  # noqa: BLE001
+                pass
             nuevo = palabras_de(nombres + [" ".join(f) for f in self.formas], self.idioma)
             if nuevo != self.vocab or self.rec is None:
                 self.vocab = nuevo

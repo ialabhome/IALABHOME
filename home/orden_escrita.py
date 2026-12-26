@@ -55,9 +55,12 @@ def _acciones(texto_yaml: str) -> list[dict]:
     return salida
 
 
-def _dudosa(casa, frase: str, eid: str) -> list[str]:
-    """Si la frase no distingue el aparato elegido de otros del mismo tipo, las opciones; si no, []."""
+def _dudosa(casa, frase: str, eid: str, habitacion: dict | None = None) -> list[str]:
+    """Si la frase no distingue el aparato elegido de otros del mismo tipo, las opciones; si no, [].
+    Si lo que dice la frase señala a otro sin duda (por su nombre o su habitación), ese: [otro]."""
     from .salir import es_luz_de_verdad
+
+    habitacion = habitacion or {}
 
     dicho = _palabras(frase) - _VACIAS
     dom = eid.split(".", 1)[0]
@@ -73,10 +76,12 @@ def _dudosa(casa, frase: str, eid: str) -> list[str]:
         if otro != eid and (v.get("oculta") or v.get("estado") in ("unavailable", None)):
             continue
         nombre = v["nombre"]
-        propias = _palabras(nombre) - _GENERICAS
+        propias = (_palabras(nombre) | _palabras(habitacion.get(otro, ""))) - _GENERICAS
         puntos[otro] = len(propias & dicho)
     mejor = max(puntos.values(), default=0)
     empatados = [e for e, p in puntos.items() if p == mejor]
+    if mejor > 0 and len(empatados) == 1 and eid not in empatados:
+        return empatados                    # la frase señala a otro sin duda: ese
     if mejor == 0 or len(empatados) > 1 or eid not in empatados:
         # sin nada que lo distinga: las del mismo tipo que encajen con lo dicho (o todas si son pocas)
         cand = empatados if mejor > 0 else [e for e in puntos]
@@ -85,6 +90,69 @@ def _dudosa(casa, frase: str, eid: str) -> list[str]:
             cand = [e for e in cand if _palabras(casa.vista(e)["nombre"]) & generica] or cand
         return sorted(cand, key=lambda e: casa.vista(e)["nombre"].lower())[:12] if len(cand) > 1 else []
     return []
+
+
+# una habitación entera de una vez: «apaga todo el salón», «baja las persianas del dormitorio»
+_TODO = {"todo", "toda", "todos", "todas", "all", "everything", "tudo"}
+_APAGA = {"apaga", "apagar", "apague", "off", "desliga", "desligar", "desligue"}
+_ENCIENDE = {"enciende", "encender", "prende", "on", "liga", "ligar", "acende", "acender", "acenda"}
+_SUBE = {"sube", "subir", "abre", "abrir", "open", "raise", "abra", "suba"}
+_BAJA = {"baja", "bajar", "cierra", "cerrar", "close", "lower", "feche", "fechar", "abaixe", "baixe", "abaixar"}
+_LUCES = {"luces", "lights", "luzes"}
+_PERSIANAS = {"persianas", "cortinas", "toldos", "blinds", "covers", "persiana", "cortina", "toldo"}
+
+
+def _orden_habitacion(casa, frase: str) -> dict | None:
+    """Si la frase manda a toda una habitación, la hace; si no, None (y sigue el camino de siempre).
+    «Todo» son las luces, los ventiladores y los aires: nunca los enchufes (pueden llevar la nevera)."""
+    from .areas import con_aparatos, lista
+    from .motor import causa
+    from .salir import es_luz_de_verdad
+
+    dicho = _palabras(frase)
+    habs = [h for h in lista() if _palabras(h["nombre"]) and _palabras(h["nombre"]) <= dicho]
+    if not habs:
+        return None
+    hab = max(habs, key=lambda h: len(_palabras(h["nombre"])))
+    luces, persianas, todo = bool(dicho & _LUCES), bool(dicho & _PERSIANAS), bool(dicho & _TODO)
+    if not (dicho - _VACIAS - _palabras(hab["nombre"]) - _APAGA - _ENCIENDE - {"el", "the", "o", "a", "da", "do", "na", "no"}):
+        todo = True                                     # «apaga el salón»: la habitación entera
+    if not (luces or persianas or todo):
+        return None                                     # «la luz del salón»: una sola, camino de siempre
+    if dicho & (_SUBE | _BAJA) and (persianas or todo and not luces):
+        que, srv = "cover", ("open_cover" if dicho & _SUBE else "close_cover")
+    elif dicho & _APAGA:
+        que, srv = ("luces" if luces else "todo"), "turn_off"
+    elif dicho & _ENCIENDE:
+        que, srv = "luces", "turn_on"                   # «enciende todo»: solo las luces
+    else:
+        return None
+    ids = []
+    for e in con_aparatos(casa).get(hab["id"], []):
+        v = casa.vista(e)
+        if v.get("oculta") or v.get("estado") in ("unavailable", None):
+            continue
+        dom = e.split(".", 1)[0]
+        luz = dom in ("light", "switch") and es_luz_de_verdad(e, v["nombre"])
+        if que == "cover" and dom == "cover" or que == "luces" and luz \
+                or que == "todo" and (luz or dom in ("fan", "climate")):
+            ids.append(e)
+    if not ids:
+        return {"ok": False, "error": f"En «{hab['nombre']}» no hay nada de eso."}
+    hecho, fallos = [], []
+    for e in ids:
+        try:
+            with causa("la app (orden a una habitación)"):
+                casa.servicio(e.split(".", 1)[0], srv, {"entity_id": [e]})
+            hecho.append(casa.vista(e)["nombre"])
+        except Exception as exc:  # noqa: BLE001 — uno que no contesta no para a los demás
+            fallos.append(f"{casa.vista(e)['nombre']}: no responde ({exc})")
+    verbo = {"turn_off": "Apagar", "turn_on": "Encender", "open_cover": "Abrir", "close_cover": "Cerrar"}[srv]
+    casa.log(f"ORDEN · habitación «{hab['nombre']}»: {verbo} {len(hecho)} aparato/s")
+    if not hecho:
+        return {"ok": False, "error": "\n".join(fallos)}
+    return {"ok": True, "hecho": [f"{verbo} en {hab['nombre']}: " + ", ".join(f"«{n}»" for n in hecho)] + fallos,
+            "aparatos": [{"id": e, "nombre": casa.vista(e)["nombre"], "estado": casa.vista(e).get("estado")} for e in ids]}
 
 
 def _texto(casa, a: dict) -> str:
@@ -103,6 +171,13 @@ def hacer(casa, frase: str, elegido: str = "", idioma: str = "") -> dict:
     from .idioma import de_la_casa
     from .motor import causa
 
+    if not elegido:
+        try:
+            toda = _orden_habitacion(casa, frase)
+        except Exception:  # noqa: BLE001 — sin habitaciones: como siempre
+            toda = None
+        if toda:
+            return toda
     if getattr(casa, "escritas", None) is None:
         casa.escritas = Escritas(casa)
     # el motor de frases entiende español, inglés y portugués: primero el idioma de la casa, luego español
@@ -126,12 +201,21 @@ def hacer(casa, frase: str, elegido: str = "", idioma: str = "") -> dict:
             if len(a["ids"]) == 1 and a["ids"][0].split(".", 1)[0] == elegido.split(".", 1)[0]:
                 a["ids"] = [elegido]
     else:
+        try:
+            from .areas import de_entidades
+            habitacion = de_entidades(casa)
+        except Exception:  # noqa: BLE001 — sin habitaciones, como siempre
+            habitacion = {}
         for a in acciones:
             if len(a["ids"]) == 1:
-                opciones = _dudosa(casa, frase, a["ids"][0])
+                opciones = _dudosa(casa, frase, a["ids"][0], habitacion)
+                if len(opciones) == 1:
+                    a["ids"] = opciones
+                    continue
                 if opciones:
                     return {"ok": True, "pregunta": f"¿Cuál? ({_texto(casa, {**a, 'ids': []}).strip()})",
-                            "opciones": [{"id": e, "nombre": casa.vista(e)["nombre"]} for e in opciones]}
+                            "opciones": [{"id": e, "nombre": casa.vista(e)["nombre"]
+                                          + (f" ({habitacion[e]})" if habitacion.get(e) else "")} for e in opciones]}
     antes = {e: casa.vista(e).get("estado") for a in acciones for e in a["ids"]}
     hecho = []
     fallos = []

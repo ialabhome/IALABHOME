@@ -299,16 +299,20 @@ class Zigbee:
             return
         if tema == f"{self.base}/bridge/devices":
             try:
-                for a in json.loads(carga):
+                lista = json.loads(carga)
+                nuevos, ieees = {}, {}
+                for a in lista:
                     if a.get("friendly_name") and a.get("ieee_address"):
-                        self._ieee_por_tema[f"{self.base}/{a['friendly_name']}"] = a["ieee_address"]
+                        ieees[f"{self.base}/{a['friendly_name']}"] = a["ieee_address"]
                     if a.get("friendly_name") and a.get("type") != "Coordinator":
-                        self.aparatos_z[f"{self.base}/{a['friendly_name']}"] = {
+                        nuevos[f"{self.base}/{a['friendly_name']}"] = {
                             "nombre": a["friendly_name"], "pilas": a.get("power_source") == "Battery",
                             "tipo": a.get("type") or "", "ieee": a.get("ieee_address") or "",
                             "modelo": ((a.get("definition") or {}).get("model") or a.get("model_id") or ""),
                             "desactivado": bool(a.get("disabled"))}
-            except (ValueError, TypeError):
+                if isinstance(lista, list):
+                    self.aparatos_z, self._ieee_por_tema = nuevos, ieees
+            except (ValueError, TypeError, AttributeError):
                 pass
             return
         if tema.endswith("/availability") and tema.startswith(self.base + "/"):
@@ -482,7 +486,7 @@ class Zigbee:
     def aparatos_zigbee(self) -> list[dict]:
         """Cada aparato Zigbee: nombre, si es de pilas, cuándo habló por última vez y sus entidades."""
         with self._cerrojo:
-            ents = {t: [e.id for e in l] for t, l in self._por_tema.items()}
+            ents = {t: [e.id for e in l] for t, l in self._por_tema.items() if l}   # un tema vacío = nombre viejo
         temas = set(self.aparatos_z) | {t for t in ents if t.startswith(self.base + "/") and "/bridge/" not in t}
         sal = []
         for t in sorted(temas):
@@ -507,6 +511,7 @@ class Zigbee:
         for tema, ids in por_tema.items():
             ap = self.aparatos_z.get(tema) or {}
             out.append({"id": "zigbee:" + tema.rsplit("/", 1)[-1], "nombre": ap.get("nombre") or tema.rsplit("/", 1)[-1],
+                        "ieee": ap.get("ieee") or self._ieee_por_tema.get(tema, ""),
                         "modelo": ap.get("modelo", ""), "integracion": "zigbee", "ids": ids,
                         "pilas": ap.get("pilas", False)})
         return out
