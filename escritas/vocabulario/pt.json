@@ -599,7 +599,24 @@
     "verbo_opcion": "pôr em",
     "verbo_notificar": "avisar",
     "verbo_desconocida": "atuar sobre",
-    "aparatos": "aparelhos"
+    "aparatos": "aparelhos",
+    "ajuste_modo": "modo",
+    "ajuste_ventilador": "ventilador",
+    "ajuste_posicion": "posição",
+    "modo_cool": "frio",
+    "modo_heat": "calor",
+    "modo_dry": "seco",
+    "modo_auto": "automático",
+    "modo_fan_only": "só ventilação",
+    "modo_heat_cool": "frio e calor",
+    "modo_off": "desligado",
+    "vel_low": "baixo",
+    "vel_medium": "médio",
+    "vel_high": "forte",
+    "vel_quiet": "silencioso",
+    "vel_auto": "automático",
+    "estado_movimiento_on": "detectado",
+    "pasados": "passados"
   },
   "unidades": {
     "quilowatts": "si",
@@ -679,5 +696,15 @@
     "errado": "si",
     "cancela": "si",
     "para": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "exterior": "fora",
+    "outdoor": "fora",
+    "interior": "dentro",
+    "indoor": "dentro"
   }
 }

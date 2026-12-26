@@ -468,7 +468,24 @@
     "verbo_opcion": "zetten op",
     "verbo_notificar": "waarschuwen",
     "verbo_desconocida": "inwerken op",
-    "aparatos": "apparaten"
+    "aparatos": "apparaten",
+    "ajuste_modo": "modus",
+    "ajuste_ventilador": "ventilator",
+    "ajuste_posicion": "positie",
+    "modo_cool": "koelen",
+    "modo_heat": "verwarmen",
+    "modo_dry": "drogen",
+    "modo_auto": "automatisch",
+    "modo_fan_only": "alleen ventilator",
+    "modo_heat_cool": "verwarmen en koelen",
+    "modo_off": "uit",
+    "vel_low": "laag",
+    "vel_medium": "midden",
+    "vel_high": "hoog",
+    "vel_quiet": "stil",
+    "vel_auto": "automatisch",
+    "estado_movimiento_on": "gedetecteerd",
+    "pasados": "na"
   },
   "unidades": {
     "kilowatt": "si",
@@ -545,5 +562,13 @@
     "fout": "si",
     "annuleren": "si",
     "stop": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "outdoor": "buiten",
+    "indoor": "binnen"
   }
 }

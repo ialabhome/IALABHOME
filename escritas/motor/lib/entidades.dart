@@ -738,8 +738,35 @@ class Instalacion {
         caseSensitive: false,
       );
 
+  /// «MENOS UN MINUTO» NO ES «TODAS MENOS».
+  ///
+  /// CASO REAL: «la puerta está abierta menos un minuto» —dictado por
+  /// voz— cogía las cuatro persianas: «menos» se leía como «todas menos…» y la
+  /// puerta salía del grupo. Si detrás de «menos» viene un número, una
+  /// cantidad o una unidad (tiempo, grados), es una comparación, no una resta.
+  static bool _esExclusion(RegExpMatch m) {
+    final resto = m.group(1)!.trim().split(RegExp(r'\s+'));
+    final voc = Vocabulario.cargar();
+    bool esCantidad(String w) =>
+        RegExp(r'^\d').hasMatch(w) ||
+        voc.numeros.containsKey(w) ||
+        voc.unidades.containsKey(w) ||
+        voc.tiempo.containsKey(w);
+    final primeras = resto.take(3).toList();
+    if (primeras.isEmpty) return false;
+    // «menos de 10», «menos un minuto», «menos 5 grados», «menos una hora».
+    return !primeras.any(esCantidad);
+  }
+
+  static String _sinExclusion(String texto) {
+    final m = _exclusion.firstMatch(doblarDuro(texto));
+    if (m == null || !_esExclusion(m)) return texto;
+    return texto.replaceAll(_exclusion, ' ');
+  }
+
   List<Entidad> _quitarExcluidas(String texto, List<Entidad> grupo) {
     final m = _exclusion.firstMatch(doblarDuro(texto));
+    if (m != null && !_esExclusion(m)) return grupo;
     if (m == null || grupo.length < 2) return grupo;
     final fuera = palabras(m.group(1)!);
     if (fuera.isEmpty) return grupo;
@@ -828,7 +855,7 @@ class Instalacion {
     // La parte de la exclusion se quita ANTES de formar el grupo. Si no,
     // «todas las persianas menos la del salón» exigiria que el nombre
     // llevara «salón» y devolveria justo la que hay que quitar.
-    final base = texto.replaceAll(_exclusion, ' ');
+    final base = _sinExclusion(texto);
     final pedidas = palabras(base);
     if (pedidas.isEmpty) return const [];
     if (!pideVarios(base)) return const [];

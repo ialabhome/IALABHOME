@@ -64,6 +64,7 @@ class Vocabulario {
     this.disparador,
     this.encliticos,
     this.opuestos,
+    this.sinonimos,
     this.vacias,
     this.cuantificadores,
     this.etiquetas,
@@ -233,6 +234,13 @@ class Vocabulario {
   /// «humidity» y nadie mas competia.
   final Map<String, String> opuestos;
 
+  /// MISMA COSA, OTRA PALABRA: «exterior», «afuera», «outdoor» = «fuera».
+  ///
+  /// Se aplica al partir en palabras, a la frase y a los nombres de los
+  /// aparatos por igual: «temperatura exterior» encuentra «Temperatura fuera».
+  /// Sin esto el motor decia «no conozco exterior» teniendo el sensor delante.
+  final Map<String, String> sinonimos;
+
   /// Articulos, preposiciones y conectores: no nombran ningun aparato.
   ///
   /// La lista es corta a proposito. Cuanto mas se filtra, mas facil es que dos
@@ -367,6 +375,7 @@ class Vocabulario {
         _mapa(j, 'disparador'),
         _mapa(j, 'encliticos'),
         _mapa(j, 'opuestos'),
+        _mapa(j, 'sinonimos'),
         _mapa(j, 'vacias'),
         _mapa(j, 'cuantificadores'),
         _mapa(j, 'etiquetas'),
@@ -440,6 +449,7 @@ class Vocabulario {
       _mapa(j, 'disparador'),
       _mapa(j, 'encliticos'),
       _mapa(j, 'opuestos'),
+      _mapa(j, 'sinonimos'),
       _mapa(j, 'vacias'),
       _mapa(j, 'cuantificadores'),
       _mapa(j, 'etiquetas'),

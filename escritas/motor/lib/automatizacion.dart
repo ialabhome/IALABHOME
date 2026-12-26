@@ -501,7 +501,12 @@ Automatizacion analizarFrase(String texto, Instalacion casa,
         acciones.last.tipo == TipoAccion.notificar &&
         (acciones.last.mensaje ?? '').trim().isEmpty &&
         s.posicion == frase.segmentos.length - 1 &&
-        !empiezaPorDisparador(s.texto)) {
+        !empiezaPorDisparador(s.texto) &&
+        // «…al Echo del salón Y POR TELEGRAM»: ese trozo no es lo que dice
+        // el Echo, es OTRO canal. Mandaba al Echo el texto «por Telegram» y
+        // Telegram no recibia nada. Si el trozo solo nombra canales, sigue
+        // abajo y sale como un segundo aviso.
+        !_soloCanales(s.texto)) {
       acciones.last.mensaje = s.texto.trim();
       continue;
     }
@@ -887,8 +892,16 @@ Automatizacion analizarFrase(String texto, Instalacion casa,
       final usada = apagaSola || a.retardo != null
           ? sinDuracion(doblar(limpio).replaceAll(_rxRetardo(), ' '))
           : limpio;
-      final sobra =
-          _diceAlgoMas(_loQueSobra(usada, destino)) ? _loQueSobra(usada, destino) : '';
+      // LO YA ABSORBIDO COMO AJUSTE NO SOBRA.
+      //
+      // CASO REAL: «encender el aire acondicionado del salón en
+      // modo frío a 20 grados». «modo frío» y «20 grados» ya eran el modo y la
+      // temperatura del aire, pero como «acondicionado» no estaba en el nombre,
+      // el resto entero se miraba como condición y salía «<un sensor con “modo” en el nombre> == 20
+      // grados» (por la palabra «modo»). Se quitan del resto los ajustes que
+      // la acción ya se quedó; lo que quede es lo de verdad sobrante.
+      final restoCrudo = _sinAjustesAbsorbidos(_loQueSobra(usada, destino), a.ajustes);
+      final sobra = _diceAlgoMas(restoCrudo) ? restoCrudo : '';
       if (sobra.isNotEmpty) {
         final req = _requisito(
           Segmento(texto: sobra, corte: s.corte, posicion: s.posicion),
@@ -1568,7 +1581,13 @@ RegExp _rxTransicion() {
 /// Del texto ORIGINAL, para que conserve tildes y mayúsculas: lo que sobra
 /// puede acabar siendo una condición, y esa se vuelve a analizar entera.
 String _loQueSobra(String texto, List<Entidad> destino) {
+  final voc = Vocabulario.cargar();
+  final dominios = {for (final e in destino) e.dominio};
   final fuera = <String>{
+    // «aire ACONDICIONADO»: la palabra dice el TIPO del aparato que ya se ha
+    // elegido. Lo dice el diccionario (conceptos), no se clava aquí.
+    for (final c in voc.conceptos.entries)
+      if (dominios.contains(c.value)) c.key,
     for (final e in destino) ...[
       ...e.palabrasNombre,
       ...palabras(e.id.replaceAll(RegExp(r'[._]'), ' ')),
@@ -1580,6 +1599,32 @@ String _loQueSobra(String texto, List<Entidad> destino) {
     return d.isNotEmpty && !fuera.contains(d);
   });
   return quedan.join(' ').trim();
+}
+
+/// Quita del resto las palabras de los ajustes que la acción ya absorbió:
+/// el modo, la velocidad, sus palabras («modo», «ventilador», «grados») y el
+/// número de la temperatura o la posición que ya se usó.
+String _sinAjustesAbsorbidos(String resto, Ajustes ajustes) {
+  if (ajustes.vacio) return resto;
+  final voc = Vocabulario.cargar();
+  final usados = <double>{
+    if (ajustes.temperatura != null) ajustes.temperatura!,
+    if (ajustes.posicion != null) ajustes.posicion!.toDouble(),
+  };
+  return resto.split(RegExp(r'\s+')).where((w) {
+    final d = doblarDuro(w);
+    if (d.isEmpty) return false;
+    if (ajustes.hvac != null && (_modosHvac.containsKey(d) || d == 'modo')) {
+      return false;
+    }
+    if (ajustes.ventilador != null && _velocidades.containsKey(d)) return false;
+    if (voc.ajustes.containsKey(d) || voc.unidades.containsKey(d)) {
+      return false;
+    }
+    final n = double.tryParse(d.replaceAll(',', '.'));
+    if (n != null && usados.contains(n)) return false;
+    return true;
+  }).join(' ').trim();
 }
 
 /// ¿Ese resto dice algo que no sea un ajuste del propio aparato?
@@ -1741,8 +1786,20 @@ Requisito? _requisito(Segmento s, Instalacion casa) {
   // «temperatura *», con un resumen en plural —«Temperaturas > 32»— que ademas
   // oculta lo que se ha elegido. Sin acento acertaba y con acento no.
   final textoAparato = sinValores(sinDuracion(s.texto));
+  // «la puerta está abierta MENOS un minuto» (dictado): se quita «un minuto»
+  // pero el «menos» suelto se quedaba en el nombre —«puerta menos»— y ganaban
+  // las cuatro persianas. Si el trozo lleva tiempo o umbral, las palabras de
+  // comparar y de tiempo son gramática, no nombre.
+  final vocR = Vocabulario.cargar();
+  final gramatica = (s.duracion != null || s.valores.isNotEmpty)
+      ? <String>{
+          for (final f in vocR.comparadores.keys) ...f.split(' '),
+          for (final f in vocR.antesDeTiempo.keys) ...f.split(' '),
+        }
+      : const <String>{};
   final sinEstado = palabras(textoAparato)
       .where((p) => !_estados.containsKey(p) && !RegExp(r'^\d').hasMatch(p))
+      .where((p) => !gramatica.contains(p))
       .toList();
   if (sinEstado.isEmpty) return null;
 
@@ -1799,4 +1856,12 @@ Requisito? _requisito(Segmento s, Instalacion casa) {
     cualquiera: _pideCualquiera(s.texto),
     estadoDesde: transicion?.desde,
   );
+}
+
+/// ¿El trozo solo nombra canales de aviso? «por telegram», «y por whatsapp».
+bool _soloCanales(String texto) {
+  final ps = palabras(texto);
+  if (ps.isEmpty) return false;
+  final canales = Vocabulario.cargar().canales;
+  return ps.every(canales.containsKey);
 }

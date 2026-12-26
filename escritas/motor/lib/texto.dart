@@ -66,13 +66,17 @@ Set<String> get cuantificadores =>
     Vocabulario.cargar().cuantificadores.keys.toSet();
 
 /// Las palabras que de verdad nombran algo, ya dobladas.
-List<String> palabras(String texto) => doblarDuro(texto)
-    .split(' ')
-    .where((p) =>
-        p.isNotEmpty &&
-        !palabrasVacias.contains(p) &&
-        !cuantificadores.contains(p))
-    .toList();
+List<String> palabras(String texto) {
+  final sin = Vocabulario.cargar().sinonimos;
+  return doblarDuro(texto)
+      .split(' ')
+      .where((p) =>
+          p.isNotEmpty &&
+          !palabrasVacias.contains(p) &&
+          !cuantificadores.contains(p))
+      .map((p) => sin[p] ?? p)
+      .toList();
+}
 
 /// ¿La frase habla de VARIOS aparatos? Por cantidad o por plural.
 bool pideVarios(String texto) {

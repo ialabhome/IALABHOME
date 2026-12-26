@@ -777,6 +777,40 @@ String _accion(Accion a, Automatizacion auto) {
 /// escritos en palabras, y solo generaba el YAML tras confirmar. Saltar directo
 /// al YAML obliga a leer YAML para saber si acertó, y eso no lo hace nadie de
 /// un vistazo.
+/// Los ajustes del aire EN EL IDIOMA DE LA APP: «modo frío, ventilador
+/// fuerte, 20°». Antes salía «modo=cool ventilador=high temp=20.0», las
+/// palabras de Home Assistant en inglés, y la voz las leía mezcladas con el
+/// español. El YAML sigue llevando cool/high: eso es para Home Assistant.
+String _ajustesEnPalabras(Ajustes j) {
+  final v = Vocabulario.cargar();
+  String etq(String clave, String siNo) {
+    final t = v.etiquetas[clave];
+    return (t == null || t.trim().isEmpty) ? siNo : t;
+  }
+
+  String valor(String prefijo, String crudo, Map<String, String> mapa) {
+    final t = v.etiquetas['$prefijo$crudo'];
+    if (t != null && t.trim().isNotEmpty) return t;
+    for (final e in mapa.entries) {
+      if (e.value == crudo) return e.key;
+    }
+    return crudo.replaceAll('_', ' ');
+  }
+
+  String numero(double n) =>
+      n == n.roundToDouble() ? '${n.round()}' : '$n';
+  return [
+    if (j.hvac != null)
+      '${etq('ajuste_modo', 'modo')} ${valor('modo_', j.hvac!, v.modosClima)}',
+    if (j.ventilador != null)
+      '${etq('ajuste_ventilador', 'ventilador')} '
+          '${valor('vel_', j.ventilador!, v.velocidades)}',
+    if (j.temperatura != null) '${numero(j.temperatura!)}°',
+    if (j.posicion != null)
+      '${etq('ajuste_posicion', 'posición')} ${j.posicion} %',
+  ].join(', ');
+}
+
 String resumenDe(Automatizacion a) {
   final b = StringBuffer();
   final m = a.disparadorDispositivo;
@@ -805,7 +839,7 @@ String resumenDe(Automatizacion a) {
     b.writeln('✓ ${_capitalizar(_enPalabras(r))}${_cuales(r.entidades)}');
   }
   for (final x in a.acciones) {
-    final ajustes = x.ajustes.vacio ? '' : '  (${x.ajustes})';
+    final ajustes = x.ajustes.vacio ? '' : '  (${_ajustesEnPalabras(x.ajustes)})';
     // EN UN AVISO, LO QUE HAY QUE COMPROBAR ES EL TEXTO.
     //
     // CASO REAL: en los detalles salia «→ Avisar

@@ -313,8 +313,10 @@
     "luz ambiente": "illuminance"
   },
   "negacion": {
-    "_": ["Lo que da la vuelta a una situacion: «NO hay movimiento», «SIN movimiento»,",
-          "«la puerta NO esta abierta». Sin esto la frase salia al reves."],
+    "_": [
+      "Lo que da la vuelta a una situacion: «NO hay movimiento», «SIN movimiento»,",
+      "«la puerta NO esta abierta». Sin esto la frase salia al reves."
+    ],
     "no": "si",
     "sin": "si",
     "ningun": "si",
@@ -782,7 +784,24 @@
     "verbo_opcion": "poner en",
     "verbo_notificar": "avisar",
     "verbo_desconocida": "actuar sobre",
-    "aparatos": "aparatos"
+    "aparatos": "aparatos",
+    "ajuste_modo": "modo",
+    "ajuste_ventilador": "ventilador",
+    "ajuste_posicion": "posición",
+    "modo_cool": "frío",
+    "modo_heat": "calor",
+    "modo_dry": "seco",
+    "modo_auto": "automático",
+    "modo_fan_only": "solo ventilador",
+    "modo_heat_cool": "frío y calor",
+    "modo_off": "apagado",
+    "vel_low": "bajo",
+    "vel_medium": "medio",
+    "vel_high": "fuerte",
+    "vel_quiet": "silencio",
+    "vel_auto": "automático",
+    "estado_movimiento_on": "detectado",
+    "pasados": "pasados"
   },
   "unidades": {
     "kilovatios": "si",
@@ -878,5 +897,19 @@
     "cancelar": "si",
     "para": "si",
     "deja": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "exterior": "fuera",
+    "afuera": "fuera",
+    "outdoor": "fuera",
+    "outside": "fuera",
+    "interior": "dentro",
+    "adentro": "dentro",
+    "indoor": "dentro",
+    "inside": "dentro"
   }
 }

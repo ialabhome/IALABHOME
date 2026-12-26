@@ -562,7 +562,24 @@
     "verbo_opcion": "posar a",
     "verbo_notificar": "avisar",
     "verbo_desconocida": "actuar sobre",
-    "aparatos": "aparells"
+    "aparatos": "aparells",
+    "ajuste_modo": "mode",
+    "ajuste_ventilador": "ventilador",
+    "ajuste_posicion": "posició",
+    "modo_cool": "fred",
+    "modo_heat": "calor",
+    "modo_dry": "sec",
+    "modo_auto": "automàtic",
+    "modo_fan_only": "només ventilador",
+    "modo_heat_cool": "fred i calor",
+    "modo_off": "apagat",
+    "vel_low": "baix",
+    "vel_medium": "mitjà",
+    "vel_high": "fort",
+    "vel_quiet": "silenci",
+    "vel_auto": "automàtic",
+    "estado_movimiento_on": "detectat",
+    "pasados": "passats"
   },
   "unidades": {
     "quilowatts": "si",
@@ -641,5 +658,15 @@
     "malament": "si",
     "cancella": "si",
     "atura": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "exterior": "fora",
+    "outdoor": "fora",
+    "interior": "dins",
+    "indoor": "dins"
   }
 }

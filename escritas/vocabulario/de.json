@@ -538,7 +538,24 @@
     "verbo_opcion": "stellen auf",
     "verbo_notificar": "benachrichtigen",
     "verbo_desconocida": "einwirken auf",
-    "aparatos": "Geraete"
+    "aparatos": "Geraete",
+    "ajuste_modo": "Modus",
+    "ajuste_ventilador": "Lüfter",
+    "ajuste_posicion": "Position",
+    "modo_cool": "Kühlen",
+    "modo_heat": "Heizen",
+    "modo_dry": "Entfeuchten",
+    "modo_auto": "Automatik",
+    "modo_fan_only": "nur Lüfter",
+    "modo_heat_cool": "Heizen und Kühlen",
+    "modo_off": "aus",
+    "vel_low": "niedrig",
+    "vel_medium": "mittel",
+    "vel_high": "hoch",
+    "vel_quiet": "leise",
+    "vel_auto": "Automatik",
+    "estado_movimiento_on": "erkannt",
+    "pasados": "nach"
   },
   "unidades": {
     "kilowatt": "si",
@@ -616,5 +633,15 @@
     "falsch": "si",
     "abbrechen": "si",
     "stopp": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "aussen": "draussen",
+    "outdoor": "draussen",
+    "innen": "drinnen",
+    "indoor": "drinnen"
   }
 }

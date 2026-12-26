@@ -523,7 +523,24 @@
     "verbo_opcion": "set to",
     "verbo_notificar": "notify",
     "verbo_desconocida": "act on",
-    "aparatos": "devices"
+    "aparatos": "devices",
+    "ajuste_modo": "mode",
+    "ajuste_ventilador": "fan",
+    "ajuste_posicion": "position",
+    "modo_cool": "cool",
+    "modo_heat": "heat",
+    "modo_dry": "dry",
+    "modo_auto": "auto",
+    "modo_fan_only": "fan only",
+    "modo_heat_cool": "heat and cool",
+    "modo_off": "off",
+    "vel_low": "low",
+    "vel_medium": "medium",
+    "vel_high": "high",
+    "vel_quiet": "quiet",
+    "vel_auto": "auto",
+    "estado_movimiento_on": "detected",
+    "pasados": "after"
   },
   "unidades": {
     "kilowatts": "si",
@@ -613,5 +630,15 @@
     "cancel": "si",
     "stop": "si",
     "nope": "si"
+  },
+  "sinonimos": {
+    "_": [
+      "Misma cosa, otra palabra. Se cambia al partir en palabras,",
+      "en la frase y en los nombres de los aparatos."
+    ],
+    "outside": "outdoor",
+    "exterior": "outdoor",
+    "inside": "indoor",
+    "interior": "indoor"
   }
 }
