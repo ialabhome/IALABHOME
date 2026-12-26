@@ -55,7 +55,7 @@ String siglaDe(String opcion) {
 /// ¿Esa palabra ya significa otra cosa en el idioma?
 ///
 /// «on» y «off» son verbos —encender y apagar— antes que opciones de un
-/// `select`. Sin esto, «enchufe baseado ON» dejaba de encender el enchufe y se
+/// `select`. Sin esto, «enchufe riego ON» dejaba de encender el enchufe y se
 /// convertia en «elegir la opcion ON» de sus dos selects de configuracion.
 bool _yaEsPalabraDelIdioma(String palabra) {
   final voc = Vocabulario.cargar();

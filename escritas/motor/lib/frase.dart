@@ -276,7 +276,7 @@ int? _dondeEmpiezaLaOrden(String texto) {
     if (papel == null || papel == 'notificar') continue;
     if (voc.estados.containsKey(palabra)) continue;
 
-    // 4. La orden tiene que tener OBJETO. «baseado 19:00 Off» acaba en un
+    // 4. La orden tiene que tener OBJETO. «riego 19:00 Off» acaba en un
     //    verbo suelto: cortando ahi, el «Off» se queda sin aparato al que
     //    aplicarse y se pierde una automatizacion que antes salia entera.
     final despues = texto.substring(m.end);

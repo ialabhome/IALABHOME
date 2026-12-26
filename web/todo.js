@@ -128,8 +128,11 @@ function todoUnidades(cont, lista = []) {
   }
   return lista;
 }
+// en una página propia, «montadas» lleva también las tarjetas que pinta el propio programa (programa: true):
+// esas no son de la casa, se quedan siempre y se tratan como «Del programa»
+const todoDeLaCasa = () => montadas.filter(m => !m.programa);
 function todoClaveUnidad(u, vistas) {
-  const m = montadas.findIndex(x => x.el === u);
+  const m = montadas.findIndex(x => x.el === u && !x.programa);
   if (m >= 0 && vistaActual < 0) { const c = montadas[m].cfg; c._k = c._k || "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return "u:" + c._k; }
   const h = todoTitulo(u), n = h && todoNodoTexto(h);
   if (h && (h.__todoPuesto === undefined || n.nodeValue !== h.__todoPuesto)) h.__todoSuyo = n.nodeValue;
@@ -143,12 +146,13 @@ function todoBloques() {
   const propia = vistaActual < 0, editando = typeof EDITOR !== "undefined" && EDITOR.on;
   // las tarjetas normales que la casa ha puesto en esta página propia
   if (propia) {
-    const cards = (vistaPropia(false) || {}).cards || [];
+    const cards = (vistaPropia(false) || {}).cards || [], suyas = todoDeLaCasa();
     const puestas = cards.length === main.querySelectorAll(":scope > [data-todo-u]").length
-      && cards.every((c, i) => montadas[i] && montadas[i].cfg === c && montadas[i].el.isConnected);
+      && cards.every((c, i) => suyas[i] && suyas[i].cfg === c && suyas[i].el.isConnected);
     if (!puestas || TODO.forzar) {
       main.querySelectorAll(":scope > [data-todo-u]").forEach(n => n.remove());
-      montadas.length = 0;
+      const delPrograma = montadas.filter(m => m.programa);
+      montadas.length = 0; montadas.push(...delPrograma);
       for (const c of cards) {
         const nodo = pintar(c);
         if (nodo.nodeType !== 1) continue;
@@ -156,7 +160,7 @@ function todoBloques() {
         montadas.push({el: nodo, cfg: c, ids: idsDe(c)});
       }
     }
-    montadas.forEach(m => { m.el.dataset.todoU = "1"; });      // al refrescarse sola la tarjeta es un nodo nuevo
+    todoDeLaCasa().forEach(m => { m.el.dataset.todoU = "1"; });      // al refrescarse sola la tarjeta es un nodo nuevo
   }
   TODO.forzar = false;
   const unidades = propia ? todoUnidades(main) : [...main.querySelectorAll(":scope > .camaras-ialabhome")];
@@ -172,11 +176,11 @@ function todoBloques() {
       h.__todoPuesto = quiero;
     }
     u.classList.toggle("todo-oculto", !!c.oculta);
-    if (!(propia && montadas.some(x => x.el === u))) todoPiezas(u, c.piezas || {}, editando);
+    if (!(propia && todoDeLaCasa().some(x => x.el === u))) todoPiezas(u, c.piezas || {}, editando);
     if (!porPadre.has(u.parentElement)) porPadre.set(u.parentElement, []);
     porPadre.get(u.parentElement).push(u);
     // botones de editar sobre la tarjeta
-    const i = montadas.findIndex(x => x.el === u), mia = propia && i >= 0;
+    const suyas = todoDeLaCasa(), i = suyas.findIndex(x => x.el === u), mia = propia && i >= 0;   // i = su sitio entre las de la casa (el del editor)
     const firma = [editando, mia, i, !!c.oculta, EDITOR.abierta === i].join();      // solo se rehace si cambia algo
     const vieja = u.querySelector(":scope > .todo-barra");
     if (vieja && vieja.dataset.firma === firma) continue;
@@ -185,7 +189,7 @@ function todoBloques() {
     if (!editando) continue;
     if (mia && i === EDITOR.abierta) u.classList.add("ed-abierta"); else u.classList.remove("ed-abierta");
     const bar = el("div", "ed-botones todo-barra"); bar.dataset.firma = firma;
-    bar.append(el("span", "ed-tipo", mia ? esc(TIPOS[montadas[i].cfg.type] || montadas[i].cfg.type) : "Del programa"));
+    bar.append(el("span", "ed-tipo", mia ? esc(TIPOS[suyas[i].cfg.type] || suyas[i].cfg.type) : "Del programa"));
     const lapizSuyo = u.querySelector('button[title="Cambiar esta tarjeta"]');
     const acciones = mia
       ? [["✎", "Editar", () => abrirPanel(i)], ["▲", "Subir", () => todoMover(u, -1)], ["▼", "Bajar", () => todoMover(u, 1)],

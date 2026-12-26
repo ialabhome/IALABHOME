@@ -751,6 +751,16 @@ AYUDA = ("Puedes preguntarme:\n"
 
 def responder(casa, texto: str) -> str:
     t = _sin_tildes(texto).strip(" ¿?¡!.")
+    from . import repaso
+    que = repaso.detectar(texto)
+    if que:                                             # «revisa tu web / la casa / todo»
+        from .idioma import de_la_casa, detectar
+        return repaso.para_escribir(casa, que, repaso.idioma_de(texto) or detectar(texto) or de_la_casa())
+    from . import consulta
+    from .idioma import de_la_casa, detectar
+    dicho = consulta.contestar(casa, texto, repaso.idioma_de(texto) or detectar(texto) or de_la_casa())
+    if dicho:                                           # «¿cómo está el tiempo / la solar / el aire…?» y las suyas
+        return dicho
     # entiende las preguntas en español, inglés y portugués (la respuesta sale en el idioma de la pregunta)
     if t in ("ayuda", "/start", "/help", "hola", "que sabes hacer", "help", "hello", "hi", "ajuda", "oi", "ola",
              "what can you do", "o que voce sabe fazer"):

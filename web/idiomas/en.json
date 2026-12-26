@@ -3311,5 +3311,17 @@
   "Aparatos que ya no contestan (último dato guardado)": "Devices that no longer answer (last saved value)",
   "Sin habitación": "No room",
   "Otros": "Others",
-  "＋ Añadir integración": "＋ Add integration"
+  "＋ Añadir integración": "＋ Add integration",
+  "Idioma en que le hablas": "Language you speak to it",
+  "es = español, en = inglés, pt-BR = portugués; casa = el idioma de la casa. Cambiar el idioma de la pantalla no lo cambia.": "es = Spanish, en = English, pt-BR = Portuguese; casa = the home's language. Changing the screen language does not change it.",
+  "Tus frases": "Your phrases",
+  "Escribe lo que le dirás y elige lo que contesta: un texto tuyo y, si quieres, el tiempo, la solar o cómo está un aparato. Funciona por voz, por Telegram y escribiéndolo.": "Write what you'll say and choose what it answers: your own text and, if you like, the weather, solar or how a device is. Works by voice, Telegram and typing.",
+  "Añadir una frase": "Add a phrase",
+  "El tiempo": "The weather",
+  "La solar": "Solar",
+  "Lo que dirás, p. ej. «buenos días» o «cómo está el aire del salón»": "What you'll say, e.g. “good morning” or “how is the living room air”",
+  "Lo que contesta (opcional), p. ej. «Buenos días»": "What it answers (optional), e.g. “Good morning”",
+  "Añadir qué mirar: el tiempo, la solar o un aparato (escribe para buscar)": "Add what to check: weather, solar or a device (type to search)",
+  "Quitar esta frase": "Remove this phrase",
+  "Guardado ({})": "Saved ({})"
 }

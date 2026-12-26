@@ -96,8 +96,9 @@ def _dudosa(casa, frase: str, eid: str, habitacion: dict | None = None) -> list[
 _TODO = {"todo", "toda", "todos", "todas", "all", "everything", "tudo"}
 _APAGA = {"apaga", "apagar", "apague", "off", "desliga", "desligar", "desligue"}
 _ENCIENDE = {"enciende", "encender", "prende", "on", "liga", "ligar", "acende", "acender", "acenda"}
-_SUBE = {"sube", "subir", "abre", "abrir", "open", "raise", "abra", "suba"}
-_BAJA = {"baja", "bajar", "cierra", "cerrar", "close", "lower", "feche", "fechar", "abaixe", "baixe", "abaixar"}
+_SUBE = {"sube", "subir", "abre", "abrir", "open", "raise", "abra", "suba", "sobe", "levanta", "levante"}
+_BAJA = {"baja", "bajar", "cierra", "cerrar", "close", "lower", "feche", "fechar", "fecha", "abaixe", "baixe", "abaixar",
+         "baixa", "baixar"}
 _LUCES = {"luces", "lights", "luzes"}
 _PERSIANAS = {"persianas", "cortinas", "toldos", "blinds", "covers", "persiana", "cortina", "toldo"}
 
@@ -172,6 +173,20 @@ def hacer(casa, frase: str, elegido: str = "", idioma: str = "") -> dict:
     from .motor import causa
 
     if not elegido:
+        from . import repaso
+        que = repaso.detectar(frase)
+        if que:                                         # «revisa tu web / la casa / todo»: lo bueno y lo malo
+            r = repaso.repasar(casa, que, repaso.idioma_de(frase) or idioma or de_la_casa(), max_malos=3)
+            return {"ok": True, "decir": r["texto"], "repaso": r,
+                    "hecho": [r["titulo"]] + ["✅ " + b for b in r["bueno"]] + ["⚠️ " + m for m in r["malo"]]}
+        from . import consulta
+        try:
+            dicho = consulta.contestar(casa, frase, repaso.idioma_de(frase) or idioma or de_la_casa())
+        except Exception as exc:  # noqa: BLE001 — una pregunta que falla no deja sin órdenes
+            casa.log(f"ORDEN · pregunta «{frase}»: no he podido mirarlo ({exc})")
+            dicho = None
+        if dicho:                                       # «¿cómo está el tiempo / la solar / el aire…?» y las suyas
+            return {"ok": True, "decir": dicho, "hecho": [dicho]}
         try:
             toda = _orden_habitacion(casa, frase)
         except Exception:  # noqa: BLE001 — sin habitaciones: como siempre

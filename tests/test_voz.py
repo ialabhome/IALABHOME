@@ -3,7 +3,7 @@ from home import integraciones, voz
 
 
 def test_formas_del_nombre():
-    assert voz.formas_de("ia lab, ya lab", "IALAB") == [["ia", "lab"], ["ya", "lab"]]
+    assert voz.formas_de("ia lab, ya lab", "IALAB") == [["ia", "lab"], ["ya", "lab"], ["ialab"]]   # el nombre, siempre
     assert voz.formas_de("", "Casa") == [["casa"]]
 
 

@@ -202,6 +202,8 @@ CATALOGO: dict[str, dict] = {
              "ayuda": "La palabra para llamarla. Se dice antes de la orden, o sola y luego la orden tras el pitido."},
             {"clave": "como_suena", "nombre": "Cómo suena el nombre", "tipo": "texto", "defecto": "ia lab, ya lab, y a lab, i a lab",
              "ayuda": "Palabras del idioma de la casa que suenan como el nombre, separadas por comas. Si el nombre es una palabra normal (casa, hola), déjalo vacío."},
+            {"clave": "idioma", "nombre": "Idioma en que le hablas", "tipo": "opcion", "opciones": ["casa", "es", "en", "pt-BR"],
+             "defecto": "casa", "ayuda": "es = español, en = inglés, pt-BR = portugués; casa = el idioma de la casa. Cambiar el idioma de la pantalla no lo cambia."},
             {"clave": "micro", "nombre": "Micrófono", "tipo": "texto", "defecto": "auto", "ayuda": "auto = el primero USB. O el de ALSA, p. ej. plughw:1,0."},
             {"clave": "altavoz", "nombre": "Altavoz", "tipo": "texto", "defecto": "auto", "ayuda": "auto = el primero USB. O el de ALSA, p. ej. plughw:1,0."},
             {"clave": "volumen_micro", "nombre": "Volumen del micrófono (%)", "tipo": "numero", "defecto": 90},

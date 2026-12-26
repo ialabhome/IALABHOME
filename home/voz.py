@@ -26,6 +26,7 @@ import zipfile
 from pathlib import Path
 
 from . import config
+from . import consulta as _consulta
 
 VERBOS = ("enciende encender apaga apagar sube subir baja bajar abre abrir cierra cerrar para parar pon poner "
           "activa activar desactiva desactivar conecta desconecta cambia ajusta todo todas todos toda la el los "
@@ -50,6 +51,13 @@ VERBOS_IDI = {
                  "cortina cortinas ar condicionado tomada ventilador tv televisão aquecedor aquecimento música modo "
                  "cena").split()),
 }
+# «revisa tu web / la casa / todo»: el repaso (home/repaso.py) también tiene que poder oírse
+REPASO_IDI = {
+    "es": tuple("revisa repasa comprueba tu web casa programa sistema todo toda".split()),
+    "en": tuple("review check your the home house website system everything all".split()),
+    "pt": tuple("revise verifique confira a o sua seu casa sistema tudo desligue ligue baixe suba feche abra".split()),
+}
+
 NUMEROS_IDI = {
     "es": NUMEROS,
     "en": {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -73,12 +81,15 @@ MODELOS = {
            "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx"),
 }
 COMO_SUENA = {"es": "ia lab, ya lab, y a lab, i a lab", "en": "ia lab, eye a lab, i a lab, ya lab",
-              "pt": "ia lab, i a lab, ia labe, iá lab"}
+              "pt": "ia labs, ia la, i a labs, ia lapa"}     # el modelo portugués no tiene «lab»: estas sí
 DOMINIOS = ("light", "switch", "cover", "climate", "fan", "scene", "script", "media_player", "lock",
             "input_boolean", "select", "vacuum", "button")
 
 
 # --- texto (sin dependencias: se prueba en tests/test_voz.py) ---------------------------------------
+
+_TILDES = {"a": "áâãà", "e": "éê", "i": "í", "o": "óôõ", "u": "ú"}
+
 
 def plano(t: str) -> str:
     t = unicodedata.normalize("NFKD", t.lower())
@@ -88,7 +99,8 @@ def plano(t: str) -> str:
 def formas_de(como_suena: str, nombre: str) -> list[list[str]]:
     """«ia lab, ya lab» → [["ia", "lab"], ["ya", "lab"]]; vacío = el nombre tal cual."""
     f = [plano(x).split() for x in re.split(r"[,;\n]", como_suena or "") if x.strip()]
-    return f or [plano(nombre).split()]
+    propio = plano(nombre).split()
+    return f + ([propio] if propio and propio not in f else [])        # el nombre tal cual, siempre
 
 
 def nombre_al_principio(palabras: list[str], formas: list[list[str]]) -> int:
@@ -117,7 +129,8 @@ def palabras_de(nombres: list[str], idioma: str = "es") -> list[str]:
         for w in re.findall(r"[a-záàâãéêíóôõúüçñ]+", n.lower()):
             if len(w) > 1 or w in ("a", "y", "e", "o"):
                 vistas.add(w)
-    return sorted(vistas | set(VERBOS_IDI.get(idioma, VERBOS)) | set(NUMEROS_IDI.get(idioma, NUMEROS)))
+    return sorted(vistas | set(VERBOS_IDI.get(idioma, VERBOS)) | set(NUMEROS_IDI.get(idioma, NUMEROS))
+                  | set(REPASO_IDI.get(idioma, REPASO_IDI["es"])) | set(_consulta.PALABRAS_VOZ.get(idioma, "").split()))
 
 
 def con_cifras(t: str, idioma: str = "es") -> str:
@@ -145,6 +158,8 @@ def con_cifras(t: str, idioma: str = "es") -> str:
 
 def respuesta(r: dict, larga: bool) -> str:
     """Lo que dice en voz alta con lo que contesta una orden escrita."""
+    if r.get("decir"):                                  # un repaso: ya viene dicho en corto
+        return r["decir"]
     if r.get("pregunta"):
         return (r["pregunta"] + " " + ", ".join(o["nombre"] for o in r.get("opciones", [])[:4])).strip()
     if r.get("ok"):
@@ -196,12 +211,17 @@ class Voz:
         self.cfg = cfg
         self.dir = config.DATOS / "voz"
         from .idioma import de_la_casa  # noqa: PLC0415
-        self.idioma_casa = de_la_casa()
+        # su propio idioma: cambiar la pantalla a otro idioma no le cambia el oído («casa» = el de la casa)
+        propio = str(cfg.get("idioma") or "casa")
+        self.idioma_casa = propio if propio in ("es", "en", "pt-BR") else de_la_casa()
         self.idioma = {"pt-BR": "pt"}.get(self.idioma_casa, self.idioma_casa)
         como = cfg.get("como_suena", "")
-        if self.idioma != "es" and (como or "").strip() == COMO_SUENA["es"]:
-            como = COMO_SUENA[self.idioma]          # el de serie era el de español
-        self.formas = formas_de(como, cfg.get("nombre") or "IALAB")
+        nombre = cfg.get("nombre") or "IALAB"
+        if (como or "").strip() in {v.strip() for v in COMO_SUENA.values()}:      # el de serie: no lo ha tocado
+            # el de serie es el de «IALAB»: con otro nombre no vale; con IALAB, el del idioma en que le hablan
+            como = COMO_SUENA[self.idioma] if plano(nombre).replace(" ", "") == "ialab" else ""
+        self.formas = formas_de(como, nombre)
+        self.vocab_nombre: list[str] = []
         self.estado = "arrancando"
         self.hablando = threading.Event()
         self.ocupada = False
@@ -269,7 +289,7 @@ class Voz:
             if not url_voz or url_voz == MODELOS["es"][1]:
                 url_voz = MODELOS[self.idioma][1]
         modelo = self.dir / ("modelo" + sufijo)
-        if not (modelo / "am").exists():
+        if not any(modelo.rglob("final.mdl")):          # «am/» no lo traen todos (el portugués lo tiene suelto)
             self.estado = f"bajando el modelo de voz ({self.idioma}, una vez)"
             self.log(self.estado)
             z = self.dir / "modelo.zip"
@@ -289,12 +309,76 @@ class Voz:
             _bajar(url_voz, voz)
         SetLogLevel(-1)
         self.modelo = Model(str(modelo))
+        self._nombre_se_oye()
         self.piper = PiperVoice.load(str(voz))
         self.dev_micro = dispositivo("c", self.cfg.get("micro") or "auto")
         self.dev_altavoz = dispositivo("p", self.cfg.get("altavoz") or "auto")
         _volumenes(self.dev_micro, self.cfg.get("volumen_micro"), self.cfg.get("volumen_altavoz"))
         for f in ("Hecho.", "No ha salido."):
             self._wav(self._tr(f))
+
+    def _conoce(self, palabra: str) -> bool:
+        try:
+            buscar = getattr(self.modelo, "vosk_model_find_word", None) or self.modelo.find_word
+            return buscar(palabra) >= 0
+        except Exception:  # noqa: BLE001 — si no se puede preguntar, se da por buena
+            return True
+
+    def _conocida(self, trozo: str) -> str | None:
+        """El trozo tal cual o con una tilde (cafe → café) si el modelo lo conoce así."""
+        if self._conoce(trozo):
+            return trozo
+        for i, ch in enumerate(trozo):
+            for a in _TILDES.get(ch, ""):
+                if self._conoce(trozo[:i] + a + trozo[i + 1:]):
+                    return trozo[:i] + a + trozo[i + 1:]
+        return None
+
+    def _partir(self, palabra: str) -> list[str] | None:
+        """Una palabra que el modelo no tiene, hecha de dos o tres que sí (buenacasa → buena casa)."""
+        n, mejor = len(palabra), None
+        for i in range(2, n - 1):
+            a, b = self._conocida(palabra[:i]), self._conocida(palabra[i:])
+            if a and b and (mejor is None or min(i, n - i) > mejor[0]):
+                mejor = (min(i, n - i), [a, b])
+        if mejor:
+            return mejor[1]
+        for i in range(2, n - 3):
+            for j in range(i + 2, n - 1):
+                partes = [self._conocida(palabra[:i]), self._conocida(palabra[i:j]), self._conocida(palabra[j:])]
+                if all(partes):
+                    return partes
+        return None
+
+    def _nombre_se_oye(self) -> None:
+        """El modelo ignora en silencio las palabras que no tiene: si al nombre le falta alguna, no se oiría nunca.
+        Se busca cómo decirlo con palabras que sí tiene; si no hay manera, se avisa."""
+        buenas: list[tuple[list[str], list[str]]] = []          # (como se compara, como lo oye el modelo)
+        for f in self.formas:
+            reales: list[str] | None = []
+            for w in f:
+                k = self._conocida(w)
+                partes = [k] if k else self._partir(w)
+                if not partes:
+                    reales = None
+                    break
+                reales += partes
+            if reales:
+                buenas.append(([plano(x) for x in reales], reales))
+                if [plano(x) for x in reales] != f and [plano(x) for x in reales] not in self.formas:
+                    self.casa.log(f"VOZ · el modelo no tiene «{' '.join(f)}»: lo oigo como «{' '.join(reales)}»")
+        if not buenas:
+            faltan = sorted({w for f in self.formas for w in f if not self._conocida(w)})
+            self.casa.log(f"VOZ · el nombre no se puede oír en este idioma (el modelo no conoce: {', '.join(faltan)}): "
+                          "cambia el nombre o «Cómo suena el nombre» en Ajustes → Voz")
+            return
+        vistas: list[list[str]] = []
+        for comp, _ in buenas:
+            if comp not in vistas:
+                vistas.append(comp)
+        self.formas = vistas
+        self.vocab_nombre = sorted({w for _, reales in buenas for w in reales})
+        self.oir_nombre = list(dict.fromkeys(" ".join(reales) for _, reales in buenas))   # como las tiene el modelo (con tilde)
 
     def _reconocedor(self):
         from vosk import KaldiRecognizer  # noqa: PLC0415
@@ -307,7 +391,8 @@ class Voz:
                 nombres += [h["nombre"] for h in habitaciones()]
             except Exception:  # noqa: BLE001
                 pass
-            nuevo = palabras_de(nombres + [" ".join(f) for f in self.formas], self.idioma)
+            nombres += _consulta.palabras_propias()           # las preguntas que ha escrito el usuario
+            nuevo = sorted({w for w in palabras_de(nombres, self.idioma) if self._conoce(w)} | set(self.vocab_nombre))
             if nuevo != self.vocab or self.rec is None:
                 self.vocab = nuevo
                 self.rec = KaldiRecognizer(self.modelo, 16000, json.dumps(self.vocab + ["[unk]"], ensure_ascii=False))
@@ -402,7 +487,7 @@ class Voz:
                 if not b:
                     return
         threading.Thread(target=leer, daemon=True).start()
-        llamada = KaldiRecognizer(self.modelo, 16000, json.dumps([" ".join(f) for f in self.formas]
+        llamada = KaldiRecognizer(self.modelo, 16000, json.dumps((getattr(self, "oir_nombre", None) or [" ".join(f) for f in self.formas])
                                                                   + list(VERBOS_IDI.get(self.idioma, VERBOS)) + ["[unk]"],
                                                                   ensure_ascii=False))
         llamada.SetWords(True)

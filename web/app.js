@@ -1548,7 +1548,7 @@ async function pintarHabitaciones() {
     const nodo = pintar(c);
     if (nodo.nodeType !== 1) continue;
     main.append(nodo);
-    montadas.push({el: nodo, cfg: c, ids: idsDe(c)});
+    montadas.push({el: nodo, cfg: c, ids: idsDe(c), programa: true});   // del programa: «todo.js» no la toma por una tarjeta de la casa
   }
 }
 

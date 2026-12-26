@@ -426,6 +426,9 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 from . import movil
 
                 return self._json(movil.avisos(int((q.get("desde") or ["0"])[0] or 0)))
+            if u.path == "/api/voz/preguntas":
+                from . import consulta
+                return self._json({"ok": True, "preguntas": consulta.leer_preguntas()})
             if u.path == "/api/tokens":
                 if not acceso.de_casa(self.client_address[0], self.headers) and not acceso.valida(acceso.testigo_de(self.headers.get("Cookie"))):
                     return self._json({"ok": False, "error": "solo desde casa o con sesión"}, 403)
@@ -1074,6 +1077,14 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 from . import movil
 
                 return self._json({"ok": movil.quitar(str(datos.get("id", "")))})
+            if u.path == "/api/voz/preguntas/guardar":
+                from . import consulta
+                try:
+                    l = consulta.guardar_preguntas(datos.get("preguntas"))
+                    casa.log(f"VOZ · tus preguntas guardadas ({len(l)})")
+                    return self._json({"ok": True, "preguntas": l})
+                except ValueError as exc:
+                    return self._json({"ok": False, "error": str(exc)}, 400)
             if u.path in ("/api/tokens/crear", "/api/tokens/borrar"):
                 if not acceso.de_casa(self.client_address[0], self.headers) and not acceso.valida(acceso.testigo_de(self.headers.get("Cookie"))):
                     return self._json({"ok": False, "error": "solo desde casa o con sesión"}, 403)

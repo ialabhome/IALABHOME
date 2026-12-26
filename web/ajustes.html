@@ -318,6 +318,7 @@ function bloqueInteg(x) {
   if (x.id === "broadlink" && x.activa) cuerpo.append(gestorBroadlink());
   if (x.id === "camaras" && x.activa) cuerpo.append(gestorCamaras());
   if (x.id === "copias") cuerpo.append(gestorCopias());
+  if (x.id === "voz") cuerpo.append(gestorFrases());
   if (x.id === "apagon") cuerpo.append(gestorApagon(cuerpo));
 
   if (x.id === "solar") cuerpo.append(ayudaSolarAssistant(cuerpo));
@@ -836,6 +837,66 @@ function gestorTuya() {
   return caja;
 }
 
+// Tus frases (como las rutinas de Alexa): «buenos días» → un texto suyo + el tiempo, la solar o cómo está un aparato
+function gestorFrases() {
+  const caja = el("div", "broadlink");
+  caja.append(el("h3", null, "Tus frases"));
+  caja.append(el("p", "d", "Escribe lo que le dirás y elige lo que contesta: un texto tuyo y, si quieres, el tiempo, la solar o cómo está un aparato. Funciona por voz, por Telegram y escribiéndolo."));
+  const lista = el("div"); const msgF = el("span", "msg");
+  const otra = el("button", null, "Añadir una frase"); const guardar = el("button", null, "Guardar");
+  const pie = el("div", "fila"); pie.append(otra, guardar, msgF);
+  caja.append(lista, pie);
+  const dl = document.getElementById("lista-cosas") || document.body.appendChild(Object.assign(document.createElement("datalist"), { id: "lista-cosas" }));
+  const nombres = { "@tiempo": "El tiempo", "@solar": "La solar" };
+  fetch("/api/estados").then(r => r.json()).then(e => {
+    dl.textContent = "";
+    for (const [k, t] of Object.entries(nombres)) { const o = document.createElement("option"); o.value = `${t} · ${k}`; dl.append(o); }
+    for (const [eid, v] of Object.entries(e)) {
+      if (v.oculta || !/^(climate|light|switch|cover|sensor|binary_sensor|fan|lock|media_player|water_heater|vacuum|humidifier|input_boolean|select|number|weather)\./.test(eid)) continue;
+      const nom = v.nombre || (v.attrs || {}).friendly_name || eid; nombres[eid] = nom;
+      const o = document.createElement("option"); o.value = `${nom} · ${eid}`; dl.append(o);
+    }
+    lista.querySelectorAll(".chip-cosa").forEach(c => { c.firstChild.textContent = nombres[c.dataset.id] || c.dataset.id; });
+  }).catch(() => {});
+  function fila(p) {
+    const f = el("div", "frase-voz"); f.style.cssText = "border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;margin:6px 0";
+    const preg = el("input"); preg.placeholder = "Lo que dirás, p. ej. «buenos días» o «cómo está el aire del salón»"; preg.value = p.pregunta || "";
+    const dec = el("input"); dec.placeholder = "Lo que contesta (opcional), p. ej. «Buenos días»"; dec.value = p.decir || "";
+    const chips = el("div", "fila"); chips.style.flexWrap = "wrap";
+    const ids = [...(p.aparatos || [])];
+    const pinta = () => {
+      chips.textContent = "";
+      ids.forEach((id, i) => {
+        const c = el("span", "chip-cosa", null); c.dataset.id = id;
+        c.style.cssText = "display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:14px;background:rgba(80,160,255,.18);margin:3px";
+        c.append(el("span", null, nombres[id] || id));
+        const x = el("button", null, "✕"); x.style.cssText = "padding:0 6px;min-width:0"; x.onclick = () => { ids.splice(i, 1); pinta(); };
+        c.append(x); chips.append(c);
+      });
+    };
+    const busca = el("input"); busca.setAttribute("list", "lista-cosas"); busca.placeholder = "Añadir qué mirar: el tiempo, la solar o un aparato (escribe para buscar)";
+    busca.onchange = () => {
+      const m = busca.value.match(/·\s*(@tiempo|@solar|[a-z_]+\.[a-z0-9_]+)\s*$/);
+      if (m && !ids.includes(m[1]) && ids.length < 6) { ids.push(m[1]); pinta(); }
+      busca.value = "";
+    };
+    const quitar = el("button", null, "Quitar esta frase"); quitar.onclick = () => f.remove();
+    f.append(preg, dec, chips, busca, quitar);
+    f.leer = () => ({ pregunta: preg.value.trim(), decir: dec.value.trim(), aparatos: ids });
+    pinta(); lista.append(f);
+  }
+  fetch("/api/voz/preguntas").then(r => r.json()).then(d => {
+    (d.preguntas || []).forEach(fila);
+    if (!lista.children.length) fila({});
+  }).catch(() => fila({}));
+  otra.onclick = () => fila({});
+  guardar.onclick = async () => {
+    const preguntas = [...lista.querySelectorAll(".frase-voz")].map(f => f.leer()).filter(p => p.pregunta || p.decir || p.aparatos.length);
+    try { const j = await post("/api/voz/preguntas/guardar", { preguntas }); msgF.textContent = `Guardado (${j.preguntas.length})`; msgF.className = "msg bien"; }
+    catch (e) { msgF.textContent = e.message; msgF.className = "msg mal"; }
+  };
+  return caja;
+}
 function gestorCopias() {
   const caja = el("div", "broadlink");
   caja.append(el("h3", null, "Copias guardadas"));

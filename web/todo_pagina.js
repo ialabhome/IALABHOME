@@ -19,6 +19,12 @@
     body.tp-editando .tp-unidad{outline:1px dashed var(--acento,#2dd);outline-offset:3px}`;
   document.head.append(css);
 
+  // el texto del título, sin las etiquetas que lleva al lado («activa», «Local · …»): solo ese se lee y se cambia
+  function nodoTexto(h) {
+    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP});
+    return w.nextNode();
+  }
+
   // un bloque = su caja y, si lo lleva justo encima, su título
   function unidades() {
     const us = [];
@@ -28,7 +34,7 @@
       while (ant && ant.classList.contains("tp-barra")) ant = ant.previousElementSibling;
       const cab = ant && ant.tagName === "H2" ? ant : null;
       const tit = cab || caja.querySelector(":scope > h2:not([hidden]), :scope > h3:not([hidden])");
-      if (tit && tit.dataset.tpOrig === undefined) tit.dataset.tpOrig = tit.textContent.trim();
+      if (tit && tit.dataset.tpOrig === undefined) { const n = nodoTexto(tit); tit.dataset.tpOrig = (n ? n.nodeValue : tit.textContent).trim(); }
       const base = slug(tit ? tit.dataset.tpOrig : "") || slug(caja.id) || "bloque";
       us.push({caja, cab, tit, base});
     }
@@ -57,7 +63,10 @@
       }
       for (const u of us) {
         const c = conf[u.clave] || {};
-        if (u.tit) u.tit.textContent = c.titulo || u.tit.dataset.tpOrig;
+        if (u.tit) {
+          const quiero = c.titulo || u.tit.dataset.tpOrig, n = nodoTexto(u.tit);
+          if (!n) u.tit.textContent = quiero; else if (n.nodeValue.trim() !== quiero) n.nodeValue = quiero;
+        }
         for (const e of [u.caja, u.cab]) if (e) { e.classList.toggle("tp-fuera", !!c.oculta); e.classList.toggle("tp-unidad", editando && e === u.caja); }
         if (!editando) continue;
         const barra = document.createElement("div"); barra.className = "tp-barra";

@@ -3311,5 +3311,17 @@
   "Aparatos que ya no contestan (último dato guardado)": "Aparelhos que não respondem mais (último dado salvo)",
   "Sin habitación": "Sem cômodo",
   "Otros": "Outros",
-  "＋ Añadir integración": "＋ Adicionar integração"
+  "＋ Añadir integración": "＋ Adicionar integração",
+  "Idioma en que le hablas": "Idioma em que você fala",
+  "es = español, en = inglés, pt-BR = portugués; casa = el idioma de la casa. Cambiar el idioma de la pantalla no lo cambia.": "es = espanhol, en = inglês, pt-BR = português; casa = o idioma da casa. Mudar o idioma da tela não o altera.",
+  "Tus frases": "Suas frases",
+  "Escribe lo que le dirás y elige lo que contesta: un texto tuyo y, si quieres, el tiempo, la solar o cómo está un aparato. Funciona por voz, por Telegram y escribiéndolo.": "Escreva o que você vai dizer e escolha o que ela responde: um texto seu e, se quiser, o tempo, a solar ou como está um aparelho. Funciona por voz, pelo Telegram e escrevendo.",
+  "Añadir una frase": "Adicionar uma frase",
+  "El tiempo": "O tempo",
+  "La solar": "A solar",
+  "Lo que dirás, p. ej. «buenos días» o «cómo está el aire del salón»": "O que você vai dizer, ex. “bom dia” ou “como está o ar da sala”",
+  "Lo que contesta (opcional), p. ej. «Buenos días»": "O que ela responde (opcional), ex. “Bom dia”",
+  "Añadir qué mirar: el tiempo, la solar o un aparato (escribe para buscar)": "Adicionar o que olhar: o tempo, a solar ou um aparelho (escreva para buscar)",
+  "Quitar esta frase": "Remover esta frase",
+  "Guardado ({})": "Salvo ({})"
 }

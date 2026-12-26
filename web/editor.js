@@ -232,7 +232,7 @@ function abrirPanel(i) {
   if (EDITOR.abierta >= 0 && EDITOR.abierta !== i) cerrarPanel(true);
   EDITOR.abierta = i; EDITOR.vistaPanel = vistaActual; EDITOR.clavePanel = vistaActual < 0 ? clavePropia() : ""; antesDeAbrir = copia(v.cards[i]);
   pintarPanel(); repintaVista();
-  montadas[i]?.el.scrollIntoView({behavior: "smooth", block: "nearest"});
+  montadas.filter(m => !m.programa)[i]?.el.scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 function cerrarPanel(aplicar) {
   const v = vistaDelPanel();
@@ -364,7 +364,7 @@ function formCualquiera(cfg) {
 
 // Buscador de aparatos, como estaba: se escribe en la casilla y la lista sale debajo, hasta el
 // final de la pantalla. Se busca con las palabras que sea y en el orden que sea, en el nombre y en
-// el ID, sin tildes y perdonando una letra («maracuya» encuentra «maracuja»); solo sale lo que casa.
+// el ID, sin tildes y perdonando una letra («persana» encuentra «persiana»); solo sale lo que casa.
 // Un ID escrito entero vale con Intro aunque todavía no exista.
 const sinAdornos = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[._\-]+/g, " ");
 function casiIgual(a, b) {

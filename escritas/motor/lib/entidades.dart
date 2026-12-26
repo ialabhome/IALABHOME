@@ -153,7 +153,7 @@ class Instalacion {
   /// dia que ponga una sonda de agua no es una maceta— pero la consecuencia es
   /// la misma: sus temperaturas, humedades e iluminancias son del medio en el
   /// que esta clavada, no de la casa, y no pueden competir cuando se pregunta
-  /// por la casa. «Temperatura exterior» le sacaba «Maracuya fuera
+  /// por la casa. «Temperatura exterior» le sacaba «Geranio fuera
   /// Temperatura», que es la tierra de una maceta.
   ///
   /// La familia es el aparato entero: si un `sensor.plant_sensor_42e5_*` mide
@@ -422,7 +422,7 @@ class Instalacion {
 
       // La sonda de tierra o agua pierde salvo que se la nombre. Ver
       // [_familiasDePlanta]: el castigo es pequeno a proposito —doce puntos—
-      // porque nombrarla vale mucho mas. «maracuya murcia temperatura» sigue
+      // porque nombrarla vale mucho mas. «geranio terraza temperatura» sigue
       // ganando con sus dos palabras de nombre (20 puntos); «temperatura
       // exterior» ya no se la lleva por delante.
       if (esDeSonda(e)) {
@@ -938,7 +938,7 @@ class Instalacion {
     // Ver [_familiasDePlanta]. «Mis temperaturas» le sacaba las macetas
     // mezcladas con la casa. Una maceta solo entra en el grupo si la nombra:
     // basta con que diga alguna palabra suya que no sea la de la medida
-    // —«baseado», «maracuya», «maceta»—, y entonces se respeta.
+    // —«geranio», «rosal», «maceta»—, y entonces se respeta.
     if (encontradas.length > 1) {
       final nombradas = encontradas.where((e) {
         if (!esDeSonda(e)) return true;
