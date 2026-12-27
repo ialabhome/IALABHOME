@@ -1,6 +1,6 @@
 # IALABHOME
 
-Tu casa inteligente, fácil. Luces, enchufes, persianas, sensores, aire, cámaras, energía solar y avisos, con su pantalla, sus automatizaciones escritas en castellano y un diagnóstico que dice qué falla y cómo arreglarlo. Funciona en local, sin nube; la nube es opcional.
+Tu casa inteligente, fácil. Luces, enchufes, persianas, sensores, aire, cámaras, energía solar y avisos, con su pantalla, sus automatizaciones escritas en castellano, inglés y portugués, y un diagnóstico que dice qué falla y cómo arreglarlo. Funciona en local, sin nube; la nube es opcional.
 
 IALABHOME funciona de manera independiente, sin necesidad de Home Assistant. Si vienes de Home Assistant, puede importar tu casa desde una copia de seguridad.
 
@@ -48,7 +48,7 @@ Más detalles en [LEEME.md](LEEME.md).
 | `ialabhome.py` | El arranque: carga la casa, las integraciones y la web. |
 | `home/` | El núcleo en Python: aparatos, autos, panel, energía, avisos, diagnóstico y cada integración. |
 | `home/motor_hass.py`, `puente_motor/` | El motor de integraciones: usa las integraciones de Home Assistant por dentro, sin que el usuario vea Home Assistant. |
-| `escritas/` | El motor de frases (Dart): entiende autos escritas como se dicen («si hay movimiento en el recibidor enciende la luz»). Vocabulario en `escritas/vocabulario/`. |
+| `escritas/` | El motor de frases (Dart): interpreta automatizaciones escritas en lenguaje natural, tal y como hablamos: «Si hay movimiento en el recibidor, enciende la luz». Su arquitectura está inspirada en la filosofía de programación de COBOL: leer, identificar, clasificar, interpretar y ejecutar mediante reglas deterministas. Funciona completamente offline, sin depender de modelos de IA generativa. Su vocabulario se encuentra en escritas/vocabulario/. Cambia el lenguaje de programación, pero la filosofía sigue siendo la misma: lógica, precisión y resultados predecibles. |
 | `web/` | La pantalla: panel, editor, ajustes, tablet de pared, plano y la versión en inglés y portugués (`web/idiomas/`). |
 | `broker/` | El servidor MQTT propio (Node). |
 | `zigbee/` | Zigbee2MQTT, para el coordinador Zigbee por USB o por red. |
@@ -67,7 +67,7 @@ Integraciones propias en `home/`: Zigbee (`z2m.py`, `buscar_zigbee.py`), Tuya lo
 
 ## Lo que no está en este repositorio
 
-- **Los APK y la imagen del USB:** se generan desde este código y van en [Releases](../../releases).
+- **Las APK y la imagen del USB:** se generan desde este código y van en [Releases](../../releases).
 - **`home/tuya_nube/motor/`:** la firma de la nube de Tuya usa una librería de Tuya con copyright propio, que no se puede repartir. Sin ella IALABHOME funciona igual con Tuya en local; solo falta la cuenta de la nube de Tuya.
 - **Las claves de firma de las apps:** cada uno firma las suyas.
 
