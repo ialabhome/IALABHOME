@@ -3286,5 +3286,11 @@
 "⤢ Más grande": "⤢ Larger",
 "⤡ Más pequeña": "⤡ Smaller",
 "Con ella se entra a IALABHOME, también desde casa: sin contraseña, cualquiera que esté en tu wifi puede manejar la casa. El móvil y la tablet la piden una sola vez.": "You use it to get into IALABHOME, also from home: without a password, anyone on your wifi can control the house. The phone and the tablet ask for it only once.",
-"Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:": "This house asks for a password. Type the IALABHOME user and password:"
+"Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:": "This house asks for a password. Type the IALABHOME user and password:",
+"Ese token no vale: míralo en IALABHOME, Ajustes → Tokens de acceso.": "That token isn't valid: check it in IALABHOME, Settings → Access tokens.",
+"Esta casa pide contraseña: pon el usuario y la contraseña de IALABHOME ({}).": "This house asks for a password: enter the IALABHOME user and password ({}).",
+"Token (si la casa pide contraseña)": "Token (if the house asks for a password)",
+"Se crea en IALABHOME: Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "Create it in IALABHOME: Settings → Access tokens. With it no user or password is needed.",
+"Token de IALABHOME (solo si la casa pide contraseña)": "IALABHOME token (only if the house asks for a password)",
+"Se crea en IALABHOME, Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "Create it in IALABHOME, Settings → Access tokens. With it no user or password is needed."
 }

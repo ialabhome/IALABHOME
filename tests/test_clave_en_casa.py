@@ -42,6 +42,16 @@ def test_con_clave_tambien_se_pide_en_casa(tmp_path, monkeypatch):
         sesion = {"Cookie": galleta.split(";")[0]}
         assert pedir("/api/ajustes", cab=sesion)[0] == 200
         assert pedir("/api/movil/emparejar", {"nombre": "Móvil"}, sesion)[0] == 200
+        # con un token de Ajustes (URL + token, sin usuario ni contraseña): móvil y tablet
+        token = {"Authorization": "Bearer " + acceso.crear_token("Tablet de pared")["token"]}
+        malo = {"Authorization": "Bearer ialabhome_no-vale"}
+        assert pedir("/api/movil/emparejar", {"nombre": "Móvil"}, malo)[0] == 401
+        assert pedir("/api/tablet/emparejar", {"nombre": "Tablet"}, malo)[0] == 401
+        cod, j, _ = pedir("/api/movil/emparejar", {"nombre": "Móvil 2"}, token)
+        assert cod == 200 and acceso.valida(j["testigo"])
+        cod, j, _ = pedir("/api/tablet/emparejar", {"nombre": "Tablet"}, token)
+        assert cod == 200 and j["ok"] and acceso.valida(j["testigo"])
+        assert pedir("/api/ajustes", cab={"Cookie": f"{acceso.COOKIE}={j['testigo']}"})[0] == 200
         # quien la quiera abierta en su red, lo pide
         cfg.guardar({"casa_sin_clave": True})
         assert pedir("/api/ajustes")[0] == 200

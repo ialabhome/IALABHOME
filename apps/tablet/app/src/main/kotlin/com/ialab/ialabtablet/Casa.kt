@@ -20,11 +20,15 @@ object Casa {
     const val COOKIE = "ialabhome_sesion"
     @Volatile private var ultimoCodigo = 0
 
-    private fun pedir(url: String, cuerpo: String? = null, espera: Int = 1500, sesion: String = ""): String? = try {
+    /** Lo que contesta [emparejar] cuando el token que han puesto no vale. */
+    const val TOKEN_MALO = "\u0000token-malo"
+
+    private fun pedir(url: String, cuerpo: String? = null, espera: Int = 1500, sesion: String = "", token: String = ""): String? = try {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = espera
         c.readTimeout = espera * 3
         if (sesion.isNotEmpty()) c.setRequestProperty("Cookie", "$COOKIE=$sesion")
+        if (token.isNotEmpty()) c.setRequestProperty("Authorization", "Bearer $token")
         if (cuerpo != null) {
             c.requestMethod = "POST"
             c.doOutput = true
@@ -103,14 +107,18 @@ object Casa {
         null
     }
 
-    /** La tablet se presenta: la casa le da la página que tiene que enseñar y su MQTT. */
-    fun emparejar(a: Ajustes, casa: Hallada, nombre: String): String? {
+    /** La tablet se presenta: la casa le da la página que tiene que enseñar y su MQTT.
+     *  Con [token] (Ajustes → Tokens de acceso de IALABHOME) no hace falta usuario ni contraseña:
+     *  la casa le da a la tablet su propia sesión y el token no se guarda. */
+    fun emparejar(a: Ajustes, casa: Hallada, nombre: String, token: String = ""): String? {
         val cuerpo = JSONObject().put("nombre", nombre).put("id", a.id).toString()
-        val t = pedir("${casa.direccion}/api/tablet/emparejar", cuerpo, 4000, a.sesion) ?: return Idioma.tr("La casa no contesta.")
-        if (ultimoCodigo == 401) return FALTA_CLAVE
+        val t = pedir("${casa.direccion}/api/tablet/emparejar", cuerpo, 4000, if (token.isEmpty()) a.sesion else "", token)
+            ?: return Idioma.tr("La casa no contesta.")
+        if (ultimoCodigo == 401) return if (token.isNotEmpty()) TOKEN_MALO else FALTA_CLAVE
         return try {
             val j = JSONObject(t)
             if (!j.optBoolean("ok")) return j.optString("error", Idioma.tr("La casa no ha querido."))
+            j.optString("testigo").let { if (it.isNotEmpty()) a.sesion = it }
             a.casa = casa.direccion
             a.nombreCasa = j.optString("nombre_casa", casa.nombre)
             a.nombre = nombre

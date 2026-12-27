@@ -75,6 +75,7 @@ class _BuscarState extends State<Buscar> {
   final _encontradas = <Encontrada>[];
   final _nombreMovil = TextEditingController(text: tr('Mi móvil'));
   final _manual = TextEditingController();
+  final _token = TextEditingController();
   StreamSubscription<Encontrada>? _busqueda;
   bool _buscando = false;
   String _error = '';
@@ -106,12 +107,14 @@ class _BuscarState extends State<Buscar> {
   Future<void> _emparejar(String direccion, {String? sesion}) async {
     setState(() => _error = '');
     try {
-      final casa = await emparejar(direccion, _nombreMovil.text.trim(), sesion: sesion);
+      final casa = await emparejar(direccion, _nombreMovil.text.trim(), sesion: sesion, token: _token.text.trim());
       await pedirPermiso();
       await avisosEnSegundoPlano();
       await mirarAvisos(); // apunta por dónde van los avisos
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => LaCasa(casa: casa)));
+    } on TokenMalo {
+      setState(() => _error = tr('Ese token no vale: míralo en IALABHOME, Ajustes → Tokens de acceso.'));
     } on FaltaClave {
       if (sesion != null) {
         setState(() => _error = tr('IALABHOME no ha aceptado la sesión.'));
@@ -133,7 +136,7 @@ class _BuscarState extends State<Buscar> {
             builder: (c, poner) => AlertDialog(
                   title: Text(tr('Entrar en IALABHOME')),
                   content: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(tr('Estás fuera de casa: pon el usuario y la contraseña de IALABHOME ($direccion).')),
+                    Text(tr('Esta casa pide contraseña: pon el usuario y la contraseña de IALABHOME ($direccion).')),
                     TextField(controller: usu, decoration: InputDecoration(labelText: tr('Usuario')), autocorrect: false),
                     TextField(controller: cla, decoration: InputDecoration(labelText: tr('Contraseña')), obscureText: true),
                     if (error.isNotEmpty)
@@ -203,6 +206,14 @@ class _BuscarState extends State<Buscar> {
           const SizedBox(width: 8),
           OutlinedButton(onPressed: _aMano, child: Text(tr('Usar'))),
         ]),
+        const SizedBox(height: 12),
+        TextField(
+            controller: _token,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+                labelText: tr('Token (si la casa pide contraseña)'),
+                helperText: tr('Se crea en IALABHOME: Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.'))),
         if (_error.isNotEmpty)
           Padding(
               padding: const EdgeInsets.only(top: 16),

@@ -1103,9 +1103,12 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
             if u.path == "/api/tablet/emparejar":
                 from . import tablet
 
-                if not acceso.de_casa(self.client_address[0], self.headers) and not acceso.valida(acceso.testigo_de(self.headers.get("Cookie"))):
-                    return self._json({"ok": False, "error": "solo desde casa o con sesión"}, 403)
+                por_token = acceso.valida_token(acceso.bearer_de(self.headers))
+                if not por_token and not acceso.de_casa(self.client_address[0], self.headers) and not acceso.valida(acceso.testigo_de(self.headers.get("Cookie"))):
+                    return self._json({"ok": False, "error": "solo desde casa, con sesión o con un token"}, 403)
                 r = tablet.emparejar(casa, str(datos.get("nombre", "")), str(datos.get("id", "")))
+                if por_token:           # con token: la tablet se queda su propia sesión para enseñar la página
+                    r["testigo"] = acceso.nueva_sesion()
                 if not r.get("panel") and self.headers.get("Host"):     # sin página puesta: el panel de pared de la casa
                     r["panel"] = f"http://{self.headers['Host']}/tablet"
                 casa.log(f"TABLET · emparejada «{str(datos.get('nombre', ''))[:40]}»")

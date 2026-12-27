@@ -171,16 +171,22 @@ Future<String> entrar(String direccion, String usuario, String clave) async {
 /// Hace falta usuario y contraseña: está fuera de casa y aún no ha entrado.
 class FaltaClave implements Exception {}
 
-/// Emparejar este móvil con la casa. En casa va solo; desde fuera hace falta la sesión de [entrar].
-Future<Casa> emparejar(String direccion, String nombreMovil, {String? sesion}) async {
+/// El token que ha puesto no lo acepta la casa.
+class TokenMalo implements Exception {}
+
+/// Emparejar este móvil con la casa. En casa sin contraseña va solo; si la casa la pide, vale la
+/// sesión de [entrar] o un token de IALABHOME (Ajustes → Tokens de acceso).
+Future<Casa> emparejar(String direccion, String nombreMovil, {String? sesion, String token = ''}) async {
   final r = await http
       .post(Uri.parse('$direccion/api/movil/emparejar'),
           headers: {
             'Content-Type': 'application/json',
             if (sesion != null) 'Cookie': 'ialabhome_sesion=$sesion',
+            if (token.isNotEmpty) 'Authorization': 'Bearer $token',
           },
           body: jsonEncode({'nombre': nombreMovil}))
       .timeout(const Duration(seconds: 15));
+  if (r.statusCode == 401 && token.isNotEmpty && sesion == null) throw TokenMalo();
   if (r.statusCode == 401) throw FaltaClave();
   if (r.statusCode != 200) {
     throw Exception(tr('IALABHOME no ha querido emparejarlo (error ${r.statusCode}).'));

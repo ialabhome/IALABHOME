@@ -83,11 +83,21 @@ def entrar(ip: str, usuario: str, clave: str) -> str | None:
         if not ok:
             _fallos.setdefault(ip, []).append(time.time())
             return None
-        testigo = secrets.token_urlsafe(32)
-        ses = _sesiones()
-        ses[hashlib.sha256(testigo.encode()).hexdigest()] = time.time() + DURA
-        _guardar(ses)
-        return testigo
+        return _nueva_sesion()
+
+
+def nueva_sesion() -> str:
+    """Una sesión nueva (la que pide la tablet cuando se empareja con un token)."""
+    with _cerrojo:
+        return _nueva_sesion()
+
+
+def _nueva_sesion() -> str:
+    testigo = secrets.token_urlsafe(32)
+    ses = _sesiones()
+    ses[hashlib.sha256(testigo.encode()).hexdigest()] = time.time() + DURA
+    _guardar(ses)
+    return testigo
 
 
 def _sesiones() -> dict:

@@ -34,6 +34,7 @@ class AjustesActivity : Activity() {
     private lateinit var enVivo: TextView
     private lateinit var cNombre: EditText
     private lateinit var cCasa: EditText
+    private lateinit var cToken: EditText
     private lateinit var cUrl: EditText
     private lateinit var cZoom: EditText
     private lateinit var cSegundos: EditText
@@ -78,6 +79,8 @@ class AjustesActivity : Activity() {
         boton(Idioma.tr("Buscar la casa otra vez")) { buscar() }
         cNombre = campo(Idioma.tr("Nombre de esta tablet"), a.nombre.ifEmpty { Build.MODEL ?: Idioma.tr("Tablet") })
         cCasa = campo(Idioma.tr("Dirección de la casa (solo si no la encuentra sola)"), a.casa)
+        cToken = campo(Idioma.tr("Token de IALABHOME (solo si la casa pide contraseña)"), "")
+        nota(Idioma.tr("Se crea en IALABHOME, Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña."))
         boton(Idioma.tr("Usar esta dirección")) { aMano() }
 
         titulo(Idioma.tr("Qué enseña"))
@@ -181,6 +184,7 @@ class AjustesActivity : Activity() {
         val primeraVez = a.casa.isEmpty() && a.url.isEmpty()
         pintarCasa(Idioma.tr("Buscando tu casa en la red… (unos segundos)"))
         val nombre = cNombre.text.toString().trim().ifEmpty { Build.MODEL ?: Idioma.tr("Tablet") }
+        val token = cToken.text.toString().trim()
         Thread {
             val halladas = Casa.buscar()
             var dice = ""
@@ -190,10 +194,11 @@ class AjustesActivity : Activity() {
             else {
                 val h = halladas.firstOrNull { it.direccion == a.casa } ?: halladas[0]
                 elegida = h
-                dice = Casa.emparejar(a, h, nombre) ?: ""
+                dice = Casa.emparejar(a, h, nombre, token) ?: ""
             }
             mano.post {
                 buscando = false
+                if (dice == Casa.TOKEN_MALO) { pintarCasa(Idioma.tr("Ese token no vale: míralo en IALABHOME, Ajustes → Tokens de acceso.")); return@post }
                 if (dice == Casa.FALTA_CLAVE) { pedirClave(elegida!!, nombre); return@post }
                 if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }
                 pintarCasa(dice)
@@ -206,11 +211,13 @@ class AjustesActivity : Activity() {
     private fun aMano() {
         val texto = cCasa.text.toString()
         val nombre = cNombre.text.toString().trim().ifEmpty { Build.MODEL ?: Idioma.tr("Tablet") }
+        val token = cToken.text.toString().trim()
         pintarCasa(Idioma.tr("Llamando a esa dirección…"))
         Thread {
             val h = Casa.deTexto(texto)
-            val dice = if (h == null) Idioma.tr("En esa dirección no contesta ninguna IALABHOME.") else Casa.emparejar(a, h, nombre) ?: ""
+            val dice = if (h == null) Idioma.tr("En esa dirección no contesta ninguna IALABHOME.") else Casa.emparejar(a, h, nombre, token) ?: ""
             mano.post {
+                if (dice == Casa.TOKEN_MALO) { pintarCasa(Idioma.tr("Ese token no vale: míralo en IALABHOME, Ajustes → Tokens de acceso.")); return@post }
                 if (dice == Casa.FALTA_CLAVE) { pedirClave(h!!, nombre); return@post }
                 if (dice.isEmpty()) { rellenar(); Vigia.alDia(this) }; pintarCasa(dice)
             }

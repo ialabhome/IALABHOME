@@ -3286,5 +3286,11 @@
 "⤢ Más grande": "⤢ Maior",
 "⤡ Más pequeña": "⤡ Menor",
 "Con ella se entra a IALABHOME, también desde casa: sin contraseña, cualquiera que esté en tu wifi puede manejar la casa. El móvil y la tablet la piden una sola vez.": "Com ela se entra no IALABHOME, também de casa: sem senha, qualquer pessoa no seu wifi pode controlar a casa. O celular e o tablet pedem uma única vez.",
-"Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:": "Esta casa pede senha. Digite o usuário e a senha do IALABHOME:"
+"Esta casa pide contraseña. Escribe el usuario y la contraseña de IALABHOME:": "Esta casa pede senha. Digite o usuário e a senha do IALABHOME:",
+"Ese token no vale: míralo en IALABHOME, Ajustes → Tokens de acceso.": "Esse token não vale: confira em IALABHOME, Ajustes → Tokens de acesso.",
+"Esta casa pide contraseña: pon el usuario y la contraseña de IALABHOME ({}).": "Esta casa pede senha: coloque o usuário e a senha do IALABHOME ({}).",
+"Token (si la casa pide contraseña)": "Token (se a casa pedir senha)",
+"Se crea en IALABHOME: Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "É criado no IALABHOME: Ajustes → Tokens de acesso. Com ele não precisa de usuário nem senha.",
+"Token de IALABHOME (solo si la casa pide contraseña)": "Token do IALABHOME (só se a casa pedir senha)",
+"Se crea en IALABHOME, Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "É criado no IALABHOME, Ajustes → Tokens de acesso. Com ele não precisa de usuário nem senha."
 }
