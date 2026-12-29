@@ -698,10 +698,16 @@ Automatizacion analizarFrase(String texto, Instalacion casa,
     // la orden. La palabra lo dice.
     final siguienteEsDisparador = s.posicion + 1 < frase.segmentos.length &&
         empiezaPorDisparador(frase.segmentos[s.posicion + 1].texto);
-    final ultima = ps.isNotEmpty ? ps.last : '';
+    // EL TIEMPO NO CUENTA PARA SABER QUE PALABRA VA AL FINAL. «pir despacho off
+    // 5 minutos, apaga luz cocina»: el estado es «off» y los 5 minutos son su
+    // espera. Mirando la ultima palabra tal cual salia «minutos», el «off» se
+    // leia como la orden apagar, y con dos sensores de movimiento en casa los
+    // apagaba a los dos y la espera se quedaba sin usar. Con «5 min» funcionaba.
+    final psSinTiempo = palabras(sinDuracion(limpio));
+    final ultima = psSinTiempo.isNotEmpty ? psSinTiempo.last : '';
     final esEstadoAlFinal = verboEscrito != null &&
         verboEscrito == ultima &&
-        ps.length > 1 &&
+        psSinTiempo.length > 1 &&
         _estados.containsKey(verboEscrito) &&
         !siguienteEsDisparador &&
         s.posicion < frase.segmentos.length - 1;

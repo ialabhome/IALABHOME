@@ -190,6 +190,14 @@
     "iluminacao": "illuminance",
     "iluminação": "illuminance"
   },
+  "negacion": {
+    "_": "O que inverte uma situacao: «NAO ha movimento», «SEM movimento», «a porta NAO esta aberta».",
+    "nao": "si",
+    "sem": "si",
+    "nenhum": "si",
+    "nenhuma": "si",
+    "nunca": "si"
+  },
   "presencia": {
     "chegue": "llegar",
     "chega": "llegar",

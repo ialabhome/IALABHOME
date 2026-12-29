@@ -171,6 +171,13 @@
     "brightness": "illuminance",
     "ambient light": "illuminance"
   },
+  "negacion": {
+    "_": "What flips a situation: «NO motion», «WITHOUT motion», «the door is NOT open».",
+    "no": "si",
+    "not": "si",
+    "without": "si",
+    "never": "si"
+  },
   "presencia": {
     "arrives": "llegar",
     "arrive": "llegar",
