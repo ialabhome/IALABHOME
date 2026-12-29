@@ -1,87 +1,105 @@
 # IALABHOME
 
-Tu casa inteligente, fácil. Luces, enchufes, persianas, sensores, aire, cámaras, energía solar y avisos, con su pantalla, sus automatizaciones escritas en castellano, inglés y portugués, y un diagnóstico que dice qué falla y cómo arreglarlo. Funciona en local, sin nube; la nube es opcional.
+**English** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md)
 
-IALABHOME funciona de manera independiente, sin necesidad de Home Assistant. Si vienes de Home Assistant, puede importar tu casa desde una copia de seguridad.
+Your smart home, made easy. Lights, plugs, blinds, sensors, air conditioning, cameras, solar energy and notifications, with its own dashboard, automations written in plain English, Spanish or Portuguese, and diagnostics that tell you what's wrong and how to fix it. It runs locally, with no cloud; the cloud is optional.
 
-Aquí está **todo el código fuente**, para leerlo y auditarlo antes de instalar nada. La imagen instalable va aparte, en [Releases](../../releases).
+IALABHOME works on its own, without Home Assistant. If you come from Home Assistant, it can import your home from a backup.
 
-## Instalar
+This repository holds **all the source code**, so you can read and audit it before installing anything. The installable image is in [Releases](../../releases).
 
-### Con el USB (lo más fácil)
+## Install
 
-En [Releases](../../releases) está `IALABHOME-PC.img`. Instala Debian 13 y la casa encima, sola y sin tocar ficheros.
+### From the USB stick (easiest)
 
-**OJO: al instalar se BORRA TODO el disco del PC.** Úsalo en un PC que sea solo para la casa.
+[Releases](../../releases) has `IALABHOME-PC.img`. It installs Debian 13 with IALABHOME on top, on its own, without editing any files.
 
-Se graba con [Raspberry Pi Imager](https://www.raspberrypi.com/software/) («Usar personalizado») o [balenaEtcher](https://etcher.balena.io/), en un USB de 2 GB o más.
+**WARNING: installing ERASES the WHOLE disk of the PC.** Use a PC dedicated to the home.
+
+Write it with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) ("Use custom") or [balenaEtcher](https://etcher.balena.io/) to a USB stick of 2 GB or more.
 
 ```
-1. (Opcional) Abre ialabhome.txt con el Bloc de notas: wifi y contrasena. Con cable de red no hace falta.
-2. Enchufa el USB, enciende el PC y entra al menu de arranque (suele ser F7, F11, F12 o ESC)
-   y elige el USB. Sale un menu: "Instalar IALABHOME en este PC (BORRA TODO el disco)". Pulsa Enter.
-   Cuando el PC se reinicie, quita el USB. Si lo dejas puesto, el menu sale otra vez y a los 5 segundos
-   arranca solo lo instalado ("No instalar"): no se borra nada.
-   ¿Vienes de Home Assistant? Haz alli una copia de seguridad (Ajustes > Sistema > Copias de seguridad),
-   guarda el fichero .tar en OTRO USB y dejalo enchufado en el aparato al encenderlo. IALABHOME la
-   encuentra sola y, al acabar, te ofrece traer la casa entera.
-3. Se instala sola. Necesita internet. Tarda entre 15 y 40 minutos segun el aparato.
-4. Cuando acabe, desde el movil o el PC de casa abre:  http://ialabhome.local:8124
+1. (Optional) Open ialabhome.txt with Notepad: Wi-Fi and password. Not needed with a network cable.
+2. Plug in the USB stick, turn on the PC, open the boot menu (usually F7, F11, F12 or ESC)
+   and choose the USB stick. A menu appears: "Install IALABHOME on this PC (ERASES the whole disk)". Press Enter.
+   When the PC restarts, remove the USB stick. If you leave it in, the menu appears again and after 5 seconds
+   it boots the installed system ("Don't install"): nothing is erased.
+   Coming from Home Assistant? Make a backup there (Settings > System > Backups),
+   save the .tar file on ANOTHER USB stick and leave it plugged in when you turn the device on. IALABHOME
+   finds it and, when it finishes, offers to bring your whole home over.
+3. It installs on its own. It needs internet. It takes 15 to 40 minutes depending on the hardware.
+4. When it's done, from your phone or a PC at home open:  http://ialabhome.local:8124
 ```
 
-Usuario del aparato: `casa` (contraseña: la de `ialabhome.txt`). Hace falta un PC con arranque UEFI y 64 bits.
+Device user: `casa` (password: the one in `ialabhome.txt`). Requires a 64-bit PC with UEFI boot.
 
-### Desde este código
+### From source
 
-**Linux** (Debian 12/13, Ubuntu 24.04+, Linux Mint 22, Raspberry Pi OS de 64 bits):
+**Linux** (Debian 12/13, Ubuntu 24.04+, Linux Mint 22, Raspberry Pi OS 64-bit):
 
     sudo ZONA=Europe/Madrid sh linux/instalar.sh
 
-**Windows** (con Python 3.11+ y Node 20+): doble clic en `windows\IALABHOME.bat`.
+(`ZONA` is your time zone, for example `ZONA=Europe/London` or `ZONA=America/New_York`.)
 
-Más detalles en [LEEME.md](LEEME.md).
+**Windows** (with Python 3.11+ and Node 20+): double-click `windows\IALABHOME.bat`.
 
-## Cómo está hecho
+More details (in Spanish) in [LEEME.md](LEEME.md).
 
-| Carpeta | Qué es |
+## Writing automations
+
+The phrase engine likes short, direct sentences, the way you'd jot down a quick note: which device, what state, how long, and what to do. No filler words needed. If it doesn't understand something, it tells you instead of guessing.
+
+    hall motion on turn on hall light
+    pir office off 5 minutes turn off kitchen light
+    front door open turn on hall light
+    8:00 open bedroom blind
+    living room temperature above 26 turn on living room ac
+
+Use the device names as they appear in your home.
+
+## How it's built
+
+| Folder | What it is |
 |---|---|
-| `ialabhome.py` | El arranque: carga la casa, las integraciones y la web. |
-| `home/` | El núcleo en Python: aparatos, autos, panel, energía, avisos, diagnóstico y cada integración. |
-| `home/motor_hass.py`, `puente_motor/` | El motor de integraciones: usa las integraciones de Home Assistant por dentro, sin que el usuario vea Home Assistant. |
-| `escritas/` | El motor de frases (Dart): interpreta automatizaciones escritas en lenguaje natural, tal y como hablamos: «Si hay movimiento en el recibidor, enciende la luz». Su arquitectura está inspirada en la filosofía de programación de COBOL: leer, identificar, clasificar, interpretar y ejecutar mediante reglas deterministas. Funciona completamente offline, sin depender de modelos de IA generativa. Su vocabulario se encuentra en escritas/vocabulario/. Cambia el lenguaje de programación, pero la filosofía sigue siendo la misma: lógica, precisión y resultados predecibles. |
-| `web/` | La pantalla: panel, editor, ajustes, tablet de pared, plano y la versión en inglés y portugués (`web/idiomas/`). |
-| `broker/` | El servidor MQTT propio (Node). |
-| `zigbee/` | Zigbee2MQTT, para el coordinador Zigbee por USB o por red. |
-| `mapas/inversores/` | Los registros de cada inversor (Deye, Sofar, Pylontech, INVT…) para leerlos por Modbus. |
-| `linux/`, `windows/` | Instaladores y servicios. |
-| `apps/movil/` | La app del móvil (Flutter): panel, avisos y voz. |
-| `apps/tablet/` | La app de la tablet de pared (Android, Kotlin). |
-| `tests/` | Las pruebas, con simuladores de red e inversor. No necesitan aparatos reales. |
+| `ialabhome.py` | Startup: loads the home, the integrations and the web interface. |
+| `home/` | The Python core: devices, automations, dashboard, energy, notifications, diagnostics and each integration. |
+| `home/motor_hass.py`, `puente_motor/` | The integration engine: it uses Home Assistant integrations internally, without the user ever seeing Home Assistant. |
+| `escritas/` | The phrase engine (Dart): it interprets automations written in natural language. Its architecture is inspired by the COBOL programming philosophy: read, identify, classify, interpret and execute with deterministic rules. It works completely offline, without generative AI. Its vocabulary is in `escritas/vocabulario/`. The language changes, but the philosophy stays the same: logic, precision and predictable results. |
+| `web/` | The interface: dashboard, editor, settings, wall tablet, floor plan, and the English and Portuguese versions (`web/idiomas/`). |
+| `broker/` | Its own MQTT server (Node). |
+| `zigbee/` | Zigbee2MQTT, for a USB or network Zigbee coordinator. |
+| `mapas/inversores/` | The registers of each inverter (Deye, Sofar, Pylontech, INVT…) to read them over Modbus. |
+| `linux/`, `windows/` | Installers and services. |
+| `apps/movil/` | The phone app (Flutter): dashboard, notifications and voice. |
+| `apps/tablet/` | The wall tablet app (Android, Kotlin). |
+| `tests/` | The tests, with network and inverter simulators. No real devices needed. |
 
-Integraciones propias en `home/`: Zigbee (`z2m.py`, `buscar_zigbee.py`), Tuya local (`tuya_lan.py`), Broadlink (`broadlink_ir.py`), Midea (`midea.py`), Sonoff/eWeLink (`ewelink.py`, `sonoff.py`), Philips Hue (`hue.py`), cámaras ONVIF (`onvif.py`, `camaras.py`), inversores por Modbus y Voltronic (`inversor.py`, `modbus.py`, `voltronic.py`), SolarAssistant (`solar_assistant.py`), estaciones meteorológicas (`estacion.py`), Alexa (`alexa.py`), Telegram (`avisos.py`) y voz (`voz.py`).
+Built-in integrations in `home/`: Zigbee (`z2m.py`, `buscar_zigbee.py`), local Tuya (`tuya_lan.py`), Broadlink (`broadlink_ir.py`), Midea (`midea.py`), Sonoff/eWeLink (`ewelink.py`, `sonoff.py`), Philips Hue (`hue.py`), ONVIF cameras (`onvif.py`, `camaras.py`), inverters over Modbus and Voltronic (`inversor.py`, `modbus.py`, `voltronic.py`), SolarAssistant (`solar_assistant.py`), weather stations (`estacion.py`), Alexa (`alexa.py`), Telegram (`avisos.py`) and voice (`voz.py`).
 
-## Pruebas
+The code itself (names, comments) is written in Spanish.
+
+## Tests
 
     pip install -r requirements.txt pytest
     python -m pytest tests
 
-## Lo que no está en este repositorio
+## Not in this repository
 
-- **Las APK y la imagen del USB:** se generan desde este código y van en [Releases](../../releases).
-- **`home/tuya_nube/motor/`:** la firma de la nube de Tuya usa una librería de Tuya con copyright propio, que no se puede repartir. Sin ella IALABHOME funciona igual con Tuya en local; solo falta la cuenta de la nube de Tuya.
-- **Las claves de firma de las apps:** cada uno firma las suyas.
+- **The APKs and the USB image:** they are built from this code and published in [Releases](../../releases).
+- **`home/tuya_nube/motor/`:** the Tuya cloud signature uses a Tuya library with its own copyright, which cannot be redistributed. Without it IALABHOME works the same with local Tuya; only the Tuya cloud account is missing.
+- **The app signing keys:** everyone signs their own.
 
 ## Manual
 
-- [Español](manual/IALABHOME-Espanol.pdf)
 - [English](manual/IALABHOME-English.pdf)
+- [Español](manual/IALABHOME-Espanol.pdf)
 - [Português (Brasil)](manual/IALABHOME-Portugues-Brasil.pdf)
-- [Los tres idiomas en un PDF](manual/IALABHOME-3-idiomas.pdf)
+- [All three languages in one PDF](manual/IALABHOME-3-idiomas.pdf)
 
-## Licencia
+## License
 
-Copyright (C) 2026 los autores de IALABHOME.
+Copyright (C) 2026 the IALABHOME authors.
 
-IALABHOME es software libre bajo la **GPL-3.0** (texto completo en [LICENSE](LICENSE)): se puede usar gratis, copiar, estudiar y mejorar. Quien lo reparta, cambiado o no, tiene que mantener este aviso de autoría y entregar el código con la misma licencia: no se puede presentar como obra propia ni cerrarlo. Se ofrece sin ninguna garantía.
+IALABHOME is free software under the **GPL-3.0** (full text in [LICENSE](LICENSE)): you can use it for free, copy it, study it and improve it. Anyone who distributes it, modified or not, must keep this authorship notice and provide the source code under the same license: it cannot be presented as their own work or made closed-source. It comes with no warranty.
 
-Las piezas de otros que usa, cada una con su licencia, están en [LICENCIAS.md](LICENCIAS.md).
+The third-party components it uses, each with its own license, are listed in [LICENCIAS.md](LICENCIAS.md).
