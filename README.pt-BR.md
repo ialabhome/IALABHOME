@@ -52,8 +52,8 @@ A partir da versão 2026.12.31, o IALABHOME se atualiza em **Ajustes → Atualiz
 Versões anteriores: execute isto uma única vez no computador da casa (mantém todos os seus dados):
 
 ```sh
-curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2026.12.31.tar.gz | tar xz -C /tmp
-sudo sh /tmp/IALABHOME-2026.12.31/linux/instalar.sh
+curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2026.12.31.1.tar.gz | tar xz -C /tmp
+sudo sh /tmp/IALABHOME-2026.12.31.1/linux/instalar.sh
 ```
 
 ## Como escrever automações

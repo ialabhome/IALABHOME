@@ -15,10 +15,6 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-try:
-    from . import satelite          # pieza aparte: solo en las casas que la tienen puesta
-except ImportError:
-    satelite = None
 from . import acceso, config, ensenar
 from .motor import Casa
 
@@ -467,8 +463,6 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 from . import movil
 
                 return self._json(movil.avisos(int((q.get("desde") or ["0"])[0] or 0)))
-            if u.path.startswith("/api/voz/satelite") and satelite is not None:
-                return satelite.pide(self, casa, u.path)
             if u.path == "/api/voz/preguntas":
                 from . import consulta
                 return self._json({"ok": True, "preguntas": consulta.leer_preguntas()})
@@ -1808,8 +1802,6 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                     return self._json({"ok": True})
                 except Exception as exc:
                     return self._json({"ok": False, "error": str(exc)}, 400)
-            if u.path.startswith("/api/voz/satelite") and satelite is not None:
-                return satelite.manda(self, casa, u.path, datos)
             if u.path == "/api/orden":              # «enciende la luz del salón», escrito o dictado en la app
                 from . import orden_escrita
                 try:
