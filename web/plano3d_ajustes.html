@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/icono.png">
+<title>IALABHOME · ajustes del Floorplan</title>
+<link rel="stylesheet" href="/estilo.css?v=20261219e">
+<script src="/tema.js?v=4"></script>
+<link rel="stylesheet" href="/mdi/css/materialdesignicons.min.css">
+<script src="/idioma.js?v=2"></script>
+<style>
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:grid;grid-template:"arriba arriba arriba" auto "util dibujo panel" 1fr / 92px 1fr 340px;background:#0a1220;color:#e8eef6;font:15px/1.4 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+#arriba{grid-area:arriba;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0e1a2c;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+#arriba h1{font-size:17px;margin:0 auto 0 6px;font-weight:650}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 14px;border-radius:11px;border:1px solid #ffffff1f;background:#16243a;cursor:pointer;text-decoration:none;color:inherit}
+.b:hover{border-color:#5eead4}.b:disabled{opacity:.4;cursor:default}.b.si{background:#5eead4;color:#06281f;border-color:#5eead4;font-weight:650}.b.mal{border-color:#f8717166;color:#fecaca}.b.ancho{width:100%}
+#util{grid-area:util;display:flex;flex-direction:column;gap:6px;padding:10px 8px;background:#0c1728;border-right:1px solid #ffffff14;overflow:auto}
+#util button{display:grid;place-items:center;gap:3px;padding:9px 2px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;font-size:12px;line-height:1.15;text-align:center}
+#util button .mdi{font-size:23px}#util button:hover{background:#ffffff0d}#util button[aria-pressed=true]{background:#5eead421;border-color:#5eead4;color:#b9fff0}
+#dibujo{grid-area:dibujo;position:relative;overflow:hidden;min-height:0}
+#plano{width:100%;height:100%;display:block;touch-action:none;background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0/22px 22px;user-select:none}
+#plano.pone{cursor:crosshair}#tresd{position:absolute;inset:0;width:100%;height:100%;border:0;background:#10151b}#tresd[hidden]{display:none}
+#ayuda{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:92%;padding:9px 16px;border-radius:12px;background:#0a1220e6;border:1px solid #ffffff1f;font-size:14px;pointer-events:none;text-align:center}#ayuda.mal{background:#7b2c2c}#ayuda:empty{display:none}
+#panel{grid-area:panel;overflow:auto;padding:14px 16px 40px;background:#0e1a2c;border-left:1px solid #ffffff14}
+#panel h2{font-size:16px;margin:4px 0 12px;display:flex;align-items:center;gap:8px;color:#e8eef6}#panel h3{font-size:13px;margin:20px 0 8px;color:#9fb0c3;font-weight:650}
+.c{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;margin:9px 0}.c>span:first-child{color:#b9c7d8;font-size:14px}
+.c input:not([type=checkbox]):not([type=color]):not([type=range]),.c select{width:100%;box-sizing:border-box;min-height:38px;padding:7px 10px;border-radius:9px;border:1px solid #ffffff24;background:#0a1220}
+.c input[type=range]{width:100%;accent-color:#5eead4}.c input[type=checkbox]{width:20px;height:20px;accent-color:#5eead4;justify-self:start}.c .dos{display:flex;gap:8px;align-items:center}.c input[type=color]{width:48px;height:36px;padding:2px;border-radius:9px;border:1px solid #ffffff24;background:#0a1220}
+.fila2{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.fila2 .b{flex:1}
+.lista button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;margin:4px 0;border-radius:10px;border:1px solid #ffffff14;background:#13213610;cursor:pointer}.lista button:hover{border-color:#5eead4}.lista .mdi{font-size:19px;color:#5eead4}
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cat .b{font-size:13.5px;padding:8px}.cat .si{outline:2px solid #5eead4}
+.iconos{display:flex;flex-wrap:wrap;gap:5px}.iconos button{width:36px;height:36px;border-radius:9px;border:1px solid #ffffff1c;background:#0a1220;cursor:pointer;font-size:20px;padding:0}.iconos button[aria-pressed=true]{border-color:#5eead4;color:#5eead4}
+p.d{color:#9fb0c3;font-size:13.5px;margin:8px 0}
+svg text{pointer-events:none;font-family:system-ui;fill:#1b2430;text-anchor:middle}.sala{cursor:pointer;stroke:#0000}.sala.sel{stroke:#0d9488;stroke-width:3}.muro{fill:#f3efe6;stroke:#3b4757;stroke-width:.8;pointer-events:none}
+.mue{cursor:move;fill:#c69a6ddd;stroke:#5b3f25;stroke-width:1}.sel .mue,.sel .hue{stroke:#14b8a6;stroke-width:3}.hue{cursor:move}.ap{cursor:move}.ap div{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#0a1222;color:#e2e8f0;border:1.5px solid #ffffff66;box-sizing:border-box}.ap.luz div{background:#fbbf24;color:#1c1203;border-color:#fde68a}.ap.sel div{outline:3px solid #14b8a6}
+@media(max-width:820px){body{grid-template:"arriba" auto "dibujo" 1fr "util" auto "panel" 38dvh / 100%}#util{flex-direction:row;border:0;border-top:1px solid #ffffff14;padding:6px}#util button{min-width:70px}#panel{border:0;border-top:1px solid #ffffff14}#arriba h1{display:none}#ayuda{bottom:8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="arriba">
+  <a class="b" id="atras" href="/ajustes.html"><i class="mdi mdi-arrow-left"></i>Ajustes</a>
+  <h1>Ajustes del Floorplan</h1>
+  <button class="b" id="deshacer" title="Deshacer" aria-label="Deshacer"><i class="mdi mdi-undo"></i></button>
+  <button class="b" id="rehacer" title="Rehacer" aria-label="Rehacer"><i class="mdi mdi-redo"></i></button>
+  <button class="b" id="ver"><i class="mdi mdi-cube-outline"></i><span>Ver en 3D</span></button>
+  <button class="b si" id="guardar" disabled>Guardar</button>
+</div>
+<div id="util"></div>
+<div id="dibujo"><svg id="plano"></svg><iframe id="tresd" title="3D" hidden></iframe><div id="ayuda" role="status"></div></div>
+<div id="panel"></div>
+<datalist id="aparatos"></datalist>
+<script src="/plano3d_ajustes.js?v=2"></script>
+</body>
+</html>

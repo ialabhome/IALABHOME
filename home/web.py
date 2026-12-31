@@ -15,6 +15,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+try:
+    from . import satelite          # pieza aparte: solo en las casas que la tienen puesta
+except ImportError:
+    satelite = None
 from . import acceso, config, ensenar
 from .motor import Casa
 
@@ -450,6 +454,10 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 from . import tablet
 
                 return self._json({"tablets": tablet.tablets(), "hay_apk": tablet.apk().is_file(), "panel": tablet.panel()})
+            if u.path == "/api/actualizar":
+                from . import actualizar
+
+                return self._json(actualizar.ficha())
             if u.path == "/api/movil":
                 from . import integraciones, movil
 
@@ -459,6 +467,8 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 from . import movil
 
                 return self._json(movil.avisos(int((q.get("desde") or ["0"])[0] or 0)))
+            if u.path.startswith("/api/voz/satelite") and satelite is not None:
+                return satelite.pide(self, casa, u.path)
             if u.path == "/api/voz/preguntas":
                 from . import consulta
                 return self._json({"ok": True, "preguntas": consulta.leer_preguntas()})
@@ -954,6 +964,29 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                     return self._json({"ok": True, "hecho": hecho})
                 except (ValueError, KeyError, OSError) as exc:
                     return self._json({"ok": False, "error": str(exc)}, 400)
+            if u.path in ("/api/plano3d/obra", "/api/plano3d/guardar", "/api/plano3d/volver"):      # Ajustes del Floorplan en 3D
+                try:
+                    from . import plano3d_ajustes as pa
+                except ImportError:
+                    return self._json({"ok": False, "error": "a este equipo le faltan las librerías para el 3D"}, 400)
+                try:
+                    if u.path.endswith("obra"):
+                        return self._json(pa.obra(datos.get("plano"), datos.get("op")))
+                    if u.path.endswith("guardar"):
+                        return self._json(pa.guardar(datos.get("id"), datos.get("plano")))
+                    return self._json(pa.volver(datos.get("id"), datos.get("cual")))
+                except pa.NoSePuede as exc:
+                    return self._json({"ok": False, "error": str(exc)}, 400)
+            if u.path == "/api/plano3d":                            # un Floorplan a 3D; no guarda el panel
+                try:
+                    from . import plano3d
+                except ImportError:
+                    return self._json({"ok": False, "error": "a este equipo le faltan las librerías para el 3D"}, 400)
+                t = datos.get("tarjeta")
+                if not isinstance(t, dict) or t.get("type") != "picture-elements":
+                    return self._json({"ok": False, "error": "esa tarjeta no es un Floorplan"}, 400)
+                r = plano3d.crear(t, casa.todo())
+                return self._json(r, 200 if r["ok"] else 400)
             if u.path in ("/api/hass/abrir", "/api/hass/importar", "/api/hass/usb"):
                 from . import importar_hass
 
@@ -1338,6 +1371,23 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
 
                 threading.Timer(1.0, salir).start()
                 return None
+            if u.path == "/api/actualizar":
+                from . import actualizar, config as _cfg
+
+                que = datos.get("que")
+                try:
+                    if que == "buscar":
+                        return self._json(actualizar.buscar())
+                    if que in ("poner", "volver"):
+                        return self._json({"ok": True} if actualizar.en_marcha(casa, que) else {"ok": False, "error": "ya hay una actualización en marcha"})
+                    if que == "ajustes" and datos.get("modo") in actualizar.MODOS:
+                        c = _cfg.leer()
+                        c["actualizaciones"], c["actualizar_hora"] = datos["modo"], min(23, max(0, int(datos.get("hora", 4))))
+                        _cfg.guardar(c)
+                        return self._json(actualizar.ficha())
+                except (actualizar.NoSePuede, TypeError, ValueError) as exc:
+                    return self._json({"ok": False, "error": str(exc)}, 400)
+                return self._json({"ok": False, "error": "no sé hacer eso"}, 400)
             if u.path == "/api/plano/imagen":
                 # el creador de planos manda el dibujo ya hecho (y la luz de cada habitación) como PNG
                 import base64
@@ -1758,6 +1808,8 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                     return self._json({"ok": True})
                 except Exception as exc:
                     return self._json({"ok": False, "error": str(exc)}, 400)
+            if u.path.startswith("/api/voz/satelite") and satelite is not None:
+                return satelite.manda(self, casa, u.path, datos)
             if u.path == "/api/orden":              # «enciende la luz del salón», escrito o dictado en la app
                 from . import orden_escrita
                 try:

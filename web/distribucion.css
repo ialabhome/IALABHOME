@@ -165,3 +165,6 @@ html[data-distribucion=panoramica] main .serie .gr-lienzo{border-bottom:1px soli
 html[data-distribucion=panoramica] main .serie .gr-lienzo svg{border-bottom:none}
 html[data-distribucion]:not([data-distribucion=""]) main .tarjeta:has(>.serie){outline:none;border:1px solid var(--borde)}
 html[data-distribucion]:not([data-distribucion=""]) main .tarjeta:has(>.serie) h2{color:var(--texto);text-transform:none;font-size:16px;letter-spacing:0}
+
+/* con todos los iconos, el menú y los botones siguen cabiendo en una línea en pantallas de 1920 */
+@media (min-width:1700px) and (max-width:2100px){html[data-distribucion]:not([data-distribucion=lateral]) nav#vistas button{padding-left:10px;padding-right:10px}}

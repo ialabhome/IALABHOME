@@ -45,6 +45,17 @@ Device user: `casa` (password: the one in `ialabhome.txt`). Requires a 64-bit PC
 
 More details (in Spanish) in [LEEME.md](LEEME.md).
 
+## Updates
+
+From version 2026.12.31 on, IALABHOME updates itself: **Settings → Updates**. It downloads from here only the files that changed, checks each one, and if the new version does not start it goes back to the previous one by itself. Your home data is never touched. You choose whether it tells you, installs at a set time or does not check at all.
+
+Older versions: run this once on the home computer (it keeps all your data):
+
+```sh
+curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2026.12.31.tar.gz | tar xz -C /tmp
+sudo sh /tmp/IALABHOME-2026.12.31/linux/instalar.sh
+```
+
 ## Writing automations
 
 The phrase engine likes short, direct sentences, the way you'd jot down a quick note: which device, what state, how long, and what to do. No filler words needed. If it doesn't understand something, it tells you instead of guessing.

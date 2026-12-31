@@ -43,6 +43,17 @@ Usuario del aparato: `casa` (contraseña: la de `ialabhome.txt`). Hace falta un 
 
 Más detalles en [LEEME.md](LEEME.md).
 
+## Actualizaciones
+
+Desde la versión 2026.12.31, IALABHOME se actualiza desde **Ajustes → Actualizaciones**. Baja de aquí solo los ficheros que han cambiado, comprueba cada uno y, si la versión nueva no arranca, vuelve sola a la de antes. Los datos de la casa no se tocan. Tú eliges si te avisa, si se pone sola a una hora o si no mira.
+
+Versiones anteriores: ejecuta esto una sola vez en el equipo de la casa (conserva todos tus datos):
+
+```sh
+curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2026.12.31.tar.gz | tar xz -C /tmp
+sudo sh /tmp/IALABHOME-2026.12.31/linux/instalar.sh
+```
+
 ## Cómo escribir las automatizaciones
 
 Al motor de frases le gustan las frases cortas y secas, como una nota rápida: qué aparato, qué estado, cuánto tiempo y qué hacer. Sin palabras de relleno. Si no entiende algo, lo dice en vez de adivinar.

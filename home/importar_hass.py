@@ -88,6 +88,9 @@ def _clave_aes(clave: str) -> bytes:
 _STORAGE_FUERA = re.compile(r"^(auth.*|onboarding|http.*|cloud|hassio|backup|trace\..*|core\.uuid|core\.analytics)$")
 
 
+_IMAGEN = re.compile(r"\.(svg|png|jpe?g|webp|gif)$", re.I)
+
+
 def _quiero(nombre: str) -> str | None:
     """Ruta relativa (sin «data/») si este fichero de la copia hace falta; None si no."""
     n = nombre.lstrip("./")
@@ -106,6 +109,8 @@ def _quiero(nombre: str) -> str | None:
         return r
     if r.startswith("custom_components/smartir/codes/") and r.endswith(".json"):
         return r
+    if r.startswith("www/") and not r.startswith("www/community/") and _IMAGEN.search(r):      # los dibujos del Floorplan
+        return r
     if r.startswith("zigbee2mqtt/") and "/log/" not in r and ".tmp." not in r and not r.endswith(".log"):
         return r
     return None
@@ -118,7 +123,7 @@ def _sacar(tar: tarfile.TarFile, destino: Path) -> int:
             continue
         nombre = m.name.lstrip("./")
         r = _quiero(nombre if nombre.startswith("data/") else "data/" + nombre)   # share.tar: sin «data/»
-        if not r:
+        if not r or (r.startswith("www/") and m.size > 40_000_000):
             continue
         f = destino / r
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -370,6 +375,25 @@ def _panel() -> dict | None:
     return y if isinstance(y, dict) and y.get("views") else None
 
 
+def _floorplans() -> int:
+    from .plano3d_buscar import tarjetas
+
+    return len(tarjetas(_panel() or {}))
+
+
+def _dibujos(panel: dict) -> int:
+    """Copia a datos/local las imágenes que nombra el panel (/local/…): sin ellas el Floorplan saldría vacío."""
+    n, origen, destino = 0, (extraido() / "www").resolve(), (config.DATOS / "local").resolve()
+    for r in set(re.findall(r"/local/([^\"?#]+)", json.dumps(panel, ensure_ascii=False))):
+        r = urllib.parse.unquote(r)
+        de, a = (origen / r).resolve(), (destino / r).resolve()
+        if origen in de.parents and destino in a.parents and _IMAGEN.search(r) and de.is_file():
+            a.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(de, a)
+            n += 1
+    return n
+
+
 def _del_almacen() -> dict[str, dict]:
     """Dominio de HASS → paquete libre del almacén que lo sustituye (lo que IALABHOME ya trae va primero)."""
     try:
@@ -470,6 +494,7 @@ def resumen() -> dict:
             "entidades": len([e for e in ents if not e.get("disabled_by")]),
             "autos": len(au["autos"]), "scripts": len(au["scripts"]),
             "pestanas": len(panel.get("views") or []) if isinstance(panel, dict) else 0,
+            "floorplans": _floorplans(),
             "zigbee": zigbee, "zigbee_red": z2m,
             "trae": trae,
             **_clasificar(_perdido(ents, aps, entradas, au["autos"], panel)),
@@ -835,6 +860,8 @@ def importar(encender_autos: bool = True, prueba: bool = False, tuya: dict | Non
     panel = _panel()
     if isinstance(panel, dict) and panel.get("views"):
         escribe("panel.json", panel)
+        if n := _dibujos(panel):
+            hecho.append(f"{n} imágenes del panel (Floorplan)")
         (config.DATOS / "panel.json").write_text(json.dumps(panel, ensure_ascii=False, indent=1), encoding="utf-8")
         hecho.append(f"Panel con {len(panel['views'])} pestañas")
     hecho.append(f"{len([a for a in aps if a.get('entry_type') != 'service'])} aparatos y {len(ents)} entidades con sus nombres")

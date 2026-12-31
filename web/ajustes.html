@@ -196,7 +196,12 @@
     <div class="bloque" id="plano">
       <p class="d">Haz el plano de tu casa con una foto o un dibujo de la planta. Después dibuja cada habitación encima: el plano se ilumina con las luces encendidas, enseña la temperatura y el consumo, y al tocar una habitación se acerca y salen sus aparatos.</p>
       <p class="d" id="pl-estado"></p>
-      <div class="fila"><a class="primario" id="pl-ir" href="/#plano-nuevo" style="text-decoration:none;display:inline-block;padding:9px 16px;border-radius:10px">Hacer el plano</a></div>
+      <div class="fila"><a class="primario" id="pl-ir" href="/#plano-nuevo" style="text-decoration:none;display:inline-block;padding:9px 16px;border-radius:10px;background:var(--acento);color:#06251d;font-weight:700">Hacer el plano</a></div>
+      <div id="pl-3d" hidden>
+        <h3>Pasar el plano a 3D</h3>
+        <p class="d">Tu casa en 3D, con sus luces y sensores, a partir del dibujo que ya tienes. Aviso: puede fallar, depende de cómo esté hecho el dibujo. El original no se toca y puedes volver a él cuando quieras.</p>
+        <div id="pl-3d-lista"></div>
+      </div>
       <script>
         // ¿ya hay un plano? entonces el botón lleva a dibujar sus habitaciones
         fetch("/api/panel").then(r => r.json()).then(p => {
@@ -222,6 +227,15 @@
     <div class="bloque" id="almacen">
       <p class="d">Integraciones que se instalan aparte, como los programas de un móvil. Solo se instalan las que tienen licencia libre (también las librerías que usan). Una vez instalada sale arriba, con las demás, para ponerle sus datos.</p>
       <div id="alm-lista"></div>
+    </div>
+    <div class="bloque">
+      <h3>Actualizaciones</h3>
+      <p class="d">Pone la versión nueva de IALABHOME sin instalar nada otra vez. Tus aparatos, autos, planos y contraseñas no se tocan. Si la nueva no arrancara bien, vuelve sola a la de antes.</p>
+      <p class="d" id="act-estado"></p>
+      <ul class="d" id="act-nuevo" style="margin:6px 0 0;padding-left:20px"></ul>
+      <div class="fila"><button class="primario" id="act-poner" hidden>Actualizar</button><button id="act-buscar">Buscar ahora</button><button id="act-volver" hidden>Volver a la versión de antes</button><span class="msg" id="mact"></span></div>
+      <label class="c">Cuando haya una nueva<select id="act-modo"><option value="avisar">Avisarme</option><option value="solas">Ponerla sola</option><option value="no">No mirar</option></select></label>
+      <label class="c" id="act-hora-l" hidden>A qué hora ponerla<select id="act-hora"></select></label>
     </div>
     <div class="bloque">
       <h3>Aplicar cambios</h3>
@@ -954,7 +968,7 @@ const AJ_ICONOS = [["plano", "floor-plan"], ["token", "key-variant"], ["movil", 
   ["aparato nuevo", "plus-circle-outline"], ["dispositiv", "devices"], ["avanzad", "tune-variant"], ["almacen", "store-outline"],
   ["energ", "solar-power-variant-outline"], ["tiempo", "weather-partly-cloudy"], ["aviso", "bell-outline"], ["servicios externos", "cloud-outline"],
   ["seguridad", "cctv"], ["camara", "cctv"], ["clima", "thermostat"], ["luz", "lightbulb-outline"], ["luces", "lightbulb-outline"],
-  ["voz", "microphone-outline"], ["red", "lan"], ["aplicar", "restart"], ["salud", "heart-pulse"], ["apagar", "power"],
+  ["voz", "microphone-outline"], ["red", "lan"], ["actualizacion", "update"], ["aplicar", "restart"], ["salud", "heart-pulse"], ["apagar", "power"],
   ["anadir integracion", "puzzle-plus-outline"], ["integracion", "puzzle-outline"], ["casa", "home-outline"]];
 function indiceAjustes() {
   const caja = document.getElementById("ajustes"), menu = document.getElementById("aj-menu"), res = document.getElementById("aj-res");
@@ -1502,6 +1516,30 @@ async function arrancar() {
     } catch (e) { msg("msalud", e.message); }
   };
   $("salud-ya").onclick = () => salud(true); salud(false);
+  // actualizaciones
+  for (let h = 0; h < 24; h++) $("act-hora").append(Object.assign(el("option", null, `${h}:00`), { value: h }));
+  const actPinta = (r) => {
+    const v = r.version || "—";
+    $("act-estado").textContent = r.nueva ? `Hay una versión nueva: ${r.nueva}. Tienes la ${v}.` : r.mirado ? `Tienes la última versión (${v}).` : `Tienes la versión ${v}.`;
+    if (r.fase === "vuelta" && r.rota) $("act-estado").textContent += ` La ${r.rota} se quitó: ${r.motivo}.`;
+    const n = r.novedades || {}, l = n[window.idiomaActual?.() || localStorage.getItem("ialabhome_idioma") || "es"] || n.es || []; $("act-nuevo").replaceChildren(...l.map((x) => el("li", null, x)));
+    $("act-poner").hidden = !r.nueva; $("act-volver").hidden = r.anterior == null; $("act-modo").value = r.modo; $("act-hora").value = r.hora; $("act-hora-l").hidden = r.modo !== "solas";
+    for (const b of ["act-poner", "act-buscar", "act-volver"]) $(b).disabled = r.marcha.va;
+  };
+  const actLee = async () => { const r = await (await fetch("/api/actualizar")).json(); actPinta(r); return r; };
+  const actSigue = async (era) => {                       // mientras trabaja y mientras reinicia: hasta que vuelve con la otra versión
+    for (let i = 0; i < 900; i++) {
+      await new Promise((s) => setTimeout(s, 1500));
+      try { const r = await actLee(); if (r.marcha.error) return msg("mact", r.marcha.error); if (r.marcha.va) { msg("mact", r.marcha.texto, true); continue; } if (r.version !== era) { msg("mact", `Hecho: ya tienes la ${r.version || "de antes"}.`, true); return setTimeout(() => location.reload(), 2500); } }
+      catch (_) { msg("mact", "Reiniciando… la página vuelve sola.", true); }
+    }
+  };
+  const actHaz = (que, pregunta) => async () => { if (!confirm(pregunta)) return; try { const era = (await actLee()).version; await post("/api/actualizar", { que }); msg("mact", "Empezando…", true); actSigue(era); } catch (e) { msg("mact", e.message); } };
+  $("act-poner").onclick = actHaz("poner", "¿Actualizar ahora? La casa se reinicia al acabar: unos segundos sin pantalla ni autos.");
+  $("act-volver").onclick = actHaz("volver", "¿Volver a la versión de antes? La casa se reinicia: unos segundos sin pantalla ni autos.");
+  $("act-buscar").onclick = async () => { msg("mact", "Mirando…", true); try { const r = await post("/api/actualizar", { que: "buscar" }); actPinta(r); msg("mact", r.nueva ? "" : "Ya tienes la última.", true); } catch (e) { msg("mact", e.message); } };
+  $("act-modo").onchange = $("act-hora").onchange = async () => { try { actPinta(await post("/api/actualizar", { que: "ajustes", modo: $("act-modo").value, hora: +$("act-hora").value })); msg("mact", "Guardado.", true); } catch (e) { msg("mact", e.message); } };
+  actLee().then((r) => { if (r.marcha.va) actSigue(r.version); }).catch(() => {});
   $("pc-reiniciar").onclick = alPc("reiniciar", "¿Reiniciar el PC de la casa?\n\nTarda uno o dos minutos en volver.", "Reiniciando el PC… la página vuelve sola en un par de minutos.");
   $("reiniciar").onclick = async () => {
     try { await post("/api/reiniciar"); msg("mr", "Reiniciando… la página vuelve sola.", true); setTimeout(() => location.reload(), 9000); }
@@ -1862,6 +1900,7 @@ function pintarResumenHass(r) {
   const ul = el("ul");
   for (const t of [`${r.aparatos} aparatos (${r.entidades} entidades) con sus nombres`, `${r.autos} autos y ${r.scripts} scripts`,
                    r.pestanas ? `Panel con ${r.pestanas} pestañas` : "Sin panel guardado (IALABHOME hará uno)",
+                   ...(r.floorplans ? ["Tu Floorplan original, tal cual"] : []),
                    r.zigbee_red ? `Red Zigbee con ${r.zigbee} aparatos emparejados (no hay que volver a emparejarlos)` : "Sin Zigbee2MQTT"])
     ul.append(el("li", null, t));
   res.append(ul);
@@ -1944,6 +1983,37 @@ function pintarResumenHass(r) {
   };
 }
 traerHass();
+
+// Plano → 3D: cada plano del panel, en 3D o como el original. Lo original no se cambia nunca (solo se pone o se quita «ver3d»)
+async function planoA3D() {
+  const leer = async () => { const p = await (await fetch("/api/panel")).json(); return p.panel || p; };
+  const busca = (o, vista, fuera = []) => { if (Array.isArray(o)) o.forEach((x) => busca(x, vista, fuera)); else if (o && typeof o === "object") { if (o.type === "picture-elements") { if (o.image) fuera.push({ c: o, vista }); } else Object.values(o).forEach((x) => busca(x, vista, fuera)); } return fuera; };
+  const planos = (p) => (p.views || []).flatMap((v) => busca(v, v.title || "Plano"));
+  const lista = $("pl-3d-lista"), hay = planos(await leer());
+  $("pl-3d").hidden = !hay.length; lista.innerHTML = "";
+  const en3d = hay.some((x) => x.c.ver3d); $("pl-ir").parentElement.hidden = en3d; $("pl-ir").parentElement.style.display = en3d ? "none" : ""; $("pl-estado").hidden = en3d;
+  hay.forEach(({ c, vista }, n) => {
+    const fila = el("div", "fila"), b = el("button", c.ver3d ? "" : "primario", c.ver3d ? "Volver al original" : "Pasar a 3D"), m = el("p", "d");
+    fila.append(el("b", null, c.title || vista), b); const suyo = /^\/plano3d\.html\?p=([a-f0-9]+)$/.exec(c.ver3d || "");
+    if (suyo) { const a = el("button", "primario", "Ajustes del 3D"), va = "/plano3d_ajustes.html?p=" + suyo[1]; a.onclick = () => { location.href = va; }; fila.append(a); }
+    b.onclick = async () => {
+      if (!c.ver3d && !confirm("¿Pasar este plano a 3D? Puede fallar, depende de cómo esté hecho el dibujo. El original no se toca.")) return;
+      b.disabled = true;
+      try {
+        let url = c.ver3d ? null : c.ver3d_guardado, avisos = [];
+        if (!c.ver3d && !url) { m.textContent = "Leyendo el dibujo…"; const r = await post("/api/plano3d", { tarjeta: c }); url = r.url; avisos = r.avisos || []; }
+        const p = await leer(), t = planos(p)[n]?.c;                       // el panel de ahora mismo, por si ha cambiado mientras
+        if (!t || t.image !== c.image) throw new Error("el panel ha cambiado, vuelve a intentarlo");
+        if (url) { t.ver3d = url; delete t.ver3d_guardado; } else { t.ver3d_guardado = t.ver3d; delete t.ver3d; }
+        await post("/api/panel/guardar", { panel: p });
+        await planoA3D();
+        const dice = $("pl-3d-lista").querySelectorAll("p")[n]; if (dice) dice.textContent = [url ? "Hecho: ya se ve en 3D." : "Hecho: vuelve a verse el original.", ...avisos].join(" ");
+      } catch (e) { m.textContent = c.ver3d ? e.message : "No ha podido pasar a 3D: " + e.message + ". Se queda el original."; b.disabled = false; }
+    };
+    lista.append(fila, m);
+  });
+}
+planoA3D().catch(() => {});
 </script>
 <script>document.getElementById("idioma-sitio").append(idiomaSelector()); document.getElementById("a-idioma").append(idiomaSelector());</script>
 </body>

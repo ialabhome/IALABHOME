@@ -3329,5 +3329,6 @@
   "Token (si la casa pide contraseña)": "Token (if the house asks for a password)",
   "Se crea en IALABHOME: Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "Create it in IALABHOME: Settings → Access tokens. With it no user or password is needed.",
   "Token de IALABHOME (solo si la casa pide contraseña)": "IALABHOME token (only if the house asks for a password)",
-  "Se crea en IALABHOME, Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "Create it in IALABHOME, Settings → Access tokens. With it no user or password is needed."
+  "Se crea en IALABHOME, Ajustes → Tokens de acceso. Con él no hace falta usuario ni contraseña.": "Create it in IALABHOME, Settings → Access tokens. With it no user or password is needed.",
+  "Volver a intentarlo": "Try again"
 }

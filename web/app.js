@@ -96,6 +96,17 @@ function textoEstado(id) {
   return T_ESTADO[s] || s;
 }
 
+// Plano en 3D dentro de su tarjeta (ver3d: la página que lo dibuja). El dibujo de siempre sigue en la tarjeta:
+// vuelve quitando ver3d. Lo que se edita es lo que se ve: con el 3D puesto, editar lleva a los ajustes del 3D.
+const ajustes3D = c => { const m = c?.type === "picture-elements" && /^\/plano3d\.html\?p=([a-f0-9]+)$/.exec(c.ver3d || ""); return m ? `/plano3d_ajustes.html?p=${m[1]}&de=${vistaActual}` : ""; };
+const enTresD = c => c?.type === "picture-elements" && !!c.ver3d && (!document.body.classList.contains("editando") || !!ajustes3D(c));
+function planoTresD(c) {
+  const t = el("div", "tarjeta plano-3d"), f = el("iframe");
+  f.src = c.ver3d; f.title = c.title || "Floorplan";
+  t.append(f);
+  return t;
+}
+
 // Qué es cada etiqueta del plano y cómo se pinta (por tipo de aparato, no por nombres de la casa)
 function claseEnPlano(id) {
   const e = est(id), d = dominio(id), dc = e?.attrs?.device_class || "", s = e?.estado, u = e?.attrs?.unit_of_measurement || "";
@@ -421,6 +432,7 @@ const PINTOR = {
     return t;
   },
   "picture-elements"(c) {
+    if (enTresD(c)) return planoTresD(c);
     if (typeof pv3dTarjeta === "function") c = pv3dTarjeta(c);   // en 3D: la foto 3D con todo recolocado
     const t = el("div", "tarjeta");
     if (c.title) t.append(el("h2", "", esc(c.title)));
@@ -512,6 +524,7 @@ const PINTOR = {
 
 function idsDe(cfg) {
   const ids = new Set();
+  if (enTresD(cfg)) return ids;   // el 3D se actualiza solo: si se repintara, volvería a cargar
   (function r(x) {
     if (Array.isArray(x)) x.forEach(r);
     else if (x && typeof x === "object") { for (const [k, v] of Object.entries(x)) { if (k === "entity" && typeof v === "string") ids.add(v); else r(v); } }

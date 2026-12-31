@@ -2,7 +2,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import 'hogar.dart';
 import 'textos.dart';
@@ -621,6 +624,69 @@ double? _proporcion(String t) {
 
 double? _pct(Object? v) => v == null ? null : double.tryParse('$v'.replaceAll('%', '').trim());
 
+/// La página del plano en 3D, si la casa lo tiene puesto (la misma que se ve en la web); si no, null.
+String? plano3D(Map<String, dynamic> c) {
+  final v = c['ver3d'];
+  return v is String && v.startsWith('/') && !v.startsWith('//') ? v : null;
+}
+
+/// El plano en 3D. Un dedo lo gira; dos dedos lo amplían y lo mueven; tocar una luz la enciende o apaga.
+class Plano3D extends StatefulWidget {
+  final String ruta;
+  final Hogar h;
+  Plano3D({required this.ruta, required this.h}) : super(key: ValueKey(ruta));
+  @override
+  State<Plano3D> createState() => _Plano3DState();
+}
+
+class _Plano3DState extends State<Plano3D> {
+  final _web = WebViewController();
+  bool _cargando = true, _fallo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _web
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFF10151B))
+      ..enableZoom(false)
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) => mounted ? setState(() => _cargando = false) : null,
+        onWebResourceError: (e) => mounted && (e.isForMainFrame ?? false) ? setState(() => _fallo = true) : null,
+      ));
+    _abrir();
+  }
+
+  Future<void> _abrir() async {
+    final url = widget.h.api.u(widget.ruta), galleta = widget.h.api.cabeceras['Cookie'] ?? '', i = galleta.indexOf('=');
+    if (i > 0) {
+      await WebViewCookieManager()
+          .setCookie(WebViewCookie(name: galleta.substring(0, i), value: galleta.substring(i + 1), domain: url.host, path: '/'));
+    }
+    if (mounted) await _web.loadRequest(url);
+  }
+
+  @override
+  Widget build(BuildContext context) => _fallo
+      ? Center(
+          child: TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _fallo = false;
+                  _cargando = true;
+                });
+                _abrir();
+              },
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(tr('Volver a intentarlo'))))
+      : Stack(children: [
+          WebViewWidget(
+              controller: _web,
+              gestureRecognizers: {Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer())}),
+          if (_cargando) const LinearProgressIndicator(minHeight: 2),
+        ]);
+}
+
 /// El plano de la casa: el dibujo con las luces y los textos encima, en su sitio. Tocar una luz la enciende o apaga.
 class Plano extends StatelessWidget {
   final Map<String, dynamic> c;
@@ -636,6 +702,12 @@ class Plano extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final en3d = plano3D(c);
+    if (en3d != null) {
+      return Marco(titulo: c['title'] as String?, relleno: const EdgeInsets.all(6), hijos: [
+        SizedBox(height: MediaQuery.sizeOf(context).height * .6, child: Plano3D(ruta: en3d, h: h)),
+      ]);
+    }
     final elementos = [for (final x in (c['elements'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
     final prop = ((c['aspect_ratio'] is String) ? _proporcion(c['aspect_ratio'] as String) : null) ?? 16 / 9;
     // en el móvil el plano se ve grande: se arrastra de lado a lado y se amplía con dos dedos

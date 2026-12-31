@@ -20,9 +20,10 @@ function distImagen(clave, dibujo, carpeta="Dibujos", tipo="png") {
   return id ? "/Candidatos/" + id + "/" + carpeta + "/" + id + "_" + dibujo + "." + tipo : "";
 }
 function distIconos(clave) {
-  const iconos = {home:"Home",inicio:"Home",casa:"Home",autos:"Autos",automatizaciones:"Autos",solar:"Solar",camaras:"Camaras",salon:"Salon",cocina:"Cocina",dispositivos:"Dispositivos",luces:"Luces",consumo:"Consumo",persianas:"Persianas"};
+  const iconos = {home:"Home",inicio:"Home",casa:"Home",autos:"Autos",automatizaciones:"Autos",solar:"Solar",camaras:"Camaras",salon:"Salon",cocina:"Cocina",dispositivos:"Dispositivos",luces:"Luces",consumo:"Consumo",persianas:"Persianas",scripts:"Scripts",floorplan:"Floorplan",plano:"Floorplan","que pasa":"Que_pasa",neuronas:"Neuronas"};
+  const propias = {"-3":"que pasa","-4":"neuronas"};      // las de IALABHOME, por su número: valen en cualquier idioma
   for (const b of document.querySelectorAll("#vistas button")) {
-    const k=b.textContent.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+    const k=propias[b.dataset.vista] || b.textContent.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
     const src = clave && Object.hasOwn(iconos,k) ? distImagen(clave,"Icono_"+iconos[k],"Dibujos","svg") : "";
     let img=b.querySelector(".dist-icono");
     if(!src){img?.remove();continue}
@@ -105,8 +106,8 @@ function editarDistribucion() {
     caja.append(el("b", "", "Distribución"),
       el("small", "", "Dónde va el menú y cómo se colocan las tarjetas. Cada una trae sus colores; luego se pueden cambiar en «Colores»."));
     const selector=el("select");
-    const capturas=["Home","Medidores","Solar","Camaras","Autos","Dispositivos"];
-    for(const n of ["Meteo","Home","Medidores","Termostato","Consumo","Luces","Persianas","Multimedia","Solar","Camaras","Autos","Dispositivos","manana","tarde","noche"]){
+    const capturas=["Home","Medidores","Floorplan","Solar","Camaras","Autos","Dispositivos"];
+    for(const n of ["Meteo","Home","Medidores","Termostato","Consumo","Luces","Persianas","Multimedia","Floorplan","Solar","Camaras","Autos","Dispositivos","manana","tarde","noche"]){
       const o=document.createElement("option");o.value=n;o.textContent=({Camaras:"Cámaras",manana:"Mañana",tarde:"Tarde",noche:"Noche"})[n]||n;
       o.selected=n===muestra;selector.append(o);
     }

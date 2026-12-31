@@ -17,6 +17,11 @@ import threading
 import time
 import webbrowser
 
+if __name__ == "__main__" and "--con-reinicio" not in sys.argv:
+    from home import vuelta             # lo primero: si una actualización dejó esto sin arrancar, vuelve a la de antes
+
+    vuelta.al_arrancar()
+
 from home import anterior, config, integraciones
 from home.motor import Casa
 from home.secreto import SecureSecretStore
@@ -813,6 +818,19 @@ def _aparatos_nuevos(casa: Casa) -> None:
         time.sleep(30 * 60)
 
 
+def _actualizaciones(casa: Casa) -> None:
+    from home import actualizar, movil
+
+    def avisar(texto: str) -> None:
+        nombre = config.leer().get("nombre_casa") or "La casa"
+        if integraciones.activa("telegram"):
+            _avisar(casa, f"{nombre}: {texto}")
+        else:
+            movil.guardar_aviso(texto, nombre)
+
+    actualizar.vigilar(casa, avisar)
+
+
 def _foto_periodica(casa: Casa) -> None:
     while True:
         time.sleep(300)
@@ -881,6 +899,7 @@ def montar(abrir: bool = True) -> Casa:
     threading.Thread(target=_autochequeo, args=(casa,), name="autochequeo", daemon=True).start()
     threading.Thread(target=_aparatos_nuevos, args=(casa,), name="aparatos-nuevos", daemon=True).start()
     threading.Thread(target=_itv_diaria, args=(casa,), name="itv", daemon=True).start()
+    threading.Thread(target=_actualizaciones, args=(casa,), name="actualizaciones", daemon=True).start()
     threading.Thread(target=_costumbres_diarias, args=(casa,), name="costumbres", daemon=True).start()
     threading.Thread(target=_copia_diaria, args=(casa,), name="copias", daemon=True).start()
     from home.caja_negra import CajaNegra

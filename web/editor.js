@@ -30,6 +30,11 @@ function entrarEdicion() {
   document.body.classList.add("editando");
   pintarBarra(); pintarVista();
 }
+async function irA3D(c) {
+  const url = ajustes3D(c);
+  if (EDITOR.on) { await salirEdicion(); if (EDITOR.on) return; }                 // con cambios sin guardar, primero pregunta
+  location.href = url;
+}
 async function salirEdicion() {
   // con cambios sin guardar se pregunta si guardarlos: salir nunca los tira sin decirlo
   if (EDITOR.sucio) {
@@ -145,12 +150,13 @@ function editorDecorar() {
     if (i === EDITOR.abierta) nodo.classList.add("ed-abierta");
     const bar = el("div", "ed-botones");
     bar.append(el("span", "ed-tipo", esc(TIPOS[m.cfg.type] || (m.cfg.type === "picture-elements" ? "Plano" : m.cfg.type))));
-    for (const [txt, tit, fn] of [["✎", "Editar", () => abrirPanel(i)], ["▲", "Subir", () => mover(i, -1)], ["▼", "Bajar", () => mover(i, 1)],
+    for (const [txt, tit, fn] of [["✎", "Editar", () => (ajustes3D(m.cfg) ? irA3D(m.cfg) : abrirPanel(i))], ["▲", "Subir", () => mover(i, -1)], ["▼", "Bajar", () => mover(i, 1)],
                                   ["⧉", "Duplicar", () => duplicar(i)], ["🗑", "Borrar", () => borrar(i)]]) {
       const b = el("button", "btn", txt); b.title = tit; b.setAttribute("aria-label", `${tit} «${tituloDe(m.cfg)}»`);
       b.onclick = ev => { ev.stopPropagation(); fn(); }; bar.append(b);
     }
     nodo.prepend(bar);
+    if (ajustes3D(m.cfg)) return;
     if (m.cfg.type === "picture-elements") { planoArrastrable(nodo, m.cfg); if (typeof pvArrastrable === "function") pvArrastrable(nodo, m.cfg); return; }
     // arrastrar la tarjeta entera para cambiarla de sitio (en PC; en la tablet, ▲ ▼)
     nodo.draggable = true;
@@ -629,7 +635,11 @@ function editarAspecto() {
 // ---------- botón EDITAR de arriba
 (() => {
   const b = document.getElementById("b-editar");
-  if (b) b.onclick = () => (EDITOR.on ? salirEdicion() : entrarEdicion());
+  if (b) b.onclick = () => {
+    const c = PANEL.views[vistaActual]?.cards || [];
+    if (!EDITOR.on && c.length === 1 && ajustes3D(c[0])) return irA3D(c[0]);      // una pestaña que es solo el 3D: directo a sus ajustes
+    return EDITOR.on ? salirEdicion() : entrarEdicion();
+  };
   document.addEventListener("keydown", ev => {
     if (ev.key === "Escape" && document.getElementById("ed-pestanas")) document.getElementById("ed-pestanas").remove();
   });

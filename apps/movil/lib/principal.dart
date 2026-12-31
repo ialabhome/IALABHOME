@@ -260,7 +260,7 @@ class _InicioState extends State<Inicio> {
                 _acceso(Icons.videocam_rounded, tr('Cámaras'), () => _abrir(tr('Cámaras'), Camaras(h: h))),
                 _acceso(Icons.auto_mode_rounded, tr('Autos'), () => _abrir(tr('Autos y scripts'), Autos(h: h))),
                 if (plano != null)
-                  _acceso(Icons.map_rounded, tr('Plano'), () => _abrir(tr('Plano'), ListenableBuilder(listenable: h, builder: (_, __) => ListView(children: [Plano(c: plano, h: h)])))),
+                  _acceso(Icons.map_rounded, tr('Plano'), () => _abrir(tr('Plano'), plano3D(plano) != null ? Plano3D(ruta: plano3D(plano)!, h: h) : ListenableBuilder(listenable: h, builder: (_, __) => ListView(children: [Plano(c: plano, h: h)])))),
                 _acceso(Icons.sensors_rounded, tr('Sensores'), () => _abrir(tr('Sensores'), Sensores(h: h))),
                 _acceso(Icons.speaker_rounded, tr('Altavoces'), () => _abrir(tr('Altavoces'), Altavoces(h: h))),
               ],

@@ -20,6 +20,8 @@ IALABHOME usa estas piezas de otros, cada una con su licencia:
 | PyYAML | Leer las autos en YAML | MIT | https://pyyaml.org |
 | securetar (+ PyNaCl) | Abrir las copias cifradas de Home Assistant al traer una casa | Apache-2.0 | https://github.com/pvizeli/securetar |
 | requests, aiohttp, websockets, cryptography | Red y cifrado | Apache-2.0 / BSD | PyPI |
+| three.js | Dibujar el Floorplan en 3D (dentro de `web/plano3d.js`, con su licencia) | MIT | https://threejs.org |
+| OpenCV (opencv-python-headless), NumPy, Shapely | Leer el dibujo del Floorplan y pasarlo a 3D | Apache-2.0 / BSD-3-Clause | PyPI |
 | segno | Códigos QR (volver a entrar en una cuenta desde el motor) | BSD-3-Clause | PyPI |
 | Mapas de inversores de ha-solarman | Qué hay en cada registro de Deye, Sofar, Solis, Afore, Kstar, SRNE… (`mapas/inversores/*.yaml`, copiados sin cambios del commit 84982c5 de nov. 2026) | MIT (© David Rapan y colaboradores; ver `mapas/inversores/LICENCIA-ha-solarman.txt`) | https://github.com/davidrapan/ha-solarman |
 | pyserial | Leer inversores por cable RS485 (opcional) | BSD-3-Clause | https://github.com/pyserial/pyserial |

@@ -232,7 +232,15 @@ def _bajar(url: str, destino: Path) -> None:
 
 # --- lo principal -----------------------------------------------------------------------------------
 
-class Voz:
+try:
+    from .satelite import Satelite      # pieza aparte: solo en las casas que la tienen puesta
+except ImportError:
+    class Satelite:  # type: ignore[no-redef]
+        def sin_micro(self, exc) -> bool:
+            return False
+
+
+class Voz(Satelite):
     def __init__(self, casa, cfg: dict):
         self.casa = casa
         self.cfg = cfg
@@ -280,6 +288,8 @@ class Voz:
                 self._preparar()
                 self._escuchar()
             except Exception as exc:  # noqa: BLE001 — sin micro, sin modelo…: se dice y se reintenta
+                if self.sin_micro(exc):
+                    continue
                 self.estado = f"parada: {exc}"
                 self.log(f"parada ({exc}); lo vuelvo a intentar en 60 s")
                 self.parar.wait(60)
