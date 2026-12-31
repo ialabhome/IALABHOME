@@ -79,9 +79,9 @@ def id_terminal() -> str:
             return t
     except OSError:
         pass
-    from .tuya_nube.cliente import nuevo_device_id
+    import secrets
 
-    t = nuevo_device_id()
+    t = secrets.token_hex(22)
     config.DATOS.mkdir(parents=True, exist_ok=True)
     f.write_text(t, encoding="utf-8")
     return t
