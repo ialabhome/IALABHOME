@@ -65,7 +65,7 @@ Use the device names as they appear in your home.
 | `home/` | The Python core: devices, automations, dashboard, energy, notifications, diagnostics and each integration. |
 | `home/motor_hass.py`, `puente_motor/` | The integration engine: it uses Home Assistant integrations internally, without the user ever seeing Home Assistant. |
 | `escritas/` | The phrase engine (Dart): it interprets automations written in natural language. Its architecture is inspired by the COBOL programming philosophy: read, identify, classify, interpret and execute with deterministic rules. It works completely offline, without generative AI. Its vocabulary is in `escritas/vocabulario/`. The language changes, but the philosophy stays the same: logic, precision and predictable results. |
-| `web/` | The interface: dashboard, editor, settings, wall tablet, floor plan, and the English and Portuguese versions (`web/idiomas/`). |
+| `web/` | The interface: dashboard, editor, settings, wall tablet, and the English and Portuguese versions (`web/idiomas/`). |
 | `broker/` | Its own MQTT server (Node). |
 | `zigbee/` | Zigbee2MQTT, for a USB or network Zigbee coordinator. |
 | `mapas/inversores/` | The registers of each inverter (Deye, Sofar, Pylontech, INVT…) to read them over Modbus. |

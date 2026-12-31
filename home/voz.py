@@ -123,6 +123,31 @@ def nombre_en(resultado: list[dict], formas: list[list[str]], seguridad: float) 
     return [], 0.0
 
 
+# lo que el oído confunde al principio de una orden: «apagado despacho» es «apaga despacho» (nadie empieza así)
+PARTICIPIOS_IDI = {
+    "es": {"apagado": "apaga", "apagada": "apaga", "apagados": "apaga", "apagadas": "apaga",
+           "encendido": "enciende", "encendida": "enciende", "encendidos": "enciende", "encendidas": "enciende",
+           "abierto": "abre", "abierta": "abre", "cerrado": "cierra", "cerrada": "cierra",
+           "subido": "sube", "subida": "sube", "bajado": "baja", "bajada": "baja"},
+}
+PREGUNTA_IDI = {"es": "qué", "en": "what", "pt": "qual", "pt-BR": "qual"}   # la palabra corta que el oído se come
+
+
+def variantes_oidas(frase: str, idioma: str = "es") -> list[str]:
+    """La frase tal cual y, detrás, cómo pudo ser: el participio del principio como orden, o con «qué» delante."""
+    w = frase.split()
+    if not w:
+        return [frase]
+    out = [frase]
+    part = PARTICIPIOS_IDI.get(idioma, {})
+    if w[0] in part:
+        out.insert(0, " ".join([part[w[0]]] + w[1:]))
+    q = PREGUNTA_IDI.get(idioma)
+    if q and w[0] not in (q, q.replace("é", "e")) and w[0] not in part:
+        out.append(f"{q} {frase}")
+    return out
+
+
 def palabras_de(nombres: list[str], idioma: str = "es") -> list[str]:
     vistas = set()
     for n in nombres:
@@ -170,7 +195,9 @@ def respuesta(r: dict, larga: bool) -> str:
 # --- audio ------------------------------------------------------------------------------------------
 
 def dispositivo(tipo: str, elegido: str) -> str:
-    """«auto» = el primer micro/altavoz USB (si no, el primero que haya)."""
+    """«auto» = el primer micro/altavoz USB (si no, el primero que haya); «ninguno» = este equipo no escucha."""
+    if elegido == "ninguno":
+        raise OSError("no hay " + ("micrófono" if tipo == "c" else "altavoz") + " (puesto «ninguno» en Ajustes)")
     if elegido and elegido != "auto":
         return elegido
     opciones = []
@@ -231,6 +258,9 @@ class Voz:
         self.espero_orden_hasta = 0.0
         self.parar = threading.Event()
         self.cache: dict[str, bytes] = {}
+        self.modelo = None
+        self.piper = None
+        self.cerrojo_hablar = threading.Lock()
 
     def num(self, clave: str, defecto: float) -> float:
         try:
@@ -308,9 +338,10 @@ class Voz:
             _bajar(url_voz + ".json", self.dir / f"voz{sufijo}.onnx.json")
             _bajar(url_voz, voz)
         SetLogLevel(-1)
-        self.modelo = Model(str(modelo))
-        self._nombre_se_oye()
-        self.piper = PiperVoice.load(str(voz))
+        if self.modelo is None or self.piper is None:     # una vez: no se recargan en cada reintento
+            self.modelo = Model(str(modelo))
+            self._nombre_se_oye()
+            self.piper = PiperVoice.load(str(voz))
         self.dev_micro = dispositivo("c", self.cfg.get("micro") or "auto")
         self.dev_altavoz = dispositivo("p", self.cfg.get("altavoz") or "auto")
         _volumenes(self.dev_micro, self.cfg.get("volumen_micro"), self.cfg.get("volumen_altavoz"))
@@ -404,7 +435,7 @@ class Voz:
         if texto in self.cache:
             return self.cache[texto]
         b = io.BytesIO()
-        with wave.open(b, "wb") as w:
+        with self.cerrojo_hablar, wave.open(b, "wb") as w:
             self.piper.synthesize_wav(texto, w)
         if len(texto) < 40:
             self.cache[texto] = b.getvalue()

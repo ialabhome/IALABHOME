@@ -638,7 +638,8 @@
     "siempre que": "seguro",
     "mientras": "seguro",
     "cada vez que": "seguro",
-    "si": "ambiguo"
+    "si": "ambiguo",
+    "sin": "ambiguo"
   },
   "encliticos": {
     "_": [

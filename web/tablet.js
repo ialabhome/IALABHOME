@@ -167,11 +167,14 @@ function pCasa(m) {
   clearTimeout(pCasa.t); pCasa.t = setTimeout(() => { if (T.pagina === "casa" && !T.editar) pintar(); }, (60 - d.getSeconds()) * 1000 + 50);
 }
 function planoTablet(c) {
+  if (typeof pv3dTarjeta === "function") c = pv3dTarjeta(c);   // en 3D: la foto 3D con todo recolocado
   const caja = tel("div", "t-plano"), l = tel("div", "lienzo");
   const base = tel("img"); base.src = c.image; base.alt = "Plano de la casa";
   base.onload = () => l.style.setProperty("--ar", (base.naturalWidth / base.naturalHeight).toFixed(3));
   l.append(base);
+  if (typeof pvAntes === "function") pvAntes(c, test);   // etiquetas por el id fijo del aparato
   for (const s of c.ialab_plano?.salas || []) {
+    if (s.puntos && typeof pvMontar === "function") continue;   // con su forma, la luz la pinta el plano vivo
     if (!s.capa || !(s.luces || []).some(id => test(id)?.estado === "on")) continue;
     const luz = tel("img", "capa"); luz.src = s.capa; luz.alt = ""; l.append(luz);
   }
@@ -189,8 +192,16 @@ function planoTablet(c) {
     l.append(t);
   }
   caja.append(l);
+  // habitaciones vivas: luz, temperatura, consumo, aire y acercarse al tocar (plano_vivo.js)
+  if (typeof pvMontar === "function")
+    pvMontar(c, caja, l, {E: T.E, est: test, mandar: id => tmandar(id, "toggle"), icono: ticono, nombre: tnombre,
+      detalle: id => taviso(`${tnombre(id)}: ${test(id)?.estado ?? "—"}`),
+      texto: id => { const e = test(id), u = e?.attrs?.unit_of_measurement;
+        return isNaN(Number(e?.estado)) || e?.estado === "" ? String(e?.estado ?? "—") : tnum(e.estado) + (u ? " " + u : ""); }});
   return caja;
 }
+// el plano vivo pide repintar (al llegar las habitaciones o al cambiar de modo)
+function PV_REPINTAR() { if (T.pagina === "casa" && !T.editar) pintar(); }
 
 // ---------- Luces y ventanas
 function pLuces(m) {

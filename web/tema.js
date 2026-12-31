@@ -11,6 +11,14 @@ const TEMAS = {
   "Cristal":   {bg: "#06131f", surf: "#0b2233", surf2: "#0f3045", borde: "#1c6d85", texto: "#eafcff", muted: "#8fb9c7", acento: "#2ee6d6", on: "#fbbf24"},
   "Claro":     {bg: "#eef2f7", surf: "#ffffff", surf2: "#e3e9f2", borde: "#c9d3e0", texto: "#17212f", muted: "#5b6b80", acento: "#0369a1", on: "#d97706"},
 };
+// los colores que trae cada distribución (Editar → Distribución); los colores sueltos que elija la persona van encima
+const DIST_COLORES = {
+  columnas:   {bg: "#071524", surf: "#14263d", surf2: "#1b3350", borde: "#3a4d66", texto: "#f3f7fa", muted: "#9fb3c8", acento: "#78e7cd", on: "#fbbf24"},
+  panoramica: {bg: "#f4efe6", surf: "#fffdf9", surf2: "#efe8dc", borde: "#e0d6c6", texto: "#282e28", muted: "#6b736b", acento: "#216450", on: "#d97706"},
+  lateral:    {bg: "#0e1020", surf: "#1b1e36", surf2: "#25284a", borde: "#3a3768", texto: "#f1ecfd", muted: "#a9a3c9", acento: "#c4b5ff", on: "#fbbf24"},
+  lista:      {bg: "#091817", surf: "#112928", surf2: "#173634", borde: "#1f4a46", texto: "#e6f5ef", muted: "#8fb3a8", acento: "#86efac", on: "#f8cc77"},
+  aurora:     {bg: "#060e20", surf: "#111e36", surf2: "#172e49", borde: "#2a4a66", texto: "#eaf6ff", muted: "#93a9c4", acento: "#70f9e3", on: "#fbbf24"},
+};
 const TEMA_BASE = "Noche";
 let TEMA = {};
 // la página que se está viendo: «ajustes», «entrar»… por su dirección; en el panel la pone app.js (temaPagina)
@@ -19,7 +27,7 @@ let TEMA_PAGINA = location.pathname.replace(/^\/|\.html$/g, "");
 // los colores de una página: los generales y, encima, los suyos si los tiene
 function temaColores(a, pagina = TEMA_PAGINA) {
   const p = a?.paginas?.[pagina] || {};
-  return {...TEMAS[TEMA_BASE], ...(TEMAS[a?.tema] || {}), ...(a?.colores || {}), ...(TEMAS[p.tema] || {}), ...(p.colores || {})};
+  return {...TEMAS[TEMA_BASE], ...(TEMAS[a?.tema] || {}), ...(DIST_COLORES[a?.distribucion] || {}), ...(a?.colores || {}), ...(TEMAS[p.tema] || {}), ...(p.colores || {})};
 }
 function temaPagina(clave) { TEMA_PAGINA = clave; temaAplicar(TEMA); }
 function temaAplicar(a, pagina = TEMA_PAGINA) {
@@ -28,12 +36,14 @@ function temaAplicar(a, pagina = TEMA_PAGINA) {
   for (const k in TEMA_CLAVES) r.setProperty("--" + k, c[k]);
   // el tema que manda en esta página (el suyo o el general): los temas con efectos propios se enganchan a este nombre
   const raiz = document.documentElement.dataset;
-  raiz.tema = TEMA?.paginas?.[pagina]?.tema || TEMA.tema || "";
+  raiz.tema = TEMA?.paginas?.[pagina]?.tema || (TEMA.distribucion ? "" : TEMA.tema) || "";
   // agujas y bordes: lo que se eligió en Colores; sin elegir, los del tema
   raiz.agujas = TEMA.agujas || (raiz.tema === "Cristal" ? "cristal" : "clasica");
   raiz.bordes = TEMA.bordes || (raiz.tema === "Cristal" ? "doble" : "normal");
   if (TEMA.radio != null) r.setProperty("--radio", TEMA.radio + "px"); else r.removeProperty("--radio");
   r.zoom = TEMA.tamano && TEMA.tamano !== 100 ? TEMA.tamano / 100 : "";
+  raiz.distribucion = TEMA.distribucion || "";
+  if (typeof distAplicar === "function") distAplicar(TEMA);
 }
 async function temaGuardar(a) {
   const r = await fetch("/api/aspecto/guardar", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(a)});

@@ -64,6 +64,8 @@ function pintarBarra() {
   if (typeof abrirCreadorPlano === "function") boton("+ Plano", "Crear el plano de la casa a partir de una foto", nuevoPlano);
   boton("Pestañas", "Añadir, renombrar, mover o borrar pestañas", editarPestanas);
   boton("🎨 Colores", "Colores, redondeo y tamaño de toda la web", editarAspecto);
+  if (typeof editarDistribucion === "function") boton("▦ Distribución", "Dónde va el menú y cómo se colocan las tarjetas", editarDistribucion);
+  if (typeof editarMedidores === "function") boton("◔ Medidores", "Cómo se ven los relojes de los aires y de los consumos", editarMedidores);
   boton("Modo bruto", "Ver y cambiar el panel entero como texto", editarEnBruto);
   boton("Deshacer guardado", "Volver al panel de antes del último «Guardar»", deshacerGuardado);
   boton("Salir", "Salir del modo editar", salirEdicion);
@@ -149,7 +151,7 @@ function editorDecorar() {
       b.onclick = ev => { ev.stopPropagation(); fn(); }; bar.append(b);
     }
     nodo.prepend(bar);
-    if (m.cfg.type === "picture-elements") { planoArrastrable(nodo, m.cfg); return; }
+    if (m.cfg.type === "picture-elements") { planoArrastrable(nodo, m.cfg); if (typeof pvArrastrable === "function") pvArrastrable(nodo, m.cfg); return; }
     // arrastrar la tarjeta entera para cambiarla de sitio (en PC; en la tablet, ▲ ▼)
     nodo.draggable = true;
     nodo.addEventListener("dragstart", ev => { ev.dataTransfer.setData("text/plain", String(i)); nodo.classList.add("arrastrando"); });
@@ -477,6 +479,9 @@ function formMedidor(cfg) {
 
 function formPlano(cfg) {
   const caja = el("div", "ed-lista");
+  // las habitaciones dibujadas sobre el plano (plano_vivo.js)
+  if (typeof pvFormSalas === "function")
+    caja.append(pvFormSalas(cfg, tocar, () => montadas.filter(m => !m.programa)[EDITOR.abierta]?.el?.querySelector(".plano")));
   caja.append(el("span", "ed-sub", "Etiquetas del dibujo"), el("small", "ed-nota", "Arrástralas sobre el dibujo para colocarlas."));
   cfg.elements = cfg.elements || [];
   cfg.elements.forEach((x, k) => {
@@ -499,7 +504,8 @@ function formPlano(cfg) {
   const capas = cfg.elements.filter(x => x.type === "image").length;
   if (capas) caja.append(el("small", "ed-nota", `${capas} capas de luz del dibujo (se encienden solas con su luz).`));
   caja.append(selectorAparato("", null, id => {
-    cfg.elements.push({type: "state-icon", entity: id, style: {left: "50%", top: "50%"}});
+    const fijo = typeof PV !== "undefined" ? PV.fijo[id] : "";   // el id del aparato, que no cambia
+    cfg.elements.push({type: "state-icon", entity: id, ...(fijo ? {aparato: fijo} : {}), style: {left: "50%", top: "50%"}});
     tocar(cfg, true); aviso("Añadida en el centro del dibujo: arrástrala a su sitio", true);
   }, "+ Añadir etiqueta (busca por nombre)"));
   return caja;

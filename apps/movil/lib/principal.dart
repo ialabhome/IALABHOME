@@ -78,6 +78,16 @@ String _sitio(String nombre) => nombre
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
+/// La humedad de cada sitio («nevera» → sensor.nevera_humidity). Se busca en toda la casa, porque en el
+/// panel puede estar solo la temperatura; si hay varias del mismo sitio, manda la del panel.
+Map<String, String> humedadesPorSitio(Hogar h, List<String> panel) => {
+      for (final i in h.estados.keys)
+        if (_esHum(h, i) && h.e(i)?['oculta'] != true && double.tryParse('${h.e(i)?['estado']}') != null)
+          _sitio(nombreDe(h, i)).toLowerCase(): i,
+      for (final i in panel)
+        if (_esHum(h, i)) _sitio(nombreDe(h, i)).toLowerCase(): i,
+    };
+
 String _mayus(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 // --------------------------------------------------------------------------------------------
@@ -577,7 +587,7 @@ class Clima extends StatelessWidget {
           final ids = aparatosDelPanel(h);
           final aires = ids.where((i) => dominio(i) == 'climate').toList();
           final temps = ids.where((i) => _esTemp(h, i)).toList();
-          final hums = {for (final i in ids.where((i) => _esHum(h, i))) _sitio(nombreDe(h, i)).toLowerCase(): i};
+          final hums = humedadesPorSitio(h, ids);
           return RefreshIndicator(
             onRefresh: h.cargar,
             child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 24), children: [

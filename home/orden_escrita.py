@@ -167,7 +167,8 @@ def _texto(casa, a: dict) -> str:
     return f"{verbo} {nombres}".strip()
 
 
-def hacer(casa, frase: str, elegido: str = "", idioma: str = "") -> dict:
+def hacer(casa, frase: str, elegido: str = "", idioma: str = "", esperar: float = 4) -> dict:
+    """esperar = segundos para ver si los aparatos responden (la voz no espera: contesta ya, como Alexa)."""
     from .escritas import Escritas
     from .idioma import de_la_casa
     from .motor import causa
@@ -247,7 +248,7 @@ def hacer(casa, frase: str, elegido: str = "", idioma: str = "") -> dict:
         return {"ok": False, "error": "\n".join(fallos)}
     casa.log(f"ORDEN · escrita en la app: «{frase}» → {'; '.join(hecho)}")
     # un momento para ver si los aparatos han respondido
-    limite = time.time() + 4
+    limite = time.time() + esperar
     while time.time() < limite and all(casa.vista(e).get("estado") == v for e, v in antes.items()):
         time.sleep(0.3)
     quedan = [{"id": e, "nombre": casa.vista(e)["nombre"], "estado": casa.vista(e).get("estado")} for e in antes]

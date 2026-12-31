@@ -1,0 +1,167 @@
+/* Distribución del panel (Editar → Distribución): dónde va el menú y cómo se colocan las tarjetas.
+   Cada una se engancha a <html data-distribucion="…">, que pone tema.js con lo guardado en el aspecto.
+   Los colores de cada distribución están en tema.js (DIST_COLORES): aquí solo forma, sitio y efectos. */
+
+/* ---------- Columnas: cristal sobre un fondo con dos luces de color; menú en una píldora */
+html[data-distribucion=columnas] body{
+  background:radial-gradient(ellipse at 10% 18%,color-mix(in srgb,var(--acento) 22%,transparent),transparent 58%),
+             radial-gradient(ellipse at 88% 73%,#48387870,transparent 62%),var(--bg);
+  background-attachment:fixed;min-height:100vh}
+html[data-distribucion=columnas] header{background:transparent;border-bottom-color:transparent}
+html[data-distribucion=columnas] nav{flex:0 1 auto;padding:5px;border-radius:34px;
+  background:color-mix(in srgb,var(--surf) 55%,transparent);border:1px solid #ffffff30;backdrop-filter:blur(20px)}
+html[data-distribucion=columnas] nav button{border-radius:40px}
+html[data-distribucion=columnas] main .tarjeta:not(.dentro){background:color-mix(in srgb,var(--surf) 55%,transparent);
+  backdrop-filter:blur(20px);border:1px solid #ffffff30;box-shadow:0 12px 38px #09112340}
+
+/* ---------- Panorámica: clara, tres columnas anchas y el menú abajo, flotando */
+html[data-distribucion=panoramica] body{background:linear-gradient(155deg,var(--bg),color-mix(in srgb,var(--acento) 14%,var(--bg)));
+  background-attachment:fixed;min-height:100vh;padding-bottom:100px}
+html[data-distribucion=panoramica] header{backdrop-filter:none;background:transparent;border-bottom-color:transparent}
+html[data-distribucion=panoramica] .marca{font-family:Georgia,serif;font-weight:400;font-size:24px}
+html[data-distribucion=panoramica] nav{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:6;flex:none;
+  width:max-content;max-width:96%;justify-content:center;padding:7px;border-radius:22px;
+  background:var(--surf);border:1px solid var(--borde);box-shadow:0 10px 40px #13362933}
+html[data-distribucion=panoramica] nav button{border-radius:16px;font-weight:600}
+html[data-distribucion=panoramica] main .tarjeta:not(.dentro){border-radius:calc(var(--radio) + 8px);box-shadow:0 10px 28px #18352e14}
+@media(min-width:850px){
+  html[data-distribucion=panoramica] main#tablero:not(.panel,.autos,.camaras,.solar-datos){columns:3 300px}
+}
+@media(max-width:849px){
+  html[data-distribucion=panoramica] body{padding-bottom:160px}
+  html[data-distribucion=panoramica] nav{width:96%;flex-wrap:wrap}
+  html[data-distribucion=panoramica] nav button{font-size:13px;padding:7px}
+}
+
+/* ---------- Menú lateral: el menú en una columna a la izquierda; tarjetas con borde de luz */
+html[data-distribucion=lateral] body{background:radial-gradient(ellipse at 70% 20%,color-mix(in srgb,var(--acento) 22%,transparent),transparent 58%),var(--bg);
+  background-attachment:fixed;min-height:100vh}
+html[data-distribucion=lateral] main .tarjeta:not(.dentro){border:1px solid color-mix(in srgb,var(--acento) 22%,transparent);
+  background:linear-gradient(125deg,var(--surf2),var(--surf))}
+html[data-distribucion=lateral] nav button{border-radius:8px}
+html[data-distribucion=lateral] nav button[aria-selected=true]{color:var(--bg);background:var(--acento);border-color:var(--acento);
+  box-shadow:0 0 23px color-mix(in srgb,var(--acento) 30%,transparent)}
+@media(min-width:850px){
+  html[data-distribucion=lateral] header{backdrop-filter:none;background:var(--bg)}
+  html[data-distribucion=lateral] nav{position:fixed;left:0;top:0;bottom:0;width:190px;z-index:4;flex-direction:column;flex-wrap:nowrap;
+    align-items:stretch;overflow-y:auto;padding:76px 12px 20px;background:var(--surf);border-right:1px solid var(--borde)}
+  html[data-distribucion=lateral] nav button{text-align:left}
+  html[data-distribucion=lateral] header .estado{margin-left:auto}
+  html[data-distribucion=lateral] header .marca{position:relative;z-index:5}
+  html[data-distribucion=lateral] main,html[data-distribucion=lateral] #dist-cabecera{margin-left:190px}
+}
+
+/* ---------- Lista compacta: letra de terminal, cuadrícula de fondo, todo apretado y con una raya de color */
+html[data-distribucion=lista] body{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  background-image:linear-gradient(color-mix(in srgb,var(--acento) 5%,transparent) 1px,transparent 1px),
+                   linear-gradient(90deg,color-mix(in srgb,var(--acento) 5%,transparent) 1px,transparent 1px);
+  background-size:24px 24px}
+html[data-distribucion=lista] main#tablero:not(.panel,.autos,.camaras,.solar-datos){columns:290px;column-gap:6px;padding:10px}
+html[data-distribucion=lista] main .tarjeta:not(.dentro){margin-bottom:6px;padding:9px 12px;border-radius:min(var(--radio),6px);
+  border-left:3px solid var(--acento)}
+html[data-distribucion=lista] main .tarjeta:not(.dentro):nth-child(even){border-left-color:var(--on)}
+html[data-distribucion=lista] main .tarjeta h2{margin-bottom:4px}
+html[data-distribucion=lista] main .fila{padding-top:3px;padding-bottom:3px}
+html[data-distribucion=lista] nav button,html[data-distribucion=lista] main button{border-radius:2px;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+
+/* ---------- Aurora: la foto del momento del día detrás y una cabecera grande con el resumen de la casa */
+html[data-distribucion=aurora] body{background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 96%,transparent)),
+  var(--vista,none) center/cover fixed,var(--bg);min-height:100vh}
+html[data-distribucion=aurora] header{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+html[data-distribucion=aurora] main .tarjeta:not(.dentro){background:linear-gradient(145deg,color-mix(in srgb,var(--surf2) 93%,transparent),color-mix(in srgb,var(--surf) 96%,transparent));
+  border:1px solid color-mix(in srgb,var(--acento) 22%,transparent);box-shadow:0 10px 24px #020a1844}
+html[data-distribucion=aurora] nav button,html[data-distribucion=aurora] main button{border-radius:26px}
+html[data-distribucion=aurora] nav button[aria-selected=true]{box-shadow:0 0 15px color-mix(in srgb,var(--acento) 28%,transparent)}
+#dist-cabecera{display:none}
+html[data-distribucion]:not([data-distribucion=""]) #dist-cabecera{display:flex;flex-direction:column;justify-content:center;gap:6px;
+  margin:12px 18px 0;padding:20px 3%;min-height:clamp(150px,17vw,300px);border-radius:var(--radio);color:#fff;
+  background:linear-gradient(90deg,#08112be3,transparent 62%),var(--vista,none) center 48%/cover,var(--surf)}
+#dist-cabecera h1{margin:0;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.02em;font-weight:600;text-shadow:0 1px 6px #000}
+#dist-cabecera p{margin:0;font-size:16px;white-space:pre-line;text-shadow:0 1px 5px #000}
+
+/* ---------- Editar → Distribución */
+.dist-opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 14px}
+.dist-opciones button{display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;cursor:pointer;
+  padding:10px;border-radius:12px;border:1px solid var(--borde);background:var(--surf2);color:var(--texto);font:inherit}
+.dist-opciones button svg{width:100%;height:48px;fill:currentColor;opacity:.7}
+.dist-opciones button[aria-pressed=true]{border-color:var(--acento);outline:2px solid var(--acento)}
+.dist-opciones button[aria-pressed=true] svg{color:var(--acento);opacity:1}
+#ed-distribucion .ed-caja{max-width:min(720px,94vw)}
+#ed-distribucion .ed-caja > small{display:block;white-space:normal}
+/* Medidores (Editar → Medidores) */
+.tarjeta .medidor{width:100%;margin:0 auto}
+.tarjeta .gauge.medidor{display:block}
+.med-vista{margin:6px auto 4px;max-width:100%}
+.med-opciones{grid-template-columns:repeat(3,1fr)}
+.med-opciones button{align-items:center;text-align:center;padding:8px}
+.med-opciones button svg{height:54px!important;width:auto!important;fill:none}
+#ed-medidores .ed-campo{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}
+#ed-medidores .ed-campo input[type=range]{width:55%}
+#ed-medidores .ed-campo input[type=color]{width:60px;height:30px;padding:0}
+#ed-medidores .ed-campo input[type=checkbox]{order:2}
+#ed-medidores .ed-caja{max-width:min(720px,94vw)}
+#ed-medidores .ed-caja > small{display:block;white-space:normal}
+
+html[data-distribucion=columnas] main{--detalle:#12bca9}
+html[data-distribucion=columnas] main .ico{border-radius:50%;padding:3px;box-sizing:border-box;background:color-mix(in srgb,var(--detalle) 16%,transparent)}
+html[data-distribucion=columnas] main button:not(.toggle):not(.interruptor):not(.ico){border-radius:24px;}
+html[data-distribucion=columnas] main button.interruptor{position:relative;width:42px;height:24px;min-height:24px;padding:0;flex:none;border-radius:18px;background:#73839866;border:0;box-shadow:inset 0 0 0 1px #8198ac70}
+html[data-distribucion=columnas] main button.interruptor::after{position:absolute;content:"";top:4px;left:4px;transform:none;width:16px;height:16px;background:white;border-radius:50%;transition:left .2s;}
+html[data-distribucion=columnas] main button.interruptor[aria-checked=true]{background:#0b998a}
+html[data-distribucion=columnas] main button.interruptor[aria-checked=true]::after{left:calc(100% - 20px);background:white;transform:none}
+html[data-distribucion=columnas] main :is(.gr-lienzo svg,.en-lienzo svg,.solar-svg svg){filter:drop-shadow(0 0 2px currentColor)}
+html[data-distribucion=panoramica] main{--detalle:#e58b26}
+html[data-distribucion=panoramica] main .ico{border-radius:11px 3px;padding:3px;box-sizing:border-box;border:1px solid #bc822c88;background:#d8921720}
+html[data-distribucion=panoramica] main button:not(.toggle):not(.interruptor):not(.ico){border-radius:15px 4px;box-shadow:0 2px 0 #9c743936}
+html[data-distribucion=panoramica] main button.interruptor{position:relative;width:46px;height:24px;min-height:24px;padding:0;flex:none;border-radius:12px 3px;background:#73839866;border:0;box-shadow:inset 0 0 0 1px #8198ac70}
+html[data-distribucion=panoramica] main button.interruptor::after{position:absolute;content:"";top:4px;left:4px;transform:none;width:16px;height:16px;background:white;border-radius:11px 3px;transition:left .2s;box-shadow:0 2px 3px #55331155}
+html[data-distribucion=panoramica] main button.interruptor[aria-checked=true]{background:#ba7416}
+html[data-distribucion=panoramica] main button.interruptor[aria-checked=true]::after{left:calc(100% - 20px);background:white;transform:none}
+html[data-distribucion=panoramica] main :is(.gr-lienzo svg,.en-lienzo svg,.solar-svg svg){border-bottom:1px solid #cf933d}
+html[data-distribucion=lateral] main{--detalle:#ab83ff}
+html[data-distribucion=lateral] main .ico{border-radius:8px;padding:3px;box-sizing:border-box;background:#a474ff20;box-shadow:inset 0 0 0 1px #be8dff80;filter:drop-shadow(0 0 4px #ab83ff77)}
+html[data-distribucion=lateral] main button:not(.toggle):not(.interruptor):not(.ico){border-radius:6px;border-color:#b995ff85}
+html[data-distribucion=lateral] main button.interruptor{position:relative;width:44px;height:24px;min-height:24px;padding:0;flex:none;border-radius:6px;background:#73839866;border:0;box-shadow:inset 0 0 0 1px #8198ac70}
+html[data-distribucion=lateral] main button.interruptor::after{position:absolute;content:"";top:4px;left:4px;transform:none;width:16px;height:16px;background:white;border-radius:8px;transition:left .2s;clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+html[data-distribucion=lateral] main button.interruptor[aria-checked=true]{background:#8c52db}
+html[data-distribucion=lateral] main button.interruptor[aria-checked=true]::after{left:calc(100% - 20px);background:white;transform:none}
+html[data-distribucion=lateral] main :is(.gr-lienzo svg,.en-lienzo svg,.solar-svg svg){filter:drop-shadow(0 0 5px currentColor)}
+html[data-distribucion=lista] main{--detalle:#29bb82}
+html[data-distribucion=lista] main .ico{border-radius:1px;padding:3px;box-sizing:border-box;border-left:2px solid var(--detalle);background:#28aa8817}
+html[data-distribucion=lista] main button:not(.toggle):not(.interruptor):not(.ico){border-radius:2px;font-family:monospace}
+html[data-distribucion=lista] main button.interruptor{position:relative;width:40px;height:24px;min-height:24px;padding:0;flex:none;border-radius:2px;background:#73839866;border:0;box-shadow:inset 0 0 0 1px #8198ac70}
+html[data-distribucion=lista] main button.interruptor::after{position:absolute;content:"";top:4px;left:4px;transform:none;width:16px;height:16px;background:white;border-radius:1px;transition:left .2s;background:repeating-linear-gradient(90deg,white 0 3px,transparent 3px 5px)}
+html[data-distribucion=lista] main button.interruptor[aria-checked=true]{background:#147659}
+html[data-distribucion=lista] main button.interruptor[aria-checked=true]::after{left:calc(100% - 20px);background:white;transform:none}
+html[data-distribucion=lista] main :is(.gr-lienzo svg,.en-lienzo svg,.solar-svg svg){background:repeating-linear-gradient(90deg,#86efac14 0 1px,transparent 1px 10px)}
+html[data-distribucion=aurora] main{--detalle:#26d4ef}
+html[data-distribucion=aurora] main .ico{border-radius:50%;padding:3px;box-sizing:border-box;background:radial-gradient(circle at 30% 20%,#80edff44,#12498433);border:1px solid #6ce8ff70}
+html[data-distribucion=aurora] main button:not(.toggle):not(.interruptor):not(.ico){border-radius:26px;box-shadow:inset 0 1px 3px #98ecff45}
+html[data-distribucion=aurora] main button.interruptor{position:relative;width:48px;height:24px;min-height:24px;padding:0;flex:none;border-radius:20px;background:#73839866;border:0;box-shadow:inset 0 0 0 1px #8198ac70}
+html[data-distribucion=aurora] main button.interruptor::after{position:absolute;content:"";top:4px;left:4px;transform:none;width:16px;height:16px;background:white;border-radius:50%;transition:left .2s;box-shadow:0 0 7px #bdefff}
+html[data-distribucion=aurora] main button.interruptor[aria-checked=true]{background:linear-gradient(90deg,#087da7,#1dcab7)}
+html[data-distribucion=aurora] main button.interruptor[aria-checked=true]::after{left:calc(100% - 20px);background:white;transform:none}
+html[data-distribucion=aurora] main :is(.gr-lienzo svg,.en-lienzo svg,.solar-svg svg){filter:drop-shadow(0 0 3px currentColor)}
+html[data-distribucion]:not([data-distribucion="aurora"]) #dist-cabecera{min-height:115px;padding-block:12px}
+@media(min-width:850px){html[data-distribucion=lateral] body #dist-cabecera{margin-left:205px}}
+#ed-distribucion .ed-caja{width:min(1060px,96vw);max-width:96vw}
+#ed-distribucion .dist-opciones{grid-template-columns:repeat(5,minmax(0,1fr))}
+#ed-distribucion .dist-opciones button{min-width:0;align-items:center;text-align:center;padding:7px}
+#ed-distribucion .dist-opciones img{width:100%;height:clamp(125px,33vh,330px);object-fit:contain}
+#ed-distribucion .dist-original{background:var(--surf2);color:var(--texto);border:1px solid var(--borde);padding:7px;border-radius:8px;cursor:pointer}
+#ed-distribucion .dist-original[aria-pressed=true]{border-color:var(--acento)}
+@media(max-width:680px){#ed-distribucion .dist-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}#ed-distribucion .dist-opciones img{height:125px}}
+.dist-icono{width:22px;height:22px;vertical-align:middle;margin-right:5px}
+html[data-distribucion]:not([data-distribucion=""]) .solar-flujo > h2::after{content:"";display:block;width:100%;max-width:450px;aspect-ratio:3/2;background:var(--dist-solar) center/contain no-repeat;margin:10px auto;border-radius:var(--radio)}
+html[data-distribucion]:not([data-distribucion=""]) main .serie[data-ficha] .n{font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+html[data-distribucion]:not([data-distribucion=""]) main .serie[data-ficha] .valor{font-size:14px}
+html[data-distribucion]:not([data-distribucion=""]) main .serie-icon,
+html[data-distribucion]:not([data-distribucion=""]) main .serie :is(.gr-fin,.gr-raya){display:none}
+html[data-distribucion]:not([data-distribucion=""]) main .serie .gr-lienzo{background:none;border-radius:0}
+html[data-distribucion]:not([data-distribucion=""]) main .serie .gr-cab b{font-size:10px}
+html[data-distribucion=lista] main .serie .gr-lienzo{width:min(155px,100%);margin:auto}
+html[data-distribucion=lista] main .serie{font-family:Consolas,monospace}
+html[data-distribucion=panoramica] main .serie .gr-lienzo{border-bottom:1px solid #cf933d}
+html[data-distribucion=panoramica] main .serie .gr-lienzo svg{border-bottom:none}
+html[data-distribucion]:not([data-distribucion=""]) main .tarjeta:has(>.serie){outline:none;border:1px solid var(--borde)}
+html[data-distribucion]:not([data-distribucion=""]) main .tarjeta:has(>.serie) h2{color:var(--texto);text-transform:none;font-size:16px;letter-spacing:0}

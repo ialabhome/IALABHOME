@@ -348,12 +348,44 @@ int? _dondeEmpiezaLaSituacion(String texto) {
     if (!_mandaAlgo(antes)) continue;
 
     final marca = doblarDuro(m.group(0)!);
-    if (voc.disparador[marca] != 'seguro' && !_describeSituacion(despues)) {
+    // «apaga luz cocina tras 5 minutos SIN movimiento pasillo»: la negacion
+    // tambien abre la situacion, si lo de detras nombra una clase de sensor.
+    final esNegacion = voc.negacion.containsKey(marca);
+    if (voc.disparador[marca] != 'seguro' &&
+        !_describeSituacion(despues) &&
+        !(esNegacion && _nombraClase(despues))) {
       continue;
+    }
+    // Y EL TIEMPO DE DELANTE ES DE LA SITUACION, NO UNA ESPERA DE LA ORDEN.
+    // «tras 5 minutos sin movimiento» son cinco minutos SIN movimiento: se
+    // corta antes del tiempo para que vaya con el «sin».
+    if (esNegacion) {
+      final t = _tiempoAlFinal(antes);
+      if (t != null && _mandaAlgo(texto.substring(0, t))) return t;
     }
     return m.start;
   }
   return null;
+}
+
+/// ¿Nombra el trozo una clase de sensor? «movimiento pasillo», «motion hall».
+bool _nombraClase(String texto) {
+  final voc = Vocabulario.cargar();
+  final ps = palabras(texto);
+  return voc.clases.keys.any((c) => !c.contains(' ') && ps.contains(c));
+}
+
+/// Dónde empieza un tiempo que cierra el trozo —«tras 5 minutos», «after 5
+/// minutes», «5 min»—, o `null` si el trozo no acaba en un tiempo.
+int? _tiempoAlFinal(String texto) {
+  final voc = Vocabulario.cargar();
+  final delante = patronDe([...voc.antesDeTiempo.keys, ...voc.retardo.keys]);
+  final unidades = patronDe(voc.tiempo.keys);
+  final m = RegExp(
+    '(?:\\b(?:$delante)\\s+)?\\d+(?:[.,]\\d+)?\\s*(?:$unidades)\\s*\$',
+    caseSensitive: false,
+  ).firstMatch(doblar(texto));
+  return m?.start;
 }
 
 /// ¿Ese trozo da una orden? Un verbo de acción, del tipo que sea —incluido el

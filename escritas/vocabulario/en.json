@@ -429,7 +429,8 @@
     "whenever": "seguro",
     "as soon as": "seguro",
     "while": "seguro",
-    "if": "ambiguo"
+    "if": "ambiguo",
+    "without": "ambiguo"
   },
   "encliticos": {
     "_": [

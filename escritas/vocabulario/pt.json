@@ -472,7 +472,8 @@
     "assim que": "seguro",
     "sempre que": "seguro",
     "enquanto": "seguro",
-    "se": "ambiguo"
+    "se": "ambiguo",
+    "sem": "ambiguo"
   },
   "encliticos": {
     "_": [

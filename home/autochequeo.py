@@ -173,8 +173,11 @@ def revisar(casa, panel: dict | None, autos: int, guardar: bool = True, ahora: f
          "actualizada": {"de": antes["huella"], "cuando": antes["cuando"]} if antes else None}
     if guardar:
         est["huella"] = h
-        if not antes or not comparar(antes["foto"], f):                      # la foto solo se renueva si no falta nada
-            est["foto"] = f
+        # La foto es SIEMPRE lo último que se vio. La vara de medir de esta versión es «antes», que
+        # sigue igual sus días: lo que falte se sigue avisando. Antes la foto solo se renovaba si no
+        # faltaba nada, y una auto borrada a propósito se volvía a avisar en CADA actualización, para
+        # siempre (de 70 a 69 desde el 20-12).
+        est["foto"] = f
         if not antes:
             est.pop("antes", None)
         try:

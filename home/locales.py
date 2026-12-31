@@ -63,6 +63,7 @@ class Proceso:
         self.antes = antes                 # se llama antes de cada arranque (p. ej. para apartar lo que lo tumbó)
         self.p: subprocess.Popen | None = None
         self._parar = threading.Event()
+        self._otra_vez = False             # reinicio pedido: se relanza enseguida, sin contarlo como caída
 
     def arrancar(self) -> None:
         threading.Thread(target=self._vigilar, name=self.nombre, daemon=True).start()
@@ -87,9 +88,21 @@ class Proceso:
             salida.close()
             if self._parar.is_set():
                 return
+            if self._otra_vez:
+                self._otra_vez = False
+                self.log(f"{self.nombre.upper()} · reiniciado a petición")
+                continue
             caidas += 1
             self.log(f"{self.nombre.upper()} · se ha parado (código {codigo}); lo relanzo")
             self._parar.wait(min(60, 5 * caidas))
+
+    def reiniciar(self) -> bool:
+        """Lo para y el vigilante lo vuelve a lanzar enseguida. False si no está en marcha."""
+        if not (self.p and self.p.poll() is None):
+            return False
+        self._otra_vez = True
+        self.p.terminate()
+        return True
 
     def parar(self) -> None:
         self._parar.set()

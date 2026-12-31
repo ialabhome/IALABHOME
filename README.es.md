@@ -63,7 +63,7 @@ Usa los nombres de los aparatos tal como están en tu casa.
 | `home/` | El núcleo en Python: aparatos, autos, panel, energía, avisos, diagnóstico y cada integración. |
 | `home/motor_hass.py`, `puente_motor/` | El motor de integraciones: usa las integraciones de Home Assistant por dentro, sin que el usuario vea Home Assistant. |
 | `escritas/` | El motor de frases (Dart): interpreta automatizaciones escritas en lenguaje natural, tal y como hablamos: «Si hay movimiento en el recibidor, enciende la luz». Su arquitectura está inspirada en la filosofía de programación de COBOL: leer, identificar, clasificar, interpretar y ejecutar mediante reglas deterministas. Funciona completamente offline, sin depender de modelos de IA generativa. Su vocabulario se encuentra en escritas/vocabulario/. Cambia el lenguaje de programación, pero la filosofía sigue siendo la misma: lógica, precisión y resultados predecibles. |
-| `web/` | La pantalla: panel, editor, ajustes, tablet de pared, plano y la versión en inglés y portugués (`web/idiomas/`). |
+| `web/` | La pantalla: panel, editor, ajustes, tablet de pared y la versión en inglés y portugués (`web/idiomas/`). |
 | `broker/` | El servidor MQTT propio (Node). |
 | `zigbee/` | Zigbee2MQTT, para el coordinador Zigbee por USB o por red. |
 | `mapas/inversores/` | Los registros de cada inversor (Deye, Sofar, Pylontech, INVT…) para leerlos por Modbus. |

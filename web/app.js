@@ -421,21 +421,26 @@ const PINTOR = {
     return t;
   },
   "picture-elements"(c) {
+    if (typeof pv3dTarjeta === "function") c = pv3dTarjeta(c);   // en 3D: la foto 3D con todo recolocado
     const t = el("div", "tarjeta");
     if (c.title) t.append(el("h2", "", esc(c.title)));
-    const p = el("div", "plano"), cuenta = {}, temps = [];
-    if (c.image) { const base = el("img"); base.src = c.image; base.alt = "Plano"; p.append(base); }
+    // la caja recorta; dentro, el lienzo (dibujo + etiquetas) es lo que se acerca a una habitación
+    const p = el("div", "plano"), lz = el("div", "plano-lienzo"), cuenta = {}, temps = [];
+    if (typeof pvAntes === "function") pvAntes(c, est);   // etiquetas por el id fijo del aparato
+    p.append(lz);
+    if (c.image) { const base = el("img"); base.src = c.image; base.alt = "Plano"; lz.append(base); }
     // plano hecho con el creador: cada habitación se ilumina cuando se enciende una de sus luces
     for (const s of c.ialab_plano?.salas || []) {
+      if (s.puntos && typeof pvMontar === "function") continue;   // con su forma, la luz la pinta el plano vivo
       if (!s.capa || !(s.luces || []).some(id => est(id)?.estado === "on")) continue;
-      const luz = el("img", "capa-sala"); luz.src = s.capa; luz.alt = ""; p.append(luz);
+      const luz = el("img", "capa-sala"); luz.src = s.capa; luz.alt = ""; lz.append(luz);
     }
     (c.elements || []).forEach((x, i) => {
       const st = x.style || {};
       if (x.type === "image" && x.entity && x.state_image) {
         const img = el("img", "capa"); const s = est(x.entity)?.estado;
         const src = x.state_image[s] || x.image; if (!src) return;
-        img.src = src; img.alt = ""; Object.assign(img.style, {left: st.left, top: st.top, width: st.width}); p.append(img);
+        img.src = src; img.alt = ""; Object.assign(img.style, {left: st.left, top: st.top, width: st.width}); lz.append(img);
       } else if ((x.type === "state-label" || x.type === "state-icon" || x.type === "state-badge") && x.entity) {
         const k = claseEnPlano(x.entity), nombre = est(x.entity)?.nombre || x.entity;
         cuenta[k.tipo] = (cuenta[k.tipo] || 0) + (k.activo ? 1 : 0);
@@ -445,8 +450,8 @@ const PINTOR = {
           (x.type === "state-icon" || solo || k.tipo !== "otro" ? icono(x.entity) : "") + (solo ? "" : ` <span>${esc(textoEstado(x.entity))}</span>`));
         if (k.color) l.style.setProperty("--c", k.color);
         l.dataset.i = i; l.title = `${nombre}: ${textoEstado(x.entity)}`;
-        Object.assign(l.style, {left: st.left, top: st.top}); p.append(l);
-        if (k.tipo === "luz" && k.activo) { const h = el("div", "halo"); Object.assign(h.style, {left: st.left, top: st.top}); p.insertBefore(h, p.children[1] || null); }
+        Object.assign(l.style, {left: st.left, top: st.top}); lz.append(l);
+        if (k.tipo === "luz" && k.activo) { const h = el("div", "halo"); Object.assign(h.style, {left: st.left, top: st.top}); lz.insertBefore(h, lz.children[1] || null); }
         const accion = x.tap_action?.action || x.tap_action;
         l.onclick = ev => { if (document.body.classList.contains("editando")) return; ev.stopPropagation();
           if (accion === "toggle" && conmutable(x.entity)) { l.classList.toggle("activo"); mandar(x.entity, "toggle"); } else abrirDetalle(x.entity, l); };
@@ -462,6 +467,9 @@ const PINTOR = {
       pon("thermometer", lo === hi ? `${f(lo)} °C` : `${f(lo)} – ${f(hi)} °C`, "r-temp"); }
     if (!r.children.length) pon("home-outline", "Todo tranquilo");
     p.append(r);
+    if (typeof pvMontar === "function")
+      pvMontar(c, p, lz, {E, est, mandar: id => mandar(id, "toggle"), detalle: abrirDetalle, icono,
+        nombre: id => est(id)?.nombre || id, texto: textoEstado});
     t.append(p);   // solo el dibujo, sin lista debajo
     return t;
   },
@@ -509,6 +517,8 @@ function idsDe(cfg) {
     else if (x && typeof x === "object") { for (const [k, v] of Object.entries(x)) { if (k === "entity" && typeof v === "string") ids.add(v); else r(v); } }
     else if (typeof x === "string" && /^[a-z_]+\.[a-z0-9_]+$/.test(x)) ids.add(x);
   })(cfg);
+  // plano con habitaciones: lo que hay en ellas también lo repinta (plano_vivo.js)
+  if (cfg?.type === "picture-elements" && typeof pvIds === "function") for (const i of pvIds(cfg)) ids.add(i);
   return ids;
 }
 
@@ -1234,6 +1244,19 @@ async function pintarDispositivos() {
     const q = el("button", "btn", "✕ quitar filtro"); q.onclick = () => ir(pest); f.append(q); caja.append(f);
   }
   if (pest !== "integraciones") caja.append(busca);
+  if (pest === "dispositivos" && filtro === "zigbee" && !apId) {   // Zigbee colgado: se reinicia solo él, sin tocar lo demás
+    const b = el("button", "btn", trH("Reiniciar Zigbee")), m = el("span", "msg");
+    b.onclick = async () => {
+      if (!confirm(trH("¿Reiniciar Zigbee? Los aparatos Zigbee no contestarán durante unos 30 segundos."))) return;
+      b.disabled = true; m.textContent = trH("Reiniciando…");
+      try {
+        const r = await (await fetch("/api/zigbee/reiniciar", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})).json();
+        m.textContent = r.ok ? trH("Hecho: Zigbee vuelve en unos 30 segundos.") : r.error;
+      } catch { m.textContent = trH("No contesta IALABHOME."); }
+      setTimeout(() => { b.disabled = false; }, 20000);
+    };
+    const fila = el("div"); fila.style.cssText = "margin:0 0 12px;display:flex;gap:10px;align-items:center"; fila.append(b, m); caja.append(fila);
+  }
   if (pest === "dispositivos") {
     const bh = el("button", "btn", "Habitaciones"); bh.onclick = () => gestionarHabitaciones(caja, () => ir("dispositivos"));
     caja.append(bh);
@@ -1492,7 +1515,11 @@ function pintarVista() {
   }
   const esCamaras = /^c[aá]maras?$/i.test(String(v.title || v.path || "").trim());
   if (esCamaras) pintarCamaras(main);            // la pestaña Cámaras: todo lo de cámaras aquí
-  else if (!tarjetas.length) main.append(el("div", "tarjeta no-hay", "Vista vacía"));
+  else if (!tarjetas.length && /^plano$/i.test(String(v.path || v.title || "").trim()) && !document.body.classList.contains("editando")) {
+    // la página del plano, todavía sin plano: el botón para hacerlo, aquí mismo
+    const t = el("div", "tarjeta no-hay", "Todavía no hay plano. Hazlo con una foto o un dibujo de la planta de tu casa.<br><br>");
+    const b = el("button", "primario", "📷 Hacer el plano"); b.onclick = abrirPlanoDesdeAjustes; t.append(b); main.append(t);
+  } else if (!tarjetas.length) main.append(el("div", "tarjeta no-hay", "Vista vacía"));
   if (typeof editorDecorar === "function") editorDecorar();   // modo editar (editor.js)
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", Number(b.dataset.vista) === vistaActual ? "true" : "false"));
 }
@@ -2845,7 +2872,26 @@ function escuchar() {
   Object.assign(E, await (await fetch("/api/estados")).json());
   pintarPestanas(); pintarVista(); if (!location.search.includes("captura")) escuchar(); sistema();
   setInterval(sistema, 5000);
+  if (location.hash === "#plano-nuevo") abrirPlanoDesdeAjustes();
 })();
+
+// Ajustes → «Plano de la casa»: si ya hay plano, se abre para dibujar sus habitaciones; si no, se hace en una página «Plano» nueva
+function abrirPlanoDesdeAjustes() {
+  history.replaceState(null, "", location.pathname + location.search);
+  if (typeof entrarEdicion !== "function") return;
+  const i = PANEL.views.findIndex(v => (v.cards || []).some(c => c.type === "picture-elements"));
+  if (i >= 0) {
+    vistaActual = i; pintarPestanas(); pintarVista(); entrarEdicion();
+    abrirPanel(PANEL.views[i].cards.findIndex(c => c.type === "picture-elements"));
+    return;
+  }
+  entrarEdicion();
+  const ya = PANEL.views.findIndex(v => /^plano$/i.test(String(v.path || v.title || "").trim()));   // la página «Plano» vacía se aprovecha
+  if (ya < 0) PANEL.views.push({title: "Plano", path: "plano", cards: []});
+  vistaActual = ya >= 0 ? ya : PANEL.views.length - 1; cambiado(); pintarPestanas();
+  if (typeof nuevoPlano === "function" && typeof abrirCreadorPlano === "function") nuevoPlano();
+  else { PANEL.views[vistaActual].cards.push({type: "picture-elements", title: "Plano", image: "", elements: []}); cambiado(); abrirPanel(0); }
+}
 
 // Zigbee2MQTT (8099) vive en el mismo PC: dentro de casa se abre directo (emparejar, actualizar…).
 (() => {

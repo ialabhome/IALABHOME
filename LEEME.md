@@ -28,7 +28,7 @@ Abre `http://IP-DEL-PC:8124` desde cualquier navegador de la casa. Sale la bienv
 3. Integraciones: activa lo que tengas (Zigbee, Tuya, Broadlink, Telegram, placas solares…).
 
 Al terminar, IALABHOME se reinicia con lo que hayas puesto y sale la casa con un panel hecho solo
-a partir de los aparatos que encuentre. Con **EDITAR** se cambia todo (tarjetas, pestañas, plano).
+a partir de los aparatos que encuentre. Con **EDITAR** se cambia todo (tarjetas, pestañas).
 
 ## Lo que trae
 

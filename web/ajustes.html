@@ -37,6 +37,8 @@
   #aj-menu .aj-fl { flex: none; color: var(--muted, #9fb0c3); font-size: 20px; }
   #aj-menu .aj-vacio { color: var(--muted, #9fb0c3); padding: 8px 2px; }
   .aj-fuera, #aj-menu[hidden] { display: none !important; }
+  /* mientras se monta el menú no se ve la página larga de antes */
+  #ajustes.aj-cargando > :not(#titulo-aj):not(#aj-indice):not(#aj-menu) { display: none !important; }
   main { max-width: 760px; margin: 0 auto; padding: 18px; }
   body.energia main { max-width: none; padding: 0 4px; }
   body.energia #integ > h2 { display: none; }
@@ -125,14 +127,14 @@
     </div>
   </section>
 
-  <section id="ajustes">
+  <section id="ajustes" class="aj-cargando">
     <h1 id="titulo-aj">Ajustes</h1>
     <div id="aj-indice">
       <div class="barra"><button type="button" id="aj-atras" hidden>← Todos los ajustes</button>
         <input id="aj-buscar" placeholder="Buscar en Ajustes: token, voz, zigbee, contraseña…" autocomplete="off"></div>
       <div id="aj-res"></div>
     </div>
-    <div id="aj-menu"></div>
+    <div id="aj-menu"><div class="aj-vacio">Cargando ajustes…</div></div>
     <h2>La casa</h2>
     <div class="bloque">
       <label class="c">Nombre<input id="a-nombre"></label>
@@ -189,6 +191,21 @@
       <div class="fila"><input id="tk-nombre" placeholder="Nombre (p. ej. Mi programa)" style="flex:1"><button class="primario" id="tk-crear">Crear</button><span class="msg" id="mtk"></span></div>
       <div id="tk-nuevo"></div>
       <div id="tk-lista"></div>
+    </div>
+    <h2>Plano de la casa</h2>
+    <div class="bloque" id="plano">
+      <p class="d">Haz el plano de tu casa con una foto o un dibujo de la planta. Después dibuja cada habitación encima: el plano se ilumina con las luces encendidas, enseña la temperatura y el consumo, y al tocar una habitación se acerca y salen sus aparatos.</p>
+      <p class="d" id="pl-estado"></p>
+      <div class="fila"><a class="primario" id="pl-ir" href="/#plano-nuevo" style="text-decoration:none;display:inline-block;padding:9px 16px;border-radius:10px">Hacer el plano</a></div>
+      <script>
+        // ¿ya hay un plano? entonces el botón lleva a dibujar sus habitaciones
+        fetch("/api/panel").then(r => r.json()).then(p => {
+          const v = (p.views || []).find(v => (v.cards || []).some(c => c.type === "picture-elements")); if (!v) return;
+          const c = v.cards.find(c => c.type === "picture-elements"), n = (c.ialab_plano?.salas || []).filter(s => (s.puntos || []).length > 2).length;
+          document.getElementById("pl-estado").textContent = `Ya tienes un plano en «${v.title || "Casa"}»` + (n ? ` con ${n} ${n === 1 ? "habitación dibujada" : "habitaciones dibujadas"}.` : ", todavía sin habitaciones dibujadas.");
+          document.getElementById("pl-ir").textContent = "Dibujar las habitaciones";
+        }).catch(() => {});
+      </script>
     </div>
     <h2>Tablet de pared</h2>
     <div class="bloque" id="tablet">
@@ -933,7 +950,7 @@ function gestorFrases() {
 // Índice de Ajustes, como un menú: una tarjeta por sección (icono, nombre y qué tiene). Al pulsarla se ve solo esa
 // sección; «← Todos los ajustes» (o el botón atrás del navegador) vuelve al menú. El buscador filtra las tarjetas
 // y lleva directo a la integración que se escribe.
-const AJ_ICONOS = [["token", "key-variant"], ["movil", "cellphone"], ["tablet", "tablet"], ["home assistant", "import"],
+const AJ_ICONOS = [["plano", "floor-plan"], ["token", "key-variant"], ["movil", "cellphone"], ["tablet", "tablet"], ["home assistant", "import"],
   ["aparato nuevo", "plus-circle-outline"], ["dispositiv", "devices"], ["avanzad", "tune-variant"], ["almacen", "store-outline"],
   ["energ", "solar-power-variant-outline"], ["tiempo", "weather-partly-cloudy"], ["aviso", "bell-outline"], ["servicios externos", "cloud-outline"],
   ["seguridad", "cctv"], ["camara", "cctv"], ["clima", "thermostat"], ["luz", "lightbulb-outline"], ["luces", "lightbulb-outline"],
@@ -942,6 +959,7 @@ const AJ_ICONOS = [["token", "key-variant"], ["movil", "cellphone"], ["tablet", 
 function indiceAjustes() {
   const caja = document.getElementById("ajustes"), menu = document.getElementById("aj-menu"), res = document.getElementById("aj-res");
   const buscar = document.getElementById("aj-buscar"), atras = document.getElementById("aj-atras");
+  if (caja) caja.classList.remove("aj-cargando");
   if (!caja || !menu) return;
   const plano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const icono = (t) => { const p = plano(t); for (const [k, i] of AJ_ICONOS) if (p.includes(k)) return i; return "cog-outline"; };
@@ -1494,7 +1512,7 @@ async function arrancar() {
   if (SOLO === "energia") {           // dentro de Solar → Ajustar: solo lo de la energía
     document.body.classList.add("energia");
     document.querySelector("header").style.display = "none";
-    const sec = $("ajustes");
+    const sec = $("ajustes"); sec.classList.remove("aj-cargando"); $("aj-menu").hidden = true;
     for (const hijo of [...sec.children]) if (hijo.id !== "integ" && !hijo.contains($("reiniciar"))) hijo.hidden = true;
     pintarIntegraciones($("integ"));
     return;

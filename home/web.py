@@ -570,7 +570,8 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                 for f in casa.fuente.values():
                     cuenta[f] = cuenta.get(f, 0) + 1
                 return self._json({
-                    "zigbee": bool(casa.zigbee and casa.zigbee.conectado),
+                    # verde = conectada al MQTT y Zigbee2MQTT en línea (al reiniciarlo dice «offline»: rojo hasta que vuelve)
+                    "zigbee": bool(casa.zigbee and casa.zigbee.conectado and getattr(casa.zigbee, "puente", "") != "offline"),
                     "alexa": bool(casa.alexa),
                     "solar": bool(getattr(casa, "solar", None)),
                     "alexa_caida": (casa.alexa.caida if casa.alexa else ""),
@@ -908,6 +909,15 @@ def servidor(casa: Casa, host: str, puerto: int) -> ThreadingHTTPServer:
                     itv.visto(clave)
                 else:
                     itv.posponer(clave, float(datos.get("horas") or 24))
+                return self._json({"ok": True})
+            if u.path == "/api/zigbee/reiniciar":
+                # solo Zigbee2MQTT (el coordinador se vuelve a abrir); IALABHOME y lo demás siguen
+                z = next((p for p in casa.locales if getattr(p, "nombre", "") == "zigbee2mqtt"), None)
+                if not z:
+                    return self._json({"ok": False, "error": "Zigbee no lo arranca IALABHOME en este PC."}, 400)
+                if not z.reiniciar():
+                    return self._json({"ok": False, "error": "Zigbee no está en marcha ahora mismo; se está volviendo a lanzar solo."}, 400)
+                casa.log("AJUSTES · reinicio de Zigbee pedido desde la pantalla")
                 return self._json({"ok": True})
             if u.path == "/api/zigbee/borrar":
                 from .caja_negra import afecta
