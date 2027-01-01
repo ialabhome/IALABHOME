@@ -1,8 +1,8 @@
 {
   "version": "2027.1.1",
   "novedades": {
-    "es": ["Aviso grande arriba cuando hay una versión nueva, con «Actualizar ahora» y «Más tarde»", "Floorplan en 3D con motor nuevo: la altura del techo de cada cuarto se cambia en Ajustes del 3D", "Los botones de la pestaña Cámaras, bien alineados"],
-    "en": ["A big notice at the top when there is a new version, with “Update now” and “Later”", "3D Floorplan with a new engine: change each room's ceiling height in 3D settings", "The buttons in the Cameras tab are properly aligned"],
-    "pt-BR": ["Aviso grande no topo quando há uma versão nova, com «Atualizar agora» e «Mais tarde»", "Floorplan em 3D com motor novo: a altura do teto de cada cômodo muda nos ajustes do 3D", "Os botões da aba Câmeras, bem alinhados"]
+    "es": ["Nuevo sistema de notificación y actualización de IALABHOME", "Nuevo motor de visualización 3D con altura de techo configurable para cada habitación", "Mejoras en la interfaz y los controles de cámaras"],
+    "en": ["New notification and update system for IALABHOME", "New 3D view engine with a ceiling height you can set for each room", "Improvements to the interface and the camera controls"],
+    "pt-BR": ["Novo sistema de notificação e atualização do IALABHOME", "Novo motor de visualização 3D com altura do teto configurável para cada cômodo", "Melhorias na interface e nos controles das câmeras"]
   }
 }
