@@ -66,3 +66,18 @@ def test_guardar_y_volver_a_como_salio(tmp_path, monkeypatch):
     c["elementos"] = []
     with pytest.raises(a.NoSePuede):
         a.guardar("abcdef12", c)
+
+
+def test_el_techo_de_un_cuarto_sube_su_pared_y_no_la_del_otro():
+    c = casa(); p = a.obra(c, {"que": "techo", "n": 0, "metros": 4})["plano"]
+    assert p["alturas_estancias"] == {"estancia_0": 4} and p["walls3d"] and abs(muro(p) - muro(c)) < 5
+    de = lambda x, y: next(q for q in p["muros_cuartos"] if Polygon(q["rings"][0], q["rings"][1:]).buffer(.1).contains(Polygon([(x, y), (x + 1, y), (x, y + 1)])))
+    assert de(4, 100)["cuartos"] == ["estancia_0"] and not de(4, 100)["general"]                    # la suya de fuera
+    assert de(205, 100)["cuartos"] == ["estancia_0"] and de(205, 100)["general"]                    # la que comparten
+    assert de(405, 100)["cuartos"] == [] and de(405, 100)["general"]                                # la del otro
+    assert abs(sum(Polygon(q["rings"][0], q["rings"][1:]).area for q in p["muros_cuartos"]) - muro(c)) < 10
+    p = a.obra(p, {"que": "pared", "a": [300, 5], "b": [300, 205]})["plano"]; assert p["muros_cuartos"] and p["alturas_estancias"] == {"estancia_0": 4}
+    p = a.obra(p, {"que": "quita_cuarto", "n": 0})["plano"]; assert p["alturas_estancias"] == {} and "muros_cuartos" not in p and "altas_cuartos" not in p
+    with pytest.raises(a.NoSePuede):
+        a.obra(casa(), {"que": "techo", "n": 0, "metros": 9})
+    assert "muros_cuartos" not in a.obra(a.obra(casa(), {"que": "techo", "n": 0, "metros": 3})["plano"], {"que": "techo", "n": 0})["plano"]

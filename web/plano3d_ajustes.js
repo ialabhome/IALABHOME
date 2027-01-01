@@ -38,7 +38,7 @@
   const estado = () => { $("#deshacer").disabled = !antes.length; $("#rehacer").disabled = !luego.length; $("#guardar").disabled = foto() === guardado; };
   const todo = () => { pinta(); muestra(); estado(); avisa3d(); };
   const cambia = (f) => { marca(); f(); todo(); };
-  const obra = async (op) => { try { const r = await pide("/api/plano3d/obra", { plano: P, op }); marca(); P = r.plano; if (op.que !== "cambia_hueco") sel = null; todo(); return true; } catch (e) { pinta(); dice(e.message[0].toUpperCase() + e.message.slice(1), true); return false; } };
+  const obra = async (op) => { try { const r = await pide("/api/plano3d/obra", { plano: P, op }); marca(); P = r.plano; if (!["cambia_hueco", "techo"].includes(op.que)) sel = null; todo(); return true; } catch (e) { pinta(); dice(e.message[0].toUpperCase() + e.message.slice(1), true); return false; } };
   const salta = (de, a) => { if (!de.length) return; a.push(foto()); P = JSON.parse(de.pop()); sel = null; todo(); };
   $("#deshacer").onclick = () => salta(antes, luego); $("#rehacer").onclick = () => salta(luego, antes);
   $("#guardar").onclick = async () => { try { await pide("/api/plano3d/guardar", { id: ID, plano: P }); guardado = foto(); estado(); dice("Guardado. Ya se ve así en tu Floorplan."); } catch (e) { dice("No se ha guardado: " + e.message, true); } };
@@ -115,7 +115,7 @@
   // ------------------------------------------------ el panel de la derecha
   const campo = (t, n) => { const l = el("label", "c"); l.append(el("span", null, t), n); panel.append(l); return n; };
   const texto = (t, v, f, a = {}) => { const i = Object.assign(el("input"), { value: v ?? "" }, a); if (a.lista) i.setAttribute("list", a.lista); i.onchange = () => cambia(() => f(i.value.trim())); return campo(t, i); };
-  const numero = (t, v, min, max, f, paso = 1) => { const i = Object.assign(el("input"), { type: "number", min, max, step: paso, value: Math.round(v / paso) * paso }); i.onchange = () => { const n = Math.min(max, Math.max(min, +i.value)); if (Number.isFinite(n)) cambia(() => f(n)); }; return campo(t, i); };
+  const numero = (t, v, min, max, f, paso = 1) => { const i = Object.assign(el("input"), { type: "number", min, max, step: paso, value: +(Math.round(v / paso) * paso).toFixed(2) }); i.onchange = () => { const n = Math.min(max, Math.max(min, +i.value)); if (Number.isFinite(n)) cambia(() => f(n)); }; return campo(t, i); };
   const desliza = (t, v, min, max, f, paso = 1) => { const i = Object.assign(el("input"), { type: "range", min, max, step: paso, value: v }); i.onchange = () => cambia(() => f(+i.value)); return campo(t, i); };
   const opcion = (t, v, o, f) => { const i = el("select"); for (const k in o) { const x = el("option", null, o[k]); x.value = k; i.append(x); } i.value = v; i.onchange = () => f(i.value); return campo(t, i); };
   const marcaSi = (t, v, f) => { const i = Object.assign(el("input"), { type: "checkbox", checked: v }); i.onchange = () => cambia(() => f(i.checked)); return campo(t, i); };
@@ -130,6 +130,7 @@
   let nuevo = "";
   const ponAparato = (p) => { const id = cual(nuevo); if (!id) { dice("Elige antes el aparato en la lista", true); return; } const c = claseDe(id), n = salaEn(...p); let i;
     cambia(() => { if (c === "luz") { P.luces_propuestas.push({ id, entidad: id, estancia: n, estanciaId: salas()[n].id, x: r1(p[0]), y: r1(p[1]), on: false }); i = { t: "luz", i: P.luces_propuestas.length - 1 }; } else { P.etiquetas.push({ id, clase: c, x: r1(p[0]), y: r1(p[1]), sala: n, puerta: /door|garage/.test(E[id]?.attrs?.device_class || "") }); i = { t: "etiqueta", i: P.etiquetas.length - 1 }; } }); nuevo = ""; elige("mover"); sel = i; todo(); };
+  const techo = () => +P.altura_metros || 2.5;
   const quita = () => { if (!sel) return; const { t, i } = sel; if (t === "hueco") return obra({ que: "quita_hueco", n: i }); if (t === "sala") return obra({ que: "quita_cuarto", n: i }); cambia(() => { COSA[t]().splice(i, 1); sel = null; }); };
 
   function muestra() {
@@ -139,6 +140,7 @@
       opcion("Qué es", q.tipo, { ...TIPOS, ...(TIPOS[q.tipo] ? {} : { [q.tipo]: q.tipo }) }, (v) => cambia(() => { q.tipo = v; }));
       opcion("Suelo", q.tiles ? "b" : "m", { m: "Madera", b: "Baldosa" }, (v) => cambia(() => { if (v === "b") q.tiles = [q.contorno]; else delete q.tiles; }));
       color("Color del suelo", q.foto?.detecciones?.suelo?.color, "#b98d62", (v) => { if (v) d().suelo = { color: v }; else delete d().suelo; }); color("Color de pared", q.foto?.detecciones?.pared?.color, "#eee4d4", (v) => { if (v) d().pared = { color: v }; else delete d().pared; });
+      { const n = sel.i, suyo = P.alturas_estancias?.[q.id], i = Object.assign(el("input"), { type: "number", min: 1.8, max: 6, step: .05, value: suyo || techo() }); i.onchange = () => { const m = +i.value; if (m) obra({ que: "techo", n, metros: m === techo() ? null : m }); }; campo("Altura del techo (m)", i); if (suyo) boton("La de toda la casa", "restore", () => obra({ que: "techo", n }), "ancho"); }
       if (salas().length > 1) { const o = { "": "Elige cuál…" }; salas().forEach((x, i) => { if (i !== sel.i) o[i] = x.nombre; }); const a = sel.i; opcion("Unirlo con", "", o, (v) => v && obra({ que: "une_cuartos", a, b: +v })); }
       panel.append(el("h3", null, "Lo que hay dentro")); const l = el("div", "lista"); panel.append(l); const pone = (t, i, ic, n) => { const b = el("button"); b.append(el("i", "mdi mdi-" + ic), el("span", null, n)); b.onclick = () => { sel = { t, i }; todo(); }; l.append(b); }; const n = sel.i;
       P.luces_propuestas.forEach((x, i) => x.estancia === n && pone("luz", i, "lightbulb", x.nombrePropio || nombreAp(x.id))); P.etiquetas.forEach((x, i) => x.sala === n && pone("etiqueta", i, "gauge", x.nombrePropio || nombreAp(x.id))); P.muebles_propuestos.forEach((x, i) => x.estancia === n && pone("mueble", i, "sofa", CAT[x.tipo]?.[0] || x.tipo));
@@ -166,7 +168,7 @@
       tit("lightbulb-on-outline", "Luz o sensor nuevo"); panel.append(el("p", "d", "Escribe el nombre del aparato, elígelo en la lista y toca en el plano donde va. Vale cualquiera de tu casa.")); const i = Object.assign(el("input"), { value: nuevo, placeholder: "Busca el aparato" }); i.setAttribute("list", "aparatos"); i.oninput = () => { nuevo = i.value.trim(); }; campo("Aparato", i);
     } else {
       const a = asp(), v = ver(); tit("palette", "Aspecto"); color("Paredes", a.pared, "#eee4d4", (x) => pon(a, "pared", x)); color("Borde de arriba", a.canto, "#fffaef", (x) => pon(a, "canto", x)); color("Puertas", a.puerta, "#cd9c6c", (x) => pon(a, "puerta", x)); color("Marcos", a.marco, "#b58a62", (x) => pon(a, "marco", x)); color("Fondo", a.detras, "#1c252d", (x) => pon(a, "detras", x));
-      numero("Alto de las paredes (cm)", (a.alto || 42) / M, 20, 260, (x) => { a.alto = r1(x * M); }); marcaSi("Pared alta al fondo", a.fondo !== false, (x) => { a.fondo = x; }); desliza("Luz del día", a.dia ?? 7, 0, 100, (x) => { a.dia = x; });
+      numero("Altura del techo (m)", techo(), 1.8, 6, (x) => { P.altura_metros = Math.round(x * 100) / 100; }, .05); numero("Alto de las paredes (cm)", (a.alto || 42) / M, 20, 260, (x) => { a.alto = r1(x * M); }); marcaSi("Pared alta al fondo", a.fondo !== false, (x) => { a.fondo = x; }); desliza("Luz del día", a.dia ?? 7, 0, 100, (x) => { a.dia = x; });
       panel.append(el("h3", null, "Lo que se ve")); for (const [k, t] of [["muebles", "Muebles"], ["temp", "Temperaturas"], ["pir", "Movimiento"], ["contacto", "Puertas y ventanas"], ["otro", "Otros sensores"], ["resumen", "Resumen de arriba"], ["entrar", "Entrar en casa"], ["todo", "Encender y apagar todo"]]) marcaSi(t, v[k] !== false, (x) => { v[k] = x; }); marcaSi("Nombres de los cuartos", !!v.nombres, (x) => { v.nombres = x; });
       desliza("Tamaño de los iconos", a.tam || 1, .6, 1.8, (x) => { a.tam = x; }, .1); panel.append(el("h3", null, "Vista de inicio"));
       if (marco.hidden) panel.append(el("p", "d", "Pulsa «Ver en 3D», coloca la casa como te guste y vuelve aquí.")); else boton("Empezar siempre con esta vista", "camera", () => { const q = marco.contentWindow.document.querySelector("#sitio iframe")?.contentWindow?.casaVista?.(); if (!q) return dice("Espera a que se abra el 3D", true); marca(); for (const k in q) a[k] = Math.round(q[k] * 1000) / 1000; estado(); muestra(); dice("Empezará con esta vista."); }, "ancho");

@@ -274,7 +274,39 @@ class _Casa:
         self.huecos = [h for h in self.huecos if self.per.buffer(-1).contains(Point(h["rect"][:2]))]
         i = [x is s for x in self.salas].index(True); self.p["muebles_propuestos"] = [m for m in self.p["muebles_propuestos"] if m["estancia"] != i]; self.funde = (s, None)
 
+    def techo(self, n, metros=None, **_):
+        """El techo de un cuarto, en metros. Sin metros: el general de la casa."""
+        s = self._sala(n); alturas = dict(self.p.get("alturas_estancias") or {})
+        if metros is None:
+            alturas.pop(s["id"], None)
+        else:
+            m = float(metros)
+            if not 1.8 <= m <= 6:
+                raise NoSePuede("el techo tiene que estar entre 1,8 y 6 metros")
+            alturas[s["id"]] = round(m, 2)
+        self.p["alturas_estancias"] = alturas
+
     # ---- y se vuelve a montar
+    def _muros_cuartos(self):
+        """Las paredes, a trozos según los cuartos que tocan: la que comparten dos llega hasta el techo más alto."""
+        ids = {s["id"] for s in self.salas}
+        alturas = {k: v for k, v in (self.p.get("alturas_estancias") or {}).items() if k in ids}
+        self.p["alturas_estancias"] = alturas
+        self.p.pop("muros_cuartos", None); self.p.pop("altas_cuartos", None)
+        if not alturas:
+            return
+        gordo = next((g for g in range(4, 27) if self.muro.buffer(-g / 2).area < .02 * self.muro.area), 26) + 3
+        zona = lambda l: unary_union([_pol(s) for s in l]).buffer(gordo, join_style="mitre")
+        trozos = [(self.muro, [])]
+        for s in self.salas:
+            if s["id"] in alturas:
+                z = zona([s]); trozos = [q for g, c in trozos for q in ((g.intersection(z), c + [s["id"]]), (g.difference(z), c))]
+        normal = zona([s for s in self.salas if s["id"] not in alturas]); salen = []
+        for g, c in trozos:
+            salen += [(g.intersection(normal), c, True), (g.difference(normal), c, not c)]
+        self.p["muros_cuartos"] = [dict(rings=[_anillo(q.exterior), *map(_anillo, q.interiors)], cuartos=c, general=n) for g, c, n in salen for q in _partes(g, .5)]
+        self.p["altas_cuartos"] = [dict(rings=[_anillo(q.exterior)], fuera=al.get("fuera"), cuartos=c, general=n) for al in self.p.get("altas") or [] for g, c, n in salen for q in _partes(Polygon(al["rings"][0]).buffer(0).intersection(g), .5)]
+
     def _altas(self):
         dentro = unary_union([_caja(h["rect"], 22) for h in self.huecos]) if self.huecos else Polygon(); c = list(self.per.exterior.coords); out = [q for q in self.p.get("altas") or [] if not q.get("fuera")]
         for i in range(len(c) - 1):
@@ -307,13 +339,14 @@ class _Casa:
         p["walls3d"] = [[_anillo(g.exterior), *map(_anillo, g.interiors)] for g in _partes(self.muro.buffer(0), 8)]
         if self.rehacer:
             p["altas"] = self._altas()
+        self._muros_cuartos()
         x0, y0, x1, y1 = self.per.bounds; p["perimetro"] = _anillo(self.per.exterior); p["base"] = [p["perimetro"]]
         p["ancho"], p["alto"] = max(p["ancho"], int(x1) + 20), max(p["alto"], int(y1) + 20)
         p["elementos"] = self.salas + [dict(grupo="estructura", tipo="muro", contorno=w[0], huecos=w[1:], rings=w) for w in p["walls3d"]] + self.huecos + self.otros
         return p
 
 
-OBRAS = {"pared": _Casa.pared, "borra_pared": _Casa.borra, "hueco": _Casa.hueco, "quita_hueco": _Casa.quita_hueco, "cambia_hueco": _Casa.cambia_hueco, "une_cuartos": _Casa.une, "quita_cuarto": _Casa.quita_cuarto}
+OBRAS = {"techo": _Casa.techo, "pared": _Casa.pared, "borra_pared": _Casa.borra, "hueco": _Casa.hueco, "quita_hueco": _Casa.quita_hueco, "cambia_hueco": _Casa.cambia_hueco, "une_cuartos": _Casa.une, "quita_cuarto": _Casa.quita_cuarto}
 
 
 def obra(plano: dict, op: dict) -> dict:

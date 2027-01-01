@@ -38,7 +38,7 @@
   #aj-menu .aj-vacio { color: var(--muted, #9fb0c3); padding: 8px 2px; }
   .aj-fuera, #aj-menu[hidden] { display: none !important; }
   /* mientras se monta el menú no se ve la página larga de antes */
-  #ajustes.aj-cargando > :not(#titulo-aj):not(#aj-indice):not(#aj-menu) { display: none !important; }
+  #ajustes.aj-cargando > :not(#titulo-aj):not(#aj-indice):not(#aj-menu):not(.nueva-v) { display: none !important; }
   main { max-width: 760px; margin: 0 auto; padding: 18px; }
   body.energia main { max-width: none; padding: 0 4px; }
   body.energia #integ > h2 { display: none; }
@@ -995,7 +995,7 @@ function indiceAjustes() {
     cur = { titulo, nodos: [primero] }; grupos.push(cur); return cur;
   };
   for (const n of [...caja.children]) {
-    if (n.id === "titulo-aj" || n.id === "aj-indice" || n.id === "aj-menu" || n.tagName === "SCRIPT") continue;
+    if (n.id === "titulo-aj" || n.id === "aj-indice" || n.id === "aj-menu" || n.classList.contains("nueva-v") || n.tagName === "SCRIPT") continue;
     if (n.tagName === "H2") { if (n.hidden) { cur = { titulo: "", nodos: [n], escondido: true }; } else nuevo(n.textContent.trim(), n); continue; }
     if (n.id === "integ") {
       cur = null;
@@ -2016,5 +2016,6 @@ async function planoA3D() {
 planoA3D().catch(() => {});
 </script>
 <script>document.getElementById("idioma-sitio").append(idiomaSelector()); document.getElementById("a-idioma").append(idiomaSelector());</script>
+<script src="/actualizacion.js?v=1"></script>
 </body>
 </html>

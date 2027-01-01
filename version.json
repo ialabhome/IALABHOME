@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.31.2",
+  "version": "2027.1.1",
   "novedades": {
-    "es": ["Actualizaciones desde Ajustes: ya no hace falta una imagen nueva", "Tu Floorplan en 3D, con sus luces y sensores, y ajustes para cambiarlo todo: paredes, puertas, muebles, luces y colores", "Al traer tu casa de antes vienen también los dibujos del Floorplan", "Iconos nuevos en el menú"],
-    "en": ["Updates from Settings: no new image needed any more", "Your Floorplan in 3D, with its lights and sensors, and settings to change everything: walls, doors, furniture, lights and colours", "When you bring your previous home, the Floorplan drawings come too", "New icons in the menu"],
-    "pt-BR": ["Atualizações em Ajustes: não é mais preciso uma imagem nova", "Seu Floorplan em 3D, com luzes e sensores, e ajustes para mudar tudo: paredes, portas, móveis, luzes e cores", "Ao trazer sua casa de antes vêm também os desenhos do Floorplan", "Ícones novos no menu"]
+    "es": ["Aviso grande arriba cuando hay una versión nueva, con «Actualizar ahora» y «Más tarde»", "Floorplan en 3D con motor nuevo: la altura del techo de cada cuarto se cambia en Ajustes del 3D", "Los botones de la pestaña Cámaras, bien alineados"],
+    "en": ["A big notice at the top when there is a new version, with “Update now” and “Later”", "3D Floorplan with a new engine: change each room's ceiling height in 3D settings", "The buttons in the Cameras tab are properly aligned"],
+    "pt-BR": ["Aviso grande no topo quando há uma versão nova, com «Atualizar agora» e «Mais tarde»", "Floorplan em 3D com motor novo: a altura do teto de cada cômodo muda nos ajustes do 3D", "Os botões da aba Câmeras, bem alinhados"]
   }
 }

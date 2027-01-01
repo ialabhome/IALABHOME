@@ -389,6 +389,7 @@ main.camaras{columns:auto}
 .camaras-halladas input.nombre-aparato{width:auto;flex:1 1 9em;min-width:8em}
 .camaras-halladas .msg{flex-basis:100%;color:var(--muted);font-size:13px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.camaras-ialabhome > .fila > .btn{align-self:center}
 
 /* El sol de mañana: barras por horas */
 .barras-manana{display:flex;align-items:flex-end;gap:3px;height:110px;margin:8px 0 4px}

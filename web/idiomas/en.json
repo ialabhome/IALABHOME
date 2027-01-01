@@ -3457,6 +3457,10 @@
   "Borde de arriba": "Top edge",
   "Puertas": "Doors",
   "Marcos": "Frames",
+  "Altura del techo (m)": "Ceiling height (m)",
+  "La de toda la casa": "Same as the whole house",
+  "el techo tiene que estar entre 1,8 y 6 metros": "the ceiling must be between 1.8 and 6 metres",
+  "El techo tiene que estar entre 1,8 y 6 metros": "The ceiling must be between 1.8 and 6 metres",
   "Alto de las paredes (cm)": "Wall height (cm)",
   "Pared alta al fondo": "Tall wall at the back",
   "Luz del día": "Daylight",
@@ -3569,5 +3573,10 @@
   "Tienes la última versión ({}).": "You have the latest version ({}).",
   "Tienes la versión {}.": "You have version {}.",
   "Bajando {} de {}…": "Downloading {} of {}…",
-  "Hecho: ya tienes la {}.": "Done: you now have {}."
+  "Hecho: ya tienes la {}.": "Done: you now have {}.",
+  "Hay una versión nueva de IALABHOME": "There is a new version of IALABHOME",
+  "Actualizar ahora": "Update now",
+  "Más tarde": "Later",
+  "No ha salido: {}": "It didn't work: {}",
+  "La nueva no iba bien: la casa sigue con la {}.": "The new one didn't work well: your home is still on {}."
 }
