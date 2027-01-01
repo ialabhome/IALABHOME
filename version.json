@@ -1,8 +1,8 @@
 {
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "novedades": {
-    "es": ["Nuevo sistema de notificación y actualización de IALABHOME", "Nuevo motor de visualización 3D con altura de techo configurable para cada habitación", "Mejoras en la interfaz y los controles de cámaras"],
-    "en": ["New notification and update system for IALABHOME", "New 3D view engine with a ceiling height you can set for each room", "Improvements to the interface and the camera controls"],
-    "pt-BR": ["Novo sistema de notificação e atualização do IALABHOME", "Novo motor de visualização 3D com altura do teto configurável para cada cômodo", "Melhorias na interface e nos controles das câmeras"]
+    "es": ["Floorplan en 3D con motor nuevo", "En el móvil, el Floorplan 3D se ve más grande y solo con las luces", "Deja pulsado un cuarto para ver sus luces y sensores"],
+    "en": ["3D floorplan with a new engine", "On phones, the 3D floorplan looks bigger and shows only the lights", "Press and hold a room to see its lights and sensors"],
+    "pt-BR": ["Floorplan em 3D com motor novo", "No celular, o Floorplan 3D aparece maior e só com as luzes", "Mantenha um cômodo pressionado para ver suas luzes e sensores"]
   }
 }

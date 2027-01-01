@@ -52,8 +52,8 @@ From version 2026.12.31 on, IALABHOME updates itself: **Settings → Updates**. 
 Older versions: run this once on the home computer (it keeps all your data):
 
 ```sh
-curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2027.1.1.tar.gz | tar xz -C /tmp
-sudo sh /tmp/IALABHOME-2027.1.1/linux/instalar.sh
+curl -L https://github.com/ialabhome/IALABHOME/archive/refs/tags/v2027.1.2.tar.gz | tar xz -C /tmp
+sudo sh /tmp/IALABHOME-2027.1.2/linux/instalar.sh
 ```
 
 ## Writing automations

@@ -3578,5 +3578,10 @@
   "Actualizar ahora": "Atualizar agora",
   "Más tarde": "Mais tarde",
   "No ha salido: {}": "Não deu certo: {}",
-  "La nueva no iba bien: la casa sigue con la {}.": "A nova não funcionou bem: a casa continua com a {}."
+  "La nueva no iba bien: la casa sigue con la {}.": "A nova não funcionou bem: a casa continua com a {}.",
+  "Dispositivos de IALABHOME": "Dispositivos do IALABHOME",
+  "Ver en IALABHOME": "Ver no IALABHOME",
+  "Este aparato no informa su estado. Revisa la luz en la lista antes de controlarla.": "Este aparelho não informa o estado. Verifique a luz na lista antes de controlá-la.",
+  "No puedo identificar qué aparato corresponde a esta lámpara. Vincula el id o la entidad de la luz con el aparato en IALABHOME; mientras tanto, usa el control individual de la lista.": "Não consigo identificar qual aparelho corresponde a esta lâmpada. Vincule o id ou a entidade da luz ao aparelho no IALABHOME; enquanto isso, use o controle individual da lista.",
+  "Deja pulsado un cuarto para ver sus sensores": "Mantenha um cômodo pressionado para ver os sensores"
 }

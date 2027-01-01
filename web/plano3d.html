@@ -3,7 +3,7 @@
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:88vw;padding:12px 18px;border-radius:14px;background:#7b2c2c}#aviso[hidden]{display:none}#espera{position:fixed;inset:0;display:grid;place-items:center}</style></head>
 <body><div id="espera">Abriendo tu Floorplan en 3D…</div><div id="sitio"></div><div id="aviso" role="alert" hidden></div>
 <script src="/idioma.js"></script>
-<script src="/plano3d.js?v=6"></script>
+<script src="/plano3d.js?v=9"></script>
 <script>
 "use strict";
 (async () => {
@@ -31,7 +31,10 @@
       try { const j = await (await fetch("/api/accion", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: a.id, accion: a.on ? "turn_on" : "turn_off"})})).json(); if (!j.ok) throw Error(j.error || "no se pudo"); }
       catch (e) { espera.delete(a.id); pon(a.id); avisa(a.nombre + ": " + e.message); }
     } };
-    const visor = await crearVisor3DCodex("#sitio", P, luces, manda, {zonas}), v = $("#sitio iframe").contentWindow, doc = v.document;
+    // «Ver en IALABHOME»: la ficha del aparato, la del panel donde está puesto el 3D; sin panel alrededor, el botón no sale
+    let panel = null; try { if (!PRUEBA && parent !== window && typeof parent.abrirDetalle === "function") panel = parent; } catch (_) {}
+    const ficha = d => { if (!panel) return; v.document.querySelectorAll("dialog[open]").forEach(x => x.close()); panel.abrirDetalle(d.entidad || d.id); };
+    const visor = await crearVisor3DCodex("#sitio", P, luces, manda, {zonas, alTocarDispositivo: ficha}), v = $("#sitio iframe").contentWindow, doc = v.document;
     const idi = doc.createElement("script"); idi.src = location.origin + "/idioma.js"; doc.head.append(idi);      // el visor va en su propio marco: que traduzca también ahí
     const css = doc.createElement("style"); css.textContent = `header strong,header output,#evening,#view,#edit,#zones,#mode,#warnings,#hint,footer{display:none!important}header{border:0!important;justify-content:flex-start!important;flex-wrap:wrap;gap:10px}
       .res{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 system-ui;padding:8px 13px;border-radius:99px;background:#0a1222b8;border:1px solid #ffffff1f}.res .mdi{font-size:16px}
@@ -44,8 +47,27 @@
       html,body{overflow:hidden!important}header nav{order:3;margin:0!important;width:auto!important}#enter{order:2;margin:0 0 0 auto!important;padding:9px 20px!important}header nav button{padding:8px 16px}
       .tour .res{display:none}section.spatial{touch-action:none}@media(max-width:650px) and (orientation:portrait){.spatial #scene{filter:none}section.spatial{margin:0 auto!important}main{place-items:start center!important;overflow:hidden!important}header{margin:0 10px!important;padding:8px 0!important;gap:7px!important}}@media(max-width:650px){header nav button,#enter{font-size:12px;padding:6px 11px!important}#tourbar button,#tourbar select{font-size:12px;padding:6px 9px}}
       @media(max-width:650px){.q{font-size:8px;height:15px;min-width:15px;padding:0 4px;gap:2px}.q .mdi{font-size:9px}.q.pir{width:17px;height:17px}.q.contacto span,.q.temp .mdi{display:none}section button:not(.device-count){width:19px;height:19px}section button:not(.device-count) .mdi{font-size:11px}.res{font-size:11px;padding:5px 9px}.res .mdi{font-size:13px}}`; const mdiCss = doc.createElement("link"); mdiCss.rel = "stylesheet"; mdiCss.href = location.origin + "/mdi/css/materialdesignicons.min.css"; doc.head.append(mdiCss, css);
+    // móvil de pie: a la vista solo las luces, grandes; los sensores salen al dejar pulsado su cuarto, y lo de toda la casa va abajo
+    css.textContent += `@media(max-width:649px) and (orientation:portrait){.q:not(.nombre){display:none}section button:not(.device-count){width:38px;height:38px}section button:not(.device-count) .mdi{font-size:21px}
+      body:not(.tour) header nav{position:fixed!important;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;white-space:nowrap}#pista{position:fixed;left:0;right:0;bottom:64px;text-align:center;font:13px/1.3 system-ui;color:#9fb0c3;pointer-events:none}}
+      @media(min-width:650px),(orientation:landscape){#pista{display:none}}.tour #pista{display:none}
+      @media(max-height:499px) and (orientation:landscape) and (pointer:coarse){.q:not(.nombre){display:none}section button:not(.device-count){width:38px;height:38px}section button:not(.device-count) .mdi{font-size:21px}main{place-items:start center!important;overflow:hidden!important}section.spatial,.tour section.spatial{width:100%!important;margin:0!important}
+        header{margin:0 10px!important;padding:5px 0!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap}header nav{display:flex!important;flex-wrap:nowrap!important}header nav button,#enter{font-size:12px;padding:6px 11px!important}header>div:has(.res){flex-wrap:nowrap!important;gap:5px!important}.res{font-size:10.5px;padding:6px 7px;gap:4px}.res .mdi{font-size:12px}header nav button,#enter{padding:6px 9px!important}.tour #tourbar{position:fixed!important;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;width:max-content!important;max-width:96vw;margin:0!important;background:#0a1222c9;border-radius:99px;padding:4px 8px}}`;
     const no = Object.entries({temp: ".q.temp", pir: ".q.pir", contacto: ".q.contacto", otro: ".q.otro", entrar: "#enter", todo: "header nav", resumen: ".res"}).filter(([k]) => VE[k] === false).map(x => x[1]); if (!P.luces_propuestas.length) no.push("header nav");
     css.textContent += `.q.nombre{background:none;border:0;box-shadow:none;font-size:14px;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}.q,section button:not(.device-count){scale:${TAM}}` + (no.length ? no.join() + "{display:none!important}" : "") + (A.detras ? `body{background:${/^#[0-9a-f]{6}$/i.test(A.detras) ? A.detras : "#1c252d"}!important}` : "");
+    if (!panel) { const quita = () => doc.querySelectorAll("#deviceList button").forEach(b => { if (b.textContent === "Ver en IALABHOME") b.remove(); }); new v.MutationObserver(quita).observe(doc.querySelector("#deviceList"), {childList: true, subtree: true}); }
+    // la lista se abre con el dedo aún puesto: al soltarlo no puede pulsar lo que le haya quedado debajo
+    let enLista = false; const lista = e => !!e.target.closest?.("#devicePanel");
+    doc.addEventListener("pointerdown", e => { enLista = lista(e); }, true);
+    doc.addEventListener("click", e => { if (e.detail && lista(e) && !enLista) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    if ((innerWidth < 650 && innerHeight > innerWidth || innerHeight < 500 && matchMedia("(pointer:coarse)").matches) && P.etiquetas.length) {
+      const pista = doc.createElement("div"); pista.id = "pista"; pista.textContent = "Deja pulsado un cuarto para ver sus sensores"; doc.body.append(pista);
+      const dib = doc.querySelector("#scene"); let reloj = 0, ini = null; const para = () => { clearTimeout(reloj); ini = null; };
+      dib.addEventListener("pointerdown", e => { const otro = ini; para(); if (otro || !e.isPrimary || doc.body.classList.contains("tour")) return; ini = [e.clientX, e.clientY];
+        reloj = setTimeout(() => { para(); const i = v.casaCuarto(e.clientX, e.clientY); if (i < 0) return; dib.dispatchEvent(new v.PointerEvent("pointercancel", {pointerId: e.pointerId})); v.eval("showDevices")(i); }, 550); });
+      dib.addEventListener("pointermove", e => { if (ini && Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 8) para(); });
+      for (const t of ["pointerup", "pointercancel"]) dib.addEventListener(t, para);
+    }
     doc.querySelector("header strong").textContent = "Floorplan";
     // cada aparato ya está en su habitación: no hace falta preguntarlo
     v.eval(`$('#importZones').close();zones.forEach((z,i)=>links.set(z.id,i));$('#devices').hidden=false;makeMarkers();syncZoneLights();for(const l of lights){l.button.title=l.nombreDispositivo;l.button.setAttribute('aria-label',l.nombreDispositivo)}$('#sunlight').value=${Math.min(100, Math.max(0, +(A.dia ?? 7) || 0))};$('#furn').checked=${VE.muebles !== false};for(const id of ['day','night'])$('#'+id).onclick=()=>changeLights(lights,()=>id==='day');$('#furn').nextSibling.textContent=' Muebles';`);

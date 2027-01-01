@@ -3578,5 +3578,10 @@
   "Actualizar ahora": "Update now",
   "Más tarde": "Later",
   "No ha salido: {}": "It didn't work: {}",
-  "La nueva no iba bien: la casa sigue con la {}.": "The new one didn't work well: your home is still on {}."
+  "La nueva no iba bien: la casa sigue con la {}.": "The new one didn't work well: your home is still on {}.",
+  "Dispositivos de IALABHOME": "IALABHOME devices",
+  "Ver en IALABHOME": "View in IALABHOME",
+  "Este aparato no informa su estado. Revisa la luz en la lista antes de controlarla.": "This device does not report its state. Check the light in the list before controlling it.",
+  "No puedo identificar qué aparato corresponde a esta lámpara. Vincula el id o la entidad de la luz con el aparato en IALABHOME; mientras tanto, usa el control individual de la lista.": "I can't tell which device this lamp is. Link the light's id or entity to the device in IALABHOME; meanwhile, use the individual control in the list.",
+  "Deja pulsado un cuarto para ver sus sensores": "Press and hold a room to see its sensors"
 }
